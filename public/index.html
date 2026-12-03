@@ -700,6 +700,12 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 @media(max-width:900px){#gll .trade-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#gll .trade-picker-columns{gap:10px;padding:12px}}
 @media(max-width:620px){#gll .trade-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}#gll .trade-dialog-header{padding:16px 12px}#gll .trade-picker-columns{grid-template-columns:1fr}#gll .trade-picker-grid{max-height:25vh}#gll .trade-dialog-footer{padding:10px 12px}#gll .trade-preview-card .thumb{display:none}#gll .trade-submit-row{align-items:stretch;flex-direction:column}#gll .trade-submit-row button{width:100%}}
 
+#gll #gacha .trade-player-results{display:grid;gap:7px}
+#gll #gacha .trade-player-results:empty{display:none}
+#gll #gacha .trade-player-result{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid var(--line);border-radius:9px;background:var(--surface-raised);padding:11px 14px;font:inherit;font-size:13px;color:var(--ink);width:100%;text-transform:none;letter-spacing:normal}
+#gll #gacha .trade-player-result span:first-child{overflow-wrap:anywhere;min-width:0}
+#gll #gacha .trade-player-result span:last-child{color:var(--acc);white-space:nowrap;font-size:12px}
+#gll #gacha .trade-player-result:hover,#gll #gacha .trade-player-result:focus-visible{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -786,7 +792,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
           </div>
         </div>
         <section class="panel gacha-binder gacha-reveal" aria-labelledby="gRevealTitle"><div class="binder-heading"><div><p class="gacha-kicker">Pack opening</p><h3 class="h" id="gRevealTitle">Latest pulls</h3></div><span class="note">Highest points first &middot; duplicate cards grouped</span></div><div id="gPullSummary" class="pull-summary" role="status" hidden></div><div id="gPullResults" class="gacha-results" aria-live="polite"><p class="gacha-empty">Open a pack to reveal your cards.</p></div><button type="button" id="gPullMore" class="pull-more" aria-controls="gPullResults" aria-expanded="false" hidden>Show all cards</button></section>
-        <details class="panel gacha-binder gacha-disclosure trade-panel" id="gTradePanel"><summary>Card trading</summary><p class="note trade-intro">Exchange one card for another player’s card. Offers expire after seven days. Cards remain in your binder until both players agree. Points follow the cards.</p><button type="button" class="pri" id="gTradeSignIn">Sign in to trade</button><div id="gTradeBody" hidden><div class="trade-form"><div class="trade-search"><label for="gTradeSearch">Find a player</label><div><input id="gTradeSearch" type="search" maxlength="32" placeholder="Player display name"><button type="button" id="gTradeFind">Search</button></div></div><label>Player<select id="gTradePlayer"><option value="">Choose a player</option></select></label><button type="button" class="pri" id="gTradeOpen">Open trade window</button></div><p class="note" id="gTradeStatus" role="status" aria-live="polite"></p><div class="trade-heading trade-list-title"><h3 class="h">Trade offers</h3><button type="button" id="gTradeRefresh">Refresh</button></div><div id="gTradeOffers" class="trade-offers"><p class="gacha-empty">No trade offers yet.</p></div></div></details>
+        <details class="panel gacha-binder gacha-disclosure trade-panel" id="gTradePanel"><summary>Card trading</summary><p class="note trade-intro">Exchange one card for another player’s card. Offers expire after seven days. Cards remain in your binder until both players agree. Points follow the cards.</p><button type="button" class="pri" id="gTradeSignIn">Sign in to trade</button><div id="gTradeBody" hidden><div class="trade-form"><div class="trade-search"><label for="gTradeSearch">Find a player</label><div><input id="gTradeSearch" type="search" maxlength="32" placeholder="Player display name"><button type="button" id="gTradeFind">Search</button></div></div><div id="gTradePlayerResults" class="trade-player-results" aria-label="Matching players"></div></div><p class="note" id="gTradeStatus" role="status" aria-live="polite"></p><div class="trade-heading trade-list-title"><h3 class="h">Trade offers</h3><button type="button" id="gTradeRefresh">Refresh</button></div><div id="gTradeOffers" class="trade-offers"><p class="gacha-empty">No trade offers yet.</p></div></div></details>
         <section class="panel gacha-binder" aria-labelledby="gBinderTitle"><div class="binder-heading"><div><p class="gacha-kicker">Saved to your account</p><h3 class="h" id="gBinderTitle">My card binder</h3><p class="note binder-intro">Your 10 highest-value cards are showcased here, sorted by points. Search to find any card you own. Select a card for its details.</p></div><span id="gBinderStatus" class="note">Sign in to see your cards.</span></div><div class="binder-tools"><input type="search" id="gBinderSearch" placeholder="Search your entire collection..." aria-label="Search your cards"><select id="gBinderVariant" aria-label="Card variant"><option value="all">All variants</option><option value="standard">Standard</option><option value="holo">Holo</option></select><span id="gBinderMatches" class="note" role="status"></span></div><div id="gInventory" class="gacha-inventory"></div><p id="gBinderNoMatches" class="gacha-empty" hidden>No cards match your filters.</p></section><details class="panel gacha-binder gacha-disclosure"><summary>Recent pulls</summary><div id="gRecentPulls" class="gacha-results compact"></div></details>
       </section>
       <section data-v="bulletin" id="bulletin" hidden>
@@ -1750,6 +1756,6 @@ paint();
 })();
 </script>
 
-<script type="module" src="/account.js?v=trades10"></script>
+<script type="module" src="/account.js?v=trades11"></script>
 </body>
 </html>
