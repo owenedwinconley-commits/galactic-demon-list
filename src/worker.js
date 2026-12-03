@@ -345,7 +345,7 @@ async function handleTrades(request,env,user,url){
 async function handle(request,env) {
   const url=new URL(request.url), path=url.pathname, method=request.method;
   if(!path.startsWith('/api/')) {
-    if(['/login','/signup','/gacha'].includes(path.replace(/\/+$/, ''))) {
+    if(['/login','/signup','/gacha','/galactigillion'].includes(path.replace(/\/+$/, ''))) {
       const page = new URL('/', url);
       page.search = url.search;
       return env.ASSETS.fetch(new Request(page, request));
