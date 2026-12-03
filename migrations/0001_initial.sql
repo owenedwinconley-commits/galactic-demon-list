@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS players (
+ user_id TEXT PRIMARY KEY,
+ display_name TEXT NOT NULL,
+ state TEXT NOT NULL,
+ points INTEGER NOT NULL DEFAULT 0,
+ pulls INTEGER NOT NULL DEFAULT 0,
+ version INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS leaderboard_idx ON players(points DESC,user_id);

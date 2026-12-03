@@ -1,0 +1,27 @@
+{
+  "name": "galactic-demon-list",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/login",
+      "/signup"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "galactic-demon-list",
+      "database_id": "0aac8ae7-368f-4878-a833-e0255c55c724"
+    }
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://ohbgcdwnfmdhhvuryvhf.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_yd68WBM9qIQVdu3IdiNcSQ_1EObWMlx",
+    "GOOGLE_ENABLED": "false"
+  }
+}

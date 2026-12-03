@@ -1,0 +1,11 @@
+GALACTIC DEMON LIST — CONFIGURED CLOUDFLARE EDITION
+
+The existing Cloudflare D1 database and Supabase public authentication configuration are already included in wrangler.jsonc. Do not add any database password or secret key to GitHub. The D1 table was initialized through the console.
+
+1. Extract the ZIP. Upload the CONTENTS of the extracted folder to the root of your galactic-demon-list GitHub repository. Keep public/, src/, and migrations/ intact. Do not upload the ZIP itself.
+2. Commit the files. In Cloudflare Workers & Pages, connect the galactic-demon-list repository. Leave Build command empty; use npx wrangler deploy as Deploy command. Root directory is the repository root.
+3. After deployment, open the workers.dev address. In Supabase Authentication > URL Configuration, set Site URL to that exact address and add it with a trailing slash to Redirect URLs. Keep email confirmation enabled. Supabase's default SMTP is limited and may require custom SMTP for public registrations. Google sign-in remains off until explicitly configured.
+4. Test registration, confirmation, sign-in, opening a pack (five cards), collection persistence, cleared levels and leaderboard. Existing Netlify logins do not transfer; the new game database starts empty.
+5. Only after testing, connect your custom domain and update Supabase Site URL and allowed redirects. Do not remove Netlify or change DNS before the test succeeds.
+
+Configuration is based on the provided project URL, public key and D1 database ID; live deployment and login are not verified. Original website behavior is otherwise unchanged from the Cloudflare edition. Free tiers have usage limits.

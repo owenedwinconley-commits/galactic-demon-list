@@ -1,0 +1,214 @@
+import archive from "../public/data/demon-levels.json" with { type: "json" };
+const topZero = [];
+const ranked = (archive.ranked ?? []).filter((level) => Number(level[0]) > 0);
+const maxRank = Math.max(0, ...ranked.map((level) => Number(level[0]) || 0));
+const topZeroMass = topZero.reduce((total, level) => total + 1 / level.denominator, 0);
+const rankedBudget = 1 - topZeroMass;
+const rankedWeights = ranked.map((level) => {
+  const position = Number(level[0]);
+  return Math.pow(2, maxRank > 1 ? (position - 1) / (maxRank - 1) : 0);
+});
+const weightTotal = rankedWeights.reduce((total, weight) => total + weight, 0);
+const PACK_CAPACITY = 20;
+const PACK_REFILL_MS = 5 * 60 * 1000;
+const CARDS_PER_PACK = 5;
+const LEADERBOARD_SIZE = 25;
+
+function slugify(value) {
+  return String(value)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function makeLevel(data, index) {
+  const position = Number(data[0]);
+  const id = String(data[4] ?? "");
+  const name = String(data[1] ?? "Unknown level");
+  return {
+    key: id ? `gd:${id}` : `rank:${position}:${slugify(name)}`,
+    name,
+    position,
+    creator: String(data[2] ?? ""),
+    verifier: String(data[3] ?? ""),
+    id,
+    points: Math.max(1, maxRank - position + 1),
+    probability: rankedBudget * rankedWeights[index] / weightTotal,
+    oddsDenominator: Math.round(weightTotal / (rankedBudget * rankedWeights[index])),
+    top0: false,
+  };
+}
+
+const rankedLevels = ranked.map(makeLevel);
+const zeroLevels = topZero.map((level) => ({
+  key: level.key,
+  name: level.name,
+  position: 0,
+  creator: "",
+  verifier: "",
+  id: "",
+  points: level.points,
+  probability: 1 / level.denominator,
+  oddsDenominator: level.denominator,
+  top0: true,
+}));
+const allLevels = [...zeroLevels, ...rankedLevels];
+const levelsByKey = new Map(allLevels.map((level) => [level.key, level]));
+
+// The odds payload depends only on the static archive, so build it once instead of on every request.
+const oddsLevels = allLevels.map((level) => ({
+  key: level.key,
+  name: level.name,
+  position: level.position,
+  points: level.points,
+  top0: level.top0,
+  probability: level.probability,
+  oddsDenominator: level.oddsDenominator,
+}));
+const oddsBody = JSON.stringify({
+  levels: oddsLevels,
+  rankedCount: rankedLevels.length,
+  top0Probability: topZeroMass,
+  rankedProbability: rankedBudget,
+  probabilityTotal: oddsLevels.reduce((total, level) => total + level.probability, 0),
+  holoProbability: 0.1,
+});
+const oddsHeaders = {
+  "Content-Type": "application/json",
+  "Cache-Control": "no-store",
+};
+
+function json(body, status = 200, headers = {}) {
+  return Response.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store", ...headers },
+  });
+}
+
+function displayNameOf(user) {
+  const meta = user.user_metadata ?? {};
+  const name = String(meta.full_name ?? meta.name ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 32);
+  return name || "Anonymous pilot";
+}
+
+function randomUnit() { return crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000; }
+function selectLevel() {
+  let needle = randomUnit();
+  for (const level of zeroLevels) {
+    if (needle < level.probability) return level;
+    needle -= level.probability;
+  }
+  for (const level of rankedLevels) {
+    if (needle < level.probability) return level;
+    needle -= level.probability;
+  }
+  return rankedLevels.at(-1) ?? zeroLevels.at(-1);
+}
+
+function cardRarity(level, isHolo) {
+  const probability = level.probability * (isHolo ? 0.1 : 0.9);
+  const cardOddsDenominator = Math.round(1 / probability);
+  const rarity = cardOddsDenominator >= 250_000 ? "Mythic"
+    : cardOddsDenominator >= 50_000 ? "Legendary"
+      : cardOddsDenominator >= 10_000 ? "Epic"
+        : cardOddsDenominator >= 2_500 ? "Rare"
+          : cardOddsDenominator >= 1_000 ? "Uncommon"
+            : "Common";
+  return { rarity, cardOddsDenominator };
+}
+
+function decorateSavedCard(card) {
+  const level = levelsByKey.get(card.levelKey);
+  return {
+    ...card,
+    copies: Number(card.copies ?? 1),
+    top0: Number(card.position) === 0,
+    ...(level ? cardRarity(level, card.isHolo) : { rarity: "Common", cardOddsDenominator: 0 }),
+  };
+}
+
+
+const settings = env => ({ url: env.SUPABASE_URL || '', key: env.SUPABASE_PUBLISHABLE_KEY || '', google: env.GOOGLE_ENABLED === 'true' });
+async function identity(request, env) {
+  const {url,key} = settings(env);
+  const token = request.headers.get('Authorization');
+  if (!token || !/^Bearer [^\s]+$/.test(token)) return null;
+  if (!url || !key) throw new Error('Authentication not configured');
+  const r = await fetch(new URL('/auth/v1/user',url), {headers:{apikey:key,Authorization:token}, signal:AbortSignal.timeout(8000)});
+  if (r.status === 401 || r.status === 403) return null;
+  if (!r.ok) throw new Error('Authentication service unavailable');
+  const user = await r.json();
+  return typeof user.id === 'string' && user.email_confirmed_at ? user : null;
+}
+function newState(now) {return {packs:20,lastRefillAt:now,cards:{},clearedKeys:[],recentPulls:[],totalPoints:0,totalPulls:0};}
+function refresh(s, now) {
+  if(s.packs>=PACK_CAPACITY) { s.lastRefillAt=now; return; }
+  const intervals=Math.max(0,Math.floor((now-s.lastRefillAt)/PACK_REFILL_MS));
+  if(intervals) {s.packs=Math.min(PACK_CAPACITY,s.packs+intervals); s.lastRefillAt=s.packs===PACK_CAPACITY?now:s.lastRefillAt+intervals*PACK_REFILL_MS;}
+}
+function wallet(s) {return {packBalance:s.packs,packCapacity:PACK_CAPACITY,nextPackAt:s.packs===PACK_CAPACITY?null:new Date(s.lastRefillAt+PACK_REFILL_MS).toISOString()};}
+function view(s) {return {cards:Object.values(s.cards).map(decorateSavedCard),clearedKeys:s.clearedKeys,recentPulls:s.recentPulls.map(decorateSavedCard),totalPoints:s.totalPoints,totalPulls:s.totalPulls,totalPacks:Math.floor(s.totalPulls/CARDS_PER_PACK),...wallet(s)};}
+// Atomic compare-and-swap: every change updates the wallet, cards, history and score together.
+async function mutate(db,user,operation) {
+  for(let attempt=0;attempt<8;attempt++) {
+    const now=Date.now();
+    const row=await db.prepare('SELECT state, version FROM players WHERE user_id=?').bind(user.id).first();
+    const s=row?JSON.parse(row.state):newState(now);
+    refresh(s,now);
+    const result=operation(s,now);
+    const values=[JSON.stringify(s),s.totalPoints,s.totalPulls,displayNameOf(user)];
+    const q=row?db.prepare('UPDATE players SET state=?,points=?,pulls=?,display_name=?,version=version+1 WHERE user_id=? AND version=?').bind(...values,user.id,row.version):db.prepare('INSERT INTO players (state,points,pulls,display_name,user_id,version) VALUES (?,?,?,?,?,1) ON CONFLICT(user_id) DO NOTHING').bind(...values,user.id);
+    const write=await q.run();
+    if(write.meta.changes===1) return result;
+  }
+  return json({error:'Collection busy. Please try again.'},409);
+}
+async function handle(request,env) {
+  const url=new URL(request.url), path=url.pathname, method=request.method;
+  if(!path.startsWith('/api/')) {
+    if(['/login','/signup'].includes(path.replace(/\/$/,''))) return env.ASSETS.fetch(new Request(new URL('/',url),request));
+    return env.ASSETS.fetch(request);
+  }
+  if(method==='POST' && request.headers.get('Origin')!==url.origin) return json({error:'Request origin rejected.'},403);
+  if(method==='GET' && path==='/api/config') return json(settings(env));
+  if(method==='GET' && path==='/api/gacha/odds') return new Response(oddsBody,{headers:oddsHeaders});
+  if(!env.DB) return json({error:'Game database is not configured yet.'},503);
+  if(method==='GET' && path==='/api/leaderboard') {
+    const {results}=await env.DB.prepare('SELECT display_name,points,pulls FROM players WHERE pulls>0 ORDER BY points DESC,user_id ASC LIMIT 25').all();
+    return json({players:results.map((r,i)=>({rank:i+1,name:r.display_name,points:r.points,cards:r.pulls}))});
+  }
+  const user=await identity(request,env);
+  if(!user) return json({error:'Sign in to use your saved collection.'},401);
+  if(method==='GET' && path==='/api/collection') return mutate(env.DB,user,s=>json(view(s)));
+  if(method==='POST' && path==='/api/gacha/draw') {
+    const body=await request.json().catch(()=>null);
+    if(!body || (body.all!==true && body.count!==1)) return json({error:'Open one pack or all stored packs.'},400);
+    return mutate(env.DB,user,(s,now)=>{
+      const packsOpened=body.all===true?s.packs:Math.min(s.packs,1);
+      if(!packsOpened) return json({error:'No packs are ready yet.',...wallet(s)},409);
+      s.packs-=packsOpened;
+      const draws=[];
+      for(let i=0;i<packsOpened*CARDS_PER_PACK;i++) {
+        const level=selectLevel(),isHolo=randomUnit()<0.1;
+        const odds=cardRarity(level,isHolo);
+        const card={levelKey:level.key,levelName:level.name,position:level.position,isHolo,points:level.points,createdAt:new Date(now).toISOString()};
+        const k=level.key+':'+isHolo;
+        s.cards[k]={...card,copies:(s.cards[k]?.copies||0)+1};
+        s.recentPulls.unshift(card);
+        s.totalPoints+=level.points; s.totalPulls++;
+        draws.push({key:level.key,name:level.name,position:level.position,points:level.points,isHolo,top0:false,oddsDenominator:level.oddsDenominator,...odds});
+      }
+      s.recentPulls=s.recentPulls.slice(0,20);
+      return json({draws,packsOpened,...wallet(s)},201);
+    });
+  }
+  if(method==='POST' && path==='/api/progress') {
+    const body=await request.json().catch(()=>null);
+    if(!levelsByKey.has(body?.levelKey)||typeof body?.cleared!=='boolean') return json({error:'Invalid level progress.'},400);
+    return mutate(env.DB,user,s=>{const keys=new Set(s.clearedKeys);if(body.cleared)keys.add(body.levelKey);else keys.delete(body.levelKey);s.clearedKeys=[...keys];return json({levelKey:body.levelKey,cleared:body.cleared});});
+  }
+  return json({error:'Not found.'},404);
+}
+export default {async fetch(request,env){try{return await handle(request,env);}catch(error){console.error('Request failed',error.message);return json({error:'Service unavailable. Try again later.'},503);}}};
