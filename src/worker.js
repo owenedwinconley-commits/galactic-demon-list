@@ -106,17 +106,20 @@ const zeroLevels = topZero.map((level) => ({
 }));
 const allLevels = [...zeroLevels, ...rankedLevels];
 const levelsByKey = new Map(allLevels.map((level) => [level.key, level]));
-const POINTS_MODEL = "exponential-v2";
+const POINTS_MODEL = "exponential-v3-holo";
+const HOLO_MULTIPLIER = 10;
+function pointsForCard(level,isHolo){return level.points*(isHolo?HOLO_MULTIPLIER:1);}
+function savedPoints(card){const level=levelsByKey.get(card.levelKey);return level?pointsForCard(level,card.isHolo):Number(card.points||0);}
 const pointsByKeyJson = JSON.stringify(Object.fromEntries(allLevels.map(level=>[level.key,level.points])));
 
 function refreshPointValues(state){
   if(state.pointsModel===POINTS_MODEL)return;
   let total=0;
   for(const card of Object.values(state.cards||{})){
-    card.points=levelsByKey.get(card.levelKey)?.points??Number(card.points||0);
+    card.points=savedPoints(card);
     total+=card.points*Number(card.copies??1);
   }
-  for(const card of state.recentPulls||[])card.points=levelsByKey.get(card.levelKey)?.points??Number(card.points||0);
+  for(const card of state.recentPulls||[])card.points=savedPoints(card);
   state.totalPoints=total;
   state.pointsModel=POINTS_MODEL;
 }
@@ -184,7 +187,7 @@ function decorateSavedCard(card) {
   const level = levelsByKey.get(card.levelKey);
   return {
     ...card,
-    points: level?.points ?? Number(card.points || 0),
+    points: savedPoints(card),
     copies: Number(card.copies ?? 1),
     top0: Number(card.position) === 0,
     ...(level ? cardRarity(level, card.isHolo) : { rarity: "Common", cardOddsDenominator: 0 }),
@@ -228,6 +231,117 @@ async function mutate(db,user,operation) {
   }
   return json({error:'Collection busy. Please try again.'},409);
 }
+
+const TRADE_TTL = 7*24*60*60*1000;
+async function ensureTrades(db){
+  await db.prepare(`CREATE TABLE IF NOT EXISTS card_trades (
+    id TEXT PRIMARY KEY, sender TEXT NOT NULL REFERENCES players(user_id) ON DELETE CASCADE,
+    recipient TEXT NOT NULL REFERENCES players(user_id) ON DELETE CASCADE,
+    offered TEXT NOT NULL, requested TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending', created INTEGER NOT NULL, expires INTEGER NOT NULL,
+    accept_token TEXT, CHECK(sender<>recipient)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS card_trades_sender ON card_trades(sender, created DESC)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS card_trades_recipient ON card_trades(recipient, created DESC)").run();
+}
+function tradeCard(state,key){
+  if(typeof key!=="string"||key.length>180||!Object.hasOwn(state.cards||{},key))return null;
+  const card=state.cards[key];
+  if(!card||!Number.isSafeInteger(Number(card.copies))||Number(card.copies)<1||!levelsByKey.has(card.levelKey))return null;
+  if(key!==card.levelKey+":"+Boolean(card.isHolo))return null;
+  return card;
+}
+function tradeCardSummary(key){
+  if(typeof key!=="string")return null;
+  const split=key.lastIndexOf(":"),level=levelsByKey.get(key.slice(0,split)),variant=key.slice(split+1);
+  if(!level||!["true","false"].includes(variant))return null;
+  const isHolo=variant==="true";
+  return {key,levelKey:level.key,levelName:level.name,position:level.position,isHolo,points:pointsForCard(level,isHolo),...cardRarity(level,isHolo)};
+}
+function swapOne(sender,recipient,offered,requested){
+  const a=tradeCard(sender,offered),b=tradeCard(recipient,requested);
+  if(!a||!b||offered===requested)return false;
+  function move(from,to,key,card){
+    const next={...card,points:savedPoints(card),copies:1};
+    if(Number(from.cards[key].copies)===1)delete from.cards[key];
+    else from.cards[key].copies=Number(from.cards[key].copies)-1;
+    next.copies=Number(to.cards[key]?.copies||0)+1;
+    to.cards[key]=next;
+    from.totalPoints-=savedPoints(card);
+    to.totalPoints+=savedPoints(card);
+  }
+  move(sender,recipient,offered,a);
+  move(recipient,sender,requested,b);
+  return true;
+}
+async function playerRow(db,id){return db.prepare("SELECT user_id,display_name,state,version FROM players WHERE user_id=?").bind(id).first();}
+function cardList(state){
+  return Object.entries(state.cards||{}).filter(([key])=>tradeCard(state,key)).map(([key,card])=>({...decorateSavedCard(card),tradeKey:key})).sort((a,b)=>b.points-a.points||b.cardOddsDenominator-a.cardOddsDenominator);
+}
+async function handleTrades(request,env,user,url){
+  const db=env.DB,path=url.pathname,method=request.method;
+  await ensureTrades(db);
+  const now=Date.now();
+  if(method==="GET"&&path==="/api/trades/players"){
+    const query=(url.searchParams.get("q")||"").trim().slice(0,32);
+    if(!query)return json({players:[]});
+    const {results}=await db.prepare("SELECT user_id,display_name FROM players WHERE user_id<>? AND pulls>0 AND instr(lower(display_name),lower(?))>0 ORDER BY display_name,user_id LIMIT 30").bind(user.id,query).all();
+    return json({players:results.map(p=>({id:p.user_id,name:p.display_name}))});
+  }
+  if(method==="GET"&&path==="/api/trades/cards"){
+    const target=url.searchParams.get("player");
+    if(!target||target===user.id)return json({error:"Choose another player."},400);
+    const row=await playerRow(db,target);
+    if(!row)return json({error:"Player not found."},404);
+    return json({name:row.display_name,cards:cardList(JSON.parse(row.state))});
+  }
+  if(method==="GET"&&path==="/api/trades"){
+    const {results}=await db.prepare(`SELECT t.*,a.display_name AS sender_name,b.display_name AS recipient_name FROM card_trades t JOIN players a ON a.user_id=t.sender JOIN players b ON b.user_id=t.recipient WHERE t.sender=? OR t.recipient=? ORDER BY (t.status='pending' AND t.expires>?) DESC,t.created DESC LIMIT 100`).bind(user.id,user.id,now).all();
+    return json({trades:results.map(t=>({id:t.id,direction:t.sender===user.id?"outgoing":"incoming",player:t.sender===user.id?t.recipient_name:t.sender_name,offered:tradeCardSummary(t.offered),requested:tradeCardSummary(t.requested),status:t.status==="pending"&&t.expires<=now?"expired":t.status,created:t.created,expires:t.expires}))});
+  }
+  if(method==="POST"&&path==="/api/trades"){
+    const body=await request.json().catch(()=>null);
+    if(!body||typeof body.recipient!=="string"||body.recipient===user.id||typeof body.offered!=="string"||typeof body.requested!=="string"||body.offered===body.requested)return json({error:"Choose another player and two different card variants."},400);
+    const [sender,recipient]=await Promise.all([playerRow(db,user.id),playerRow(db,body.recipient)]);
+    if(!sender||!recipient||!tradeCard(JSON.parse(sender.state),body.offered)||!tradeCard(JSON.parse(recipient.state),body.requested))return json({error:"One of the cards is no longer available."},409);
+    const id=crypto.randomUUID();
+    const result=await db.prepare(`INSERT INTO card_trades(id,sender,recipient,offered,requested,status,created,expires)
+      SELECT ?,?,?,?,?,'pending',?,? WHERE (SELECT COUNT(*) FROM card_trades WHERE sender=? AND status='pending' AND expires>?)<25
+      AND EXISTS(SELECT 1 FROM players WHERE user_id=? AND version=?) AND EXISTS(SELECT 1 FROM players WHERE user_id=? AND version=?)`).bind(id,user.id,recipient.user_id,body.offered,body.requested,now,now+TRADE_TTL,user.id,now,user.id,sender.version,recipient.user_id,recipient.version).run();
+    if(!result.meta.changes)return json({error:"Too many pending offers, or a collection changed. Refresh and try again."},409);
+    return json({id},201);
+  }
+  const match=path.match(/^\/api\/trades\/([a-f0-9-]{36})$/);
+  if(method==="POST"&&match){
+    const body=await request.json().catch(()=>null),id=match[1],action=body?.action;
+    if(!["accept","decline","cancel"].includes(action))return json({error:"Invalid trade action."},400);
+    const trade=await db.prepare("SELECT * FROM card_trades WHERE id=? AND (sender=? OR recipient=?)").bind(id,user.id,user.id).first();
+    if(!trade)return json({error:"Trade not found."},404);
+    if((action==="cancel"?trade.sender:trade.recipient)!==user.id)return json({error:"You cannot perform this action."},403);
+    if(trade.status!=="pending"||trade.expires<=now)return json({error:"This offer is no longer pending."},409);
+    if(action!=="accept"){
+      const status=action==="cancel"?"cancelled":"declined";
+      const result=await db.prepare("UPDATE card_trades SET status=? WHERE id=? AND status='pending' AND expires>?").bind(status,id,now).run();
+      return result.meta.changes?json({status}):json({error:"Offer already changed."},409);
+    }
+    const [sender,recipient]=await Promise.all([playerRow(db,trade.sender),playerRow(db,trade.recipient)]);
+    if(!sender||!recipient)return json({error:"Player no longer available."},409);
+    const a=JSON.parse(sender.state),b=JSON.parse(recipient.state);
+    refreshPointValues(a);refreshPointValues(b);
+    if(!swapOne(a,b,trade.offered,trade.requested))return json({error:"A card is no longer owned. Decline or cancel this offer."},409);
+    const token=crypto.randomUUID();
+    // D1 batch is atomic. Claim the trade only if both player versions still match;
+    // both subsequent writes are gated by this unique claim token.
+    const result=await db.batch([
+      db.prepare(`UPDATE card_trades SET status='accepted',accept_token=? WHERE id=? AND recipient=? AND status='pending' AND expires>? AND EXISTS(SELECT 1 FROM players WHERE user_id=? AND version=?) AND EXISTS(SELECT 1 FROM players WHERE user_id=? AND version=?)`).bind(token,id,user.id,Date.now(),sender.user_id,sender.version,recipient.user_id,recipient.version),
+      db.prepare("UPDATE players SET state=?,points=?,version=version+1 WHERE user_id=? AND version=? AND EXISTS(SELECT 1 FROM card_trades WHERE id=? AND accept_token=?)").bind(JSON.stringify(a),a.totalPoints,sender.user_id,sender.version,id,token),
+      db.prepare("UPDATE players SET state=?,points=?,version=version+1 WHERE user_id=? AND version=? AND EXISTS(SELECT 1 FROM card_trades WHERE id=? AND accept_token=?)").bind(JSON.stringify(b),b.totalPoints,recipient.user_id,recipient.version,id,token)
+    ]);
+    return result.every(r=>r.meta.changes===1)?json({status:"accepted"}):json({error:"The offer or collection changed. Refresh and try again."},409);
+  }
+  return json({error:"Trade route not found."},404);
+}
+
 async function handle(request,env) {
   const url=new URL(request.url), path=url.pathname, method=request.method;
   if(!path.startsWith('/api/')) {
@@ -245,13 +359,14 @@ async function handle(request,env) {
   if(method==='GET' && path==='/api/leaderboard') {
     const {results}=await env.DB.prepare(`SELECT display_name, pulls,
       CASE WHEN json_extract(state,'$.pointsModel') = ? THEN points
-      ELSE COALESCE((SELECT SUM(COALESCE(json_extract(?, '$."' || json_extract(c.value,'$.levelKey') || '"'),json_extract(c.value,'$.points'),0) * COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0)
+      ELSE COALESCE((SELECT SUM(COALESCE(json_extract(?, '$."' || json_extract(c.value,'$.levelKey') || '"') * CASE WHEN json_extract(c.value,'$.isHolo')=1 THEN 10 ELSE 1 END,json_extract(c.value,'$.points'),0) * COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0)
       END AS current_points
       FROM players WHERE pulls>0 ORDER BY current_points DESC,user_id ASC LIMIT 25`).bind(POINTS_MODEL,pointsByKeyJson).all();
     return json({players:results.map((r,i)=>({rank:i+1,name:r.display_name,points:r.current_points,cards:r.pulls}))});
   }
   const user=await identity(request,env);
   if(!user) return json({error:'Sign in to use your saved collection.'},401);
+  if(path==='/api/trades'||path.startsWith('/api/trades/')) return handleTrades(request,env,user,url);
   if(method==='GET' && path==='/api/collection') return mutate(env.DB,user,s=>json(view(s)));
   if(method==='POST' && path==='/api/gacha/draw') {
     const body=await request.json().catch(()=>null);
@@ -263,13 +378,13 @@ async function handle(request,env) {
       const draws=[];
       for(let i=0;i<packsOpened*CARDS_PER_PACK;i++) {
         const level=selectLevel(),isHolo=randomUnit()<0.1;
-        const odds=cardRarity(level,isHolo);
-        const card={levelKey:level.key,levelName:level.name,position:level.position,isHolo,points:level.points,createdAt:new Date(now).toISOString()};
+        const odds=cardRarity(level,isHolo),points=pointsForCard(level,isHolo);
+        const card={levelKey:level.key,levelName:level.name,position:level.position,isHolo,points,createdAt:new Date(now).toISOString()};
         const k=level.key+':'+isHolo;
         s.cards[k]={...card,copies:(s.cards[k]?.copies||0)+1};
         s.recentPulls.unshift(card);
-        s.totalPoints+=level.points; s.totalPulls++;
-        draws.push({key:level.key,name:level.name,position:level.position,points:level.points,isHolo,top0:level.top0,oddsDenominator:level.oddsDenominator,...odds});
+        s.totalPoints+=points; s.totalPulls++;
+        draws.push({key:level.key,name:level.name,position:level.position,points,isHolo,top0:level.top0,oddsDenominator:level.oddsDenominator,...odds});
       }
       s.recentPulls=s.recentPulls.slice(0,20);
       return json({draws,packsOpened,...wallet(s)},201);
