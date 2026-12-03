@@ -157,15 +157,14 @@ function drawCardMarkup(card) {
 }
 
 function selectBinderCards(cards, query, variant) {
-  const tiers=["common","uncommon","rare","epic","legendary","mythic","grandpa demon"];
-  const tier=c=>tiers.indexOf(String(c.rarity||"common").toLowerCase());
+  const points=c=>Math.max(0,Number(c.points)||0);
   const odds=c=>Math.max(0,Number(c.cardOddsDenominator)||0);
   const q=query.trim().toLowerCase();
   const filtered=cards.filter(c=>{
     if(variant!=="all"&&(variant==="holo")!==Boolean(c.isHolo))return false;
     const haystack=[c.levelName,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`,c.position].join(" ").toLowerCase();
     return haystack.includes(q);
-  }).sort((a,b)=>tier(b)-tier(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
+  }).sort((a,b)=>points(b)-points(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
   return {cards:q?filtered:filtered.slice(0,10),matches:filtered.length,searching:!!q};
 }
 
@@ -198,7 +197,7 @@ function renderBinder() {
   if(noMatches) noMatches.hidden = !cards.length || result.cards.length > 0;
   if(status) status.textContent = !cards.length ? "" : result.searching
     ? `${result.matches.toLocaleString()} matching card types`
-    : `Top ${result.cards.length} of ${result.matches.toLocaleString()} card types · search to see more`;
+    : `Top ${result.cards.length} of ${result.matches.toLocaleString()} card types by points · search to see more`;
 }
 
 function showCardDetails(id) {
