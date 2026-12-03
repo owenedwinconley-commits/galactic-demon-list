@@ -49,6 +49,7 @@ const rankedWeights = ranked.map((level) => {
 });
 const weightTotal = rankedWeights.reduce((total, weight) => total + weight, 0);
 const PACK_CAPACITY = 20;
+const STARTER_BONUS_PACKS = 50;
 const PACK_REFILL_MS = 5 * 60 * 1000;
 const CARDS_PER_PACK = 5;
 const LEADERBOARD_SIZE = 25;
@@ -203,13 +204,13 @@ async function identity(request, env) {
   const user = await r.json();
   return typeof user.id === 'string' && user.email_confirmed_at ? user : null;
 }
-function newState(now) {return {packs:20,lastRefillAt:now,cards:{},clearedKeys:[],recentPulls:[],totalPoints:0,totalPulls:0,pointsModel:POINTS_MODEL};}
+function newState(now) {return {packs:PACK_CAPACITY+STARTER_BONUS_PACKS,lastRefillAt:now,cards:{},clearedKeys:[],recentPulls:[],totalPoints:0,totalPulls:0,pointsModel:POINTS_MODEL};}
 function refresh(s, now) {
   if(s.packs>=PACK_CAPACITY) { s.lastRefillAt=now; return; }
   const intervals=Math.max(0,Math.floor((now-s.lastRefillAt)/PACK_REFILL_MS));
   if(intervals) {s.packs=Math.min(PACK_CAPACITY,s.packs+intervals); s.lastRefillAt=s.packs===PACK_CAPACITY?now:s.lastRefillAt+intervals*PACK_REFILL_MS;}
 }
-function wallet(s) {return {packBalance:s.packs,packCapacity:PACK_CAPACITY,nextPackAt:s.packs===PACK_CAPACITY?null:new Date(s.lastRefillAt+PACK_REFILL_MS).toISOString()};}
+function wallet(s) {return {packBalance:s.packs,packCapacity:PACK_CAPACITY,nextPackAt:s.packs>=PACK_CAPACITY?null:new Date(s.lastRefillAt+PACK_REFILL_MS).toISOString()};}
 function view(s) {return {cards:Object.values(s.cards).map(decorateSavedCard),clearedKeys:s.clearedKeys,recentPulls:s.recentPulls.map(decorateSavedCard),totalPoints:s.totalPoints,totalPulls:s.totalPulls,totalPacks:Math.floor(s.totalPulls/CARDS_PER_PACK),...wallet(s)};}
 // Atomic compare-and-swap: every change updates the wallet, cards, history and score together.
 async function mutate(db,user,operation) {
