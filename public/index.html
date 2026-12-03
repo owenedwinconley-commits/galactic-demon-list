@@ -644,6 +644,62 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll #gacha .trade-error{color:#ff9b9b}
 @media(max-width:600px){#gll #gacha .trade-form .trade-swap{grid-template-columns:1fr}#gll #gacha .trade-form{padding:12px}}
 
+
+/* Searchable trade window */
+#gll .trade-dialog{width:min(1250px,calc(100vw - 36px));max-width:none;max-height:calc(100dvh - 30px);padding:0;border-radius:18px;background:var(--surface-raised);overflow:auto}
+#gll .trade-dialog-header{padding:22px 26px 16px;border-bottom:1px solid var(--line);position:relative}
+#gll .trade-dialog-header h2{margin:3px 40px 6px 0;font-size:clamp(20px,3vw,30px)}
+#gll .trade-dialog-header .note{margin:0}
+#gll .trade-picker-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 24px}
+#gll .trade-picker-side{min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--surface-card)}
+#gll .trade-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#gll .trade-picker-heading h3{font:700 16px Oxanium,sans-serif;margin:0;color:var(--ink);overflow-wrap:anywhere}
+#gll .trade-picker-count{color:var(--mute);font-size:11px;white-space:nowrap}
+#gll .trade-picker-tools{display:flex;gap:8px;margin-bottom:12px}
+#gll .trade-picker-tools input,#gll .trade-picker-tools select{min-width:0;min-height:40px;border:1px solid var(--line);background:var(--surface-raised);color:var(--ink);padding:8px 10px;border-radius:7px;font:inherit;font-size:12px}
+#gll .trade-picker-tools input{flex:1;width:100%}
+#gll .trade-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;max-height:39vh;min-height:160px;overflow:auto;padding:3px;overscroll-behavior:contain}
+#gll .trade-tile{--trade-accent:#aeb9cb;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;min-width:0;min-height:155px;padding:8px;border:1px solid var(--line);border-top:3px solid var(--trade-accent);border-radius:9px;background:var(--surface-raised);font:inherit;color:var(--ink);letter-spacing:normal;text-transform:none;box-shadow:none;cursor:pointer}
+#gll .trade-tier-uncommon{--trade-accent:#7dd5a0}
+#gll .trade-tier-rare{--trade-accent:#75d7ed}
+#gll .trade-tier-epic{--trade-accent:#bb94fa}
+#gll .trade-tier-legendary{--trade-accent:#f5ce78}
+#gll .trade-tier-mythic{--trade-accent:#fc8dce}
+#gll .trade-tier-grandpa-demon{--trade-accent:#ffb36a}
+#gll .trade-tile.is-holo{background:linear-gradient(145deg,#75538140,#b4e8fa14,var(--surface-raised))}
+#gll .trade-tile.is-selected{outline:2px solid var(--acc);outline-offset:1px;background:color-mix(in srgb,var(--acc) 16%,var(--surface-card))}
+#gll .trade-tile:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#gll .trade-tile-top{display:flex;justify-content:space-between;font-size:10px;color:var(--mute)}
+#gll .trade-tile .thumb{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:5px}
+#gll .trade-tile .thumb img,#gll .trade-preview-card .thumb img{position:absolute;inset:0}
+#gll .trade-tile-name{font-weight:700;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+#gll .trade-tile-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:9px;color:var(--mute)}
+#gll .trade-tile-tags .rarity-pill{font-size:8px;white-space:normal}
+#gll .trade-tile-points{font-weight:700;font-size:12px;color:var(--trade-accent);margin-top:auto}
+#gll .trade-pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--mute)}
+#gll .trade-pagination button{padding:7px 10px;font-size:11px;border-radius:6px}
+#gll .trade-picker-empty{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px;padding:22px 0}
+#gll .trade-dialog-footer{position:sticky;bottom:0;background:var(--surface-raised);border-top:1px solid var(--line);padding:15px 24px 18px;z-index:2}
+#gll .trade-preview{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+#gll .trade-preview>div{min-width:0}
+#gll .trade-preview>div>small{color:var(--mute);font-size:11px;display:block;margin-bottom:6px}
+#gll .trade-preview-empty{margin:0;padding:16px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center;font-size:12px}
+#gll .trade-preview-card{display:flex;align-items:center;gap:10px;border:1px solid var(--acc);background:var(--surface-card);border-radius:8px;padding:8px;min-width:0}
+#gll .trade-preview-card .thumb{width:70px;height:auto;aspect-ratio:16/9;flex:none}
+#gll .trade-preview-card>div{flex:1;min-width:0}
+#gll .trade-preview-card b,#gll .trade-preview-card span,#gll .trade-preview-card strong{display:block;overflow-wrap:anywhere;font-size:11px}
+#gll .trade-preview-card span{color:var(--mute)}
+#gll .trade-preview-card strong{color:var(--acc);margin-top:3px}
+#gll .trade-clear{padding:4px 8px;font-size:16px;border-radius:6px}
+#gll .trade-exchange-arrow{color:var(--acc);font-size:23px}
+#gll .trade-submit-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+#gll .trade-submit-row b{font-size:13px}
+#gll .trade-submit-row .note{margin:3px 0 0;font-size:12px}
+#gll .trade-dialog .trade-error{color:#ff9b9b}
+#gll .trade-dialog button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:900px){#gll .trade-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#gll .trade-picker-columns{gap:10px;padding:12px}}
+@media(max-width:620px){#gll .trade-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}#gll .trade-dialog-header{padding:16px 12px}#gll .trade-picker-columns{grid-template-columns:1fr}#gll .trade-picker-grid{max-height:25vh}#gll .trade-dialog-footer{padding:10px 12px}#gll .trade-preview-card .thumb{display:none}#gll .trade-submit-row{align-items:stretch;flex-direction:column}#gll .trade-submit-row button{width:100%}}
+
 </style>
 </head>
 <body>
@@ -730,7 +786,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
           </div>
         </div>
         <section class="panel gacha-binder gacha-reveal" aria-labelledby="gRevealTitle"><div class="binder-heading"><div><p class="gacha-kicker">Pack opening</p><h3 class="h" id="gRevealTitle">Latest pulls</h3></div><span class="note">Highest points first &middot; duplicate cards grouped</span></div><div id="gPullSummary" class="pull-summary" role="status" hidden></div><div id="gPullResults" class="gacha-results" aria-live="polite"><p class="gacha-empty">Open a pack to reveal your cards.</p></div><button type="button" id="gPullMore" class="pull-more" aria-controls="gPullResults" aria-expanded="false" hidden>Show all cards</button></section>
-        <details class="panel gacha-binder gacha-disclosure trade-panel" id="gTradePanel"><summary>Card trading</summary><p class="note trade-intro">Exchange one card for another player’s card. Offers expire after seven days. Cards remain in your binder until both players agree. Points follow the cards.</p><button type="button" class="pri" id="gTradeSignIn">Sign in to trade</button><div id="gTradeBody" hidden><div class="trade-form"><div class="trade-search"><label for="gTradeSearch">Find a player</label><div><input id="gTradeSearch" type="search" maxlength="32" placeholder="Player display name"><button type="button" id="gTradeFind">Search</button></div></div><label>Player<select id="gTradePlayer"><option value="">Choose a player</option></select></label><div class="trade-swap"><label>You give<select id="gTradeGive"><option value="">Choose your card</option></select></label><label>You receive<select id="gTradeWant"><option value="">Choose their card</option></select></label></div><button type="button" class="pri" id="gTradeSend">Send trade offer</button></div><p class="note" id="gTradeStatus" role="status" aria-live="polite"></p><div class="trade-heading trade-list-title"><h3 class="h">Trade offers</h3><button type="button" id="gTradeRefresh">Refresh</button></div><div id="gTradeOffers" class="trade-offers"><p class="gacha-empty">No trade offers yet.</p></div></div></details>
+        <details class="panel gacha-binder gacha-disclosure trade-panel" id="gTradePanel"><summary>Card trading</summary><p class="note trade-intro">Exchange one card for another player’s card. Offers expire after seven days. Cards remain in your binder until both players agree. Points follow the cards.</p><button type="button" class="pri" id="gTradeSignIn">Sign in to trade</button><div id="gTradeBody" hidden><div class="trade-form"><div class="trade-search"><label for="gTradeSearch">Find a player</label><div><input id="gTradeSearch" type="search" maxlength="32" placeholder="Player display name"><button type="button" id="gTradeFind">Search</button></div></div><label>Player<select id="gTradePlayer"><option value="">Choose a player</option></select></label><button type="button" class="pri" id="gTradeOpen">Open trade window</button></div><p class="note" id="gTradeStatus" role="status" aria-live="polite"></p><div class="trade-heading trade-list-title"><h3 class="h">Trade offers</h3><button type="button" id="gTradeRefresh">Refresh</button></div><div id="gTradeOffers" class="trade-offers"><p class="gacha-empty">No trade offers yet.</p></div></div></details>
         <section class="panel gacha-binder" aria-labelledby="gBinderTitle"><div class="binder-heading"><div><p class="gacha-kicker">Saved to your account</p><h3 class="h" id="gBinderTitle">My card binder</h3><p class="note binder-intro">Your 10 highest-value cards are showcased here, sorted by points. Search to find any card you own. Select a card for its details.</p></div><span id="gBinderStatus" class="note">Sign in to see your cards.</span></div><div class="binder-tools"><input type="search" id="gBinderSearch" placeholder="Search your entire collection..." aria-label="Search your cards"><select id="gBinderVariant" aria-label="Card variant"><option value="all">All variants</option><option value="standard">Standard</option><option value="holo">Holo</option></select><span id="gBinderMatches" class="note" role="status"></span></div><div id="gInventory" class="gacha-inventory"></div><p id="gBinderNoMatches" class="gacha-empty" hidden>No cards match your filters.</p></section><details class="panel gacha-binder gacha-disclosure"><summary>Recent pulls</summary><div id="gRecentPulls" class="gacha-results compact"></div></details>
       </section>
       <section data-v="bulletin" id="bulletin" hidden>
@@ -1288,6 +1344,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       <aside id="gDetail" aria-live="polite"></aside>
     </div>
   </div>
+  <dialog id="gTradeDialog" class="g-auth-dialog trade-dialog" aria-labelledby="gTradeDialogTitle"><header class="trade-dialog-header"><div><p class="gacha-kicker">Card exchange</p><h2 class="h" id="gTradeDialogTitle">Trade with player</h2><p class="note">Select one card from each collection. Cards are sorted by points.</p></div><button type="button" class="g-auth-close" id="gTradeClose" aria-label="Close trade window">&times;</button></header><div class="trade-picker-columns"><section class="trade-picker-side" aria-labelledby="gTradeGiveTitle"><div class="trade-picker-heading"><h3 id="gTradeGiveTitle">Your cards</h3><span id="gTradeGiveCount" class="trade-picker-count"></span></div><div class="trade-picker-tools"><input type="search" id="gTradeGiveSearch" placeholder="Search name, rank or rarity..." aria-label="Search your cards"><select id="gTradeGiveFilter" aria-label="Filter your cards"><option value="all">All cards</option><option value="holo">Holo</option><option value="standard">Standard</option></select></div><div class="trade-picker-grid" id="gTradeGiveGrid"></div><div class="trade-pagination"><button type="button" id="gTradeGivePrev" aria-label="Previous your cards page">Previous</button><span id="gTradeGivePage">1 / 1</span><button type="button" id="gTradeGiveNext" aria-label="Next your cards page">Next</button></div></section><section class="trade-picker-side" aria-labelledby="gTradeWantTitle"><div class="trade-picker-heading"><h3 id="gTradeWantTitle" class="trade-partner-heading"><span id="gTradePartnerName">Their cards</span></h3><span id="gTradeWantCount" class="trade-picker-count"></span></div><div class="trade-picker-tools"><input type="search" id="gTradeWantSearch" placeholder="Search name, rank or rarity..." aria-label="Search their cards"><select id="gTradeWantFilter" aria-label="Filter their cards"><option value="all">All cards</option><option value="holo">Holo</option><option value="standard">Standard</option></select></div><div class="trade-picker-grid" id="gTradeWantGrid"></div><div class="trade-pagination"><button type="button" id="gTradeWantPrev" aria-label="Previous their cards page">Previous</button><span id="gTradeWantPage">1 / 1</span><button type="button" id="gTradeWantNext" aria-label="Next their cards page">Next</button></div></section></div><div class="trade-dialog-footer"><div class="trade-preview" id="gTradePreview"><div><small>You give</small><div id="gTradeGivePreview"></div></div><span class="trade-exchange-arrow" aria-hidden="true">⇄</span><div><small>You receive</small><div id="gTradeWantPreview"></div></div></div><div class="trade-submit-row"><div><b id="gTradeDifference">Select one card from each side</b><p class="note" id="gTradeDraftStatus" role="status" aria-live="polite"></p></div><button type="button" class="pri" id="gTradeSend" disabled>Send trade offer</button></div></div></dialog>
   <dialog id="gCardDialog" class="g-auth-dialog binder-card-dialog" aria-labelledby="gCardDetailTitle"><button type="button" class="g-auth-close" id="gCardClose" aria-label="Close card details">&times;</button><div id="gCardDetail"></div></dialog>
   <dialog id="gAuthDialog" class="g-auth-dialog" aria-labelledby="gAuthTitle">
     <button type="button" class="g-auth-close" data-close-auth aria-label="Close sign in">×</button>
@@ -1693,6 +1750,6 @@ paint();
 })();
 </script>
 
-<script type="module" src="/account.js?v=trades9"></script>
+<script type="module" src="/account.js?v=trades10"></script>
 </body>
 </html>
