@@ -11,7 +11,9 @@
       "/login",
       "/signup",
       "/gacha",
-      "/gacha/"
+      "/gacha/",
+      "/galactigillion",
+      "/galactigillion/"
     ]
   },
   "d1_databases": [
