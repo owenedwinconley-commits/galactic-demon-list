@@ -582,6 +582,42 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 @media(max-width:650px){#gll #gacha .gacha-inventory{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#gll #gacha .binder-trading-card{min-height:245px;padding:9px;gap:6px}#gll #gacha .binder-card-name{font-size:13px}#gll #gacha .binder-card-stats b{font-size:11px}#gll #gacha .binder-card-tags .rarity-pill{white-space:normal}#gll #gacha .binder-card-rank{font-size:9px}}
 @media(max-width:340px){#gll #gacha .gacha-inventory{grid-template-columns:1fr}}
 
+
+/* Organized pack results */
+#gll #gacha .pull-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+#gll #gacha .pull-summary>div{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-card)}
+#gll #gacha .pull-summary small{display:block;color:var(--mute);font-size:11px}
+#gll #gacha .pull-summary b{display:block;color:var(--ink);font:700 clamp(17px,2vw,25px) Oxanium,sans-serif;margin-top:5px;overflow-wrap:anywhere}
+#gll #gacha .pull-summary>div:last-child b{color:var(--gold)}
+#gll #gacha #gPullResults,#gll #gacha #gRecentPulls{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:stretch}
+#gll #gacha .gacha-result-card{--pull-accent:#aeb9cb;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;min-width:0;border-top:3px solid var(--pull-accent);border-radius:10px;background:linear-gradient(155deg,color-mix(in srgb,var(--pull-accent) 10%,var(--surface-raised)),var(--surface-card) 65%);transition:transform .18s,box-shadow .18s}
+#gll #gacha .pull-tier-uncommon{--pull-accent:#7dd5a0}
+#gll #gacha .pull-tier-rare{--pull-accent:#75d7ed}
+#gll #gacha .pull-tier-epic{--pull-accent:#bb94fa}
+#gll #gacha .pull-tier-legendary{--pull-accent:#f5ce78}
+#gll #gacha .pull-tier-mythic{--pull-accent:#fc8dce}
+#gll #gacha .pull-tier-grandpa-demon{--pull-accent:#ffb36a}
+#gll #gacha .gacha-result-card.holo{border-color:#d5b5f7;background:linear-gradient(145deg,#75538135,#b4e8fa12,var(--surface-card))}
+#gll #gacha .gacha-result-card:hover{transform:translateY(-2px);box-shadow:0 5px 15px #0004}
+#gll #gacha .pull-card-top{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:23px}
+#gll #gacha .pull-card-top small{color:var(--pull-accent);font-size:10px;letter-spacing:.3px}
+#gll #gacha .pull-card-top .pull-copy-badge{font:700 12px Oxanium,sans-serif;border-radius:5px;padding:3px 6px;background:color-mix(in srgb,var(--pull-accent) 18%,var(--surface-card));color:var(--pull-accent);white-space:nowrap}
+#gll #gacha .gacha-result-card .thumb{aspect-ratio:16/9;height:auto;width:100%;flex:none}
+#gll #gacha .gacha-result-card .thumb img{position:absolute;inset:0}
+#gll #gacha .pull-card-body{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+#gll #gacha .pull-card-body .rarity-pill{margin:0;white-space:normal}
+#gll #gacha .pull-card-body .pull-name{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+#gll #gacha .pull-card-bottom{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:8px;margin-top:auto;border-top:1px solid var(--line)}
+#gll #gacha .pull-card-bottom small{font:inherit;font-size:10px;color:var(--mute);text-transform:none;letter-spacing:0}
+#gll #gacha .pull-card-bottom strong{display:block;font-size:12px;color:var(--ink);overflow-wrap:anywhere;margin-top:3px}
+#gll #gacha .pull-card-body .pull-duplicate-total{color:var(--gold);font-size:11px}
+#gll #gacha .pull-more{display:block;margin:16px auto 0;padding:10px 22px;border-radius:9px}
+@media(max-width:1100px){#gll #gacha #gPullResults,#gll #gacha #gRecentPulls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){#gll #gacha #gPullResults,#gll #gacha #gRecentPulls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#gll #gacha .pull-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#gll #gacha #gPullResults,#gll #gacha #gRecentPulls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#gll #gacha .gacha-result-card{padding:8px}}
+@media(max-width:340px){#gll #gacha #gPullResults,#gll #gacha #gRecentPulls{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#gll #gacha .gacha-result-card{transition:none}#gll #gacha .gacha-result-card:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -667,7 +703,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
             <details class="panel gacha-disclosure"><summary id="gOddsTitle">Odds &amp; rarity</summary><div class="gacha-disclosure-body"><p class="note">Rarity is determined by level rank, not by the holo variant. Grandpa Demon cards are special unranked collectibles; they do not appear on the ranked list. Each card still has its own drop odds. Rank #1 is worth 10,000 points, rank #2 is worth 5,000, and the remaining ranked values decline smoothly to 1 point. Ranked drop odds follow a gentle exponential curve, with the lowest rank 2.2 times as likely to drop as rank #1. Grandpa Demon points and odds are unchanged.</p><div class="rarity-legend" aria-label="Card rarity tiers"><span class="rarity-pill rarity-common">Common</span><span class="rarity-pill rarity-uncommon">Uncommon</span><span class="rarity-pill rarity-rare">Rare</span><span class="rarity-pill rarity-epic">Epic</span><span class="rarity-pill rarity-legendary">Legendary</span><span class="rarity-pill rarity-mythic">Mythic</span><span class="rarity-pill rarity-grandpa-demon">Grandpa Demon</span></div><p class="note">Mythic: rank #1 &middot; Legendary: #2–5 &middot; Epic: #6–25 &middot; Rare: #26–100 &middot; Uncommon: #101–500 &middot; Common: #501+ &middot; Grandpa Demon: special unranked cards.</p><p class="odds-total" id="gOddsTotal">All card outcomes add up to 100%.</p></div></details>
           </div>
         </div>
-        <section class="panel gacha-binder gacha-reveal" aria-labelledby="gRevealTitle"><div class="binder-heading"><h3 class="h" id="gRevealTitle">Latest cards</h3><span class="note">Your most recent pack opening</span></div><div id="gPullResults" class="gacha-results" aria-live="polite"><p class="gacha-empty">Open a pack to reveal your cards.</p></div></section>
+        <section class="panel gacha-binder gacha-reveal" aria-labelledby="gRevealTitle"><div class="binder-heading"><div><p class="gacha-kicker">Pack opening</p><h3 class="h" id="gRevealTitle">Latest pulls</h3></div><span class="note">Highest points first &middot; duplicate cards grouped</span></div><div id="gPullSummary" class="pull-summary" role="status" hidden></div><div id="gPullResults" class="gacha-results" aria-live="polite"><p class="gacha-empty">Open a pack to reveal your cards.</p></div><button type="button" id="gPullMore" class="pull-more" aria-controls="gPullResults" aria-expanded="false" hidden>Show all cards</button></section>
         <section class="panel gacha-binder" aria-labelledby="gBinderTitle"><div class="binder-heading"><div><p class="gacha-kicker">Saved to your account</p><h3 class="h" id="gBinderTitle">My card binder</h3><p class="note binder-intro">Your 10 highest-value cards are showcased here, sorted by points. Search to find any card you own. Select a card for its details.</p></div><span id="gBinderStatus" class="note">Sign in to see your cards.</span></div><div class="binder-tools"><input type="search" id="gBinderSearch" placeholder="Search your entire collection..." aria-label="Search your cards"><select id="gBinderVariant" aria-label="Card variant"><option value="all">All variants</option><option value="standard">Standard</option><option value="holo">Holo</option></select><span id="gBinderMatches" class="note" role="status"></span></div><div id="gInventory" class="gacha-inventory"></div><p id="gBinderNoMatches" class="gacha-empty" hidden>No cards match your filters.</p></section><details class="panel gacha-binder gacha-disclosure"><summary>Recent pulls</summary><div id="gRecentPulls" class="gacha-results compact"></div></details>
       </section>
       <section data-v="bulletin" id="bulletin" hidden>
@@ -1630,6 +1666,6 @@ paint();
 })();
 </script>
 
-<script type="module" src="/account.js?v=points6"></script>
+<script type="module" src="/account.js?v=pulls7"></script>
 </body>
 </html>
