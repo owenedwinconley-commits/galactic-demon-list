@@ -1,45 +1,6 @@
 import archive from "../public/data/demon-levels.json" with { type: "json" };
 import {dailyBoard, normalizeAnswer} from "./galactigillion.js";
-const topZero = [
-  {
-    "key": "top0:angelicide",
-    "name": "Angelicide",
-    "points": 20000,
-    "denominator": 15000,
-    "creator": "lexycat & Madison Yuko",
-    "id": "102135018",
-    "length": 91,
-    "vid": "Q-0k5m4UEfk"
-  },
-  {
-    "key": "top0:aeternus",
-    "name": "Aeternus",
-    "points": 125000,
-    "denominator": 100000,
-    "creator": "Riot, ryamu, pluff, icedcave & Deadlox",
-    "id": "102647436",
-    "vid": "B4rcx_6fgMs"
-  },
-  {
-    "key": "top0:heliopolis",
-    "name": "Heliopolis",
-    "points": 140000,
-    "denominator": 11500,
-    "creator": "MindCap, ItsHybrid & more",
-    "id": "136530685",
-    "length": 139,
-    "vid": "JwENZvPGZ1I"
-  },
-  {
-    "key": "top0:tsunami",
-    "name": "Tsunami",
-    "points": 50000,
-    "denominator": 35000,
-    "creator": "OniLink",
-    "id": "123680258",
-    "vid": "QtHcY1D3acs"
-  }
-];
+const topZero = archive.topZero;
 const ranked = (archive.ranked ?? []).filter((level) => Number(level[0]) > 0);
 const maxRank = Math.max(0, ...ranked.map((level) => Number(level[0]) || 0));
 const topZeroMass = topZero.reduce((total, level) => total + 1 / level.denominator, 0);
@@ -82,7 +43,7 @@ function makeLevel(data, index) {
     key: id ? `gd:${id}` : `rank:${position}:${slugify(name)}`,
     name,
     position,
-    creator: String(data[2] ?? ""),
+    creator: String(data[2] || archive.metadata?.[id]?.creator || ""),
     verifier: String(data[3] ?? ""),
     id,
     points: rankedPoints(position),
@@ -145,7 +106,7 @@ const oddsBody = JSON.stringify({
 });
 const oddsHeaders = {
   "Content-Type": "application/json",
-  "Cache-Control": "no-store",
+  "Cache-Control": "public, max-age=300",
 };
 
 function json(body, status = 200, headers = {}) {
