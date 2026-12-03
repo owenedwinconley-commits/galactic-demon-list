@@ -1954,6 +1954,98 @@ paint();
 })();
 </script>
 
+<script id="gFleetScript">
+(function(){
+const root=document.getElementById("gll"),canvas=document.getElementById("gFleetSky"),toggle=document.getElementById("gFleetMode");
+if(!root||!canvas||!toggle)return;
+const ctx=canvas.getContext("2d");if(!ctx){toggle.hidden=true;return;}
+const motion=matchMedia("(prefers-reduced-motion: reduce)");
+let enabled=!motion.matches;try{if(localStorage.getItem("gFleetFX")==="off")enabled=false;}catch{}
+let W=0,H=0,ships=[],bolts=[],last=0,nextShot=0,raf=0;
+const palettes={default:["#a6ddff","#ff85cf","#c3a1ff"],spaceship:["#8ef4de","#ffcf83","#8cb9ff"],nebula:["#bc9aff","#fe9fdf","#97c9ff"],ion:["#78edff","#b3d9ff","#a9ffd2"],lazers:["#d2ff68","#ff739a","#c0ffa0"]};
+const colors=()=>palettes[root.dataset.theme]||palettes.default;
+function resize(){
+ const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);
+ const count=W<700?9:18;
+ ships=Array.from({length:count},(_,i)=>{const group=Math.floor(i/(count/3)),direction=group===1?-1:1;return {i,group,direction,x:(i*.173%1)*W,y:H*(.12+(.137*i% .76)),size:group===2?18+(i%3)*3:12+(i%3)*3,speed:(group===2?24:40)+(i%5)*9,phase:i*1.7};});
+ bolts=[];if(!enabled)ctx.clearRect(0,0,W,H);
+}
+function line(x1,y1,x2,y2,color,width,alpha){ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+function craft(p,t){
+ const y=p.y+Math.sin(t*.0013+p.phase)*19, color=colors()[p.group];
+ ctx.save();ctx.translate(p.x,y);ctx.scale(p.direction*p.size/20,p.size/20);
+ const flame=14+Math.sin(t*.015+p.phase)*4;
+ ctx.globalAlpha=.36;const jet=ctx.createLinearGradient(-flame-13,0,-10,0);jet.addColorStop(0,"transparent");jet.addColorStop(1,color);ctx.fillStyle=jet;ctx.beginPath();ctx.moveTo(-12,-3);ctx.lineTo(-flame-15,0);ctx.lineTo(-12,3);ctx.fill();
+ ctx.globalAlpha=.88;ctx.fillStyle="#9fb4d2";ctx.strokeStyle=color;ctx.lineWidth=.8;ctx.beginPath();
+ if(p.group===2){ctx.moveTo(23,0);ctx.lineTo(7,-5);ctx.lineTo(-5,-12);ctx.lineTo(-17,-10);ctx.lineTo(-10,0);ctx.lineTo(-17,10);ctx.lineTo(-5,12);ctx.lineTo(7,5);}
+ else {ctx.moveTo(20,0);ctx.lineTo(2,-4);ctx.lineTo(-10,-13);ctx.lineTo(-7,-4);ctx.lineTo(-16,-2);ctx.lineTo(-16,2);ctx.lineTo(-7,4);ctx.lineTo(-10,13);ctx.lineTo(2,4);}
+ ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#27334f";ctx.beginPath();ctx.ellipse(5,0,5,2.6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.fillRect(-15,-2,5,4);ctx.restore();ctx.globalAlpha=1;return y;
+}
+function fire(p,t){
+ const y=p.y+Math.sin(t*.0013+p.phase)*19;
+ const v=p.direction*(370+p.group*65);bolts.push({x:p.x+p.direction*p.size,y:y-3,v,vy:(p.i%3-1)*18,age:0,color:colors()[p.group]});
+ if(bolts.length<68)bolts.push({x:p.x+p.direction*p.size,y:y+3,v,vy:(p.i%3-1)*18,age:0,color:colors()[p.group]});
+}
+function frame(t){
+ raf=0;if(!enabled||document.hidden)return;raf=requestAnimationFrame(frame);
+ if(t-last<30)return;const dt=Math.min(.06,(t-last)/1000||.033);last=t;
+ ctx.clearRect(0,0,W,H);ctx.lineCap="round";
+ for(const p of ships){p.x+=p.direction*p.speed*dt;if(p.x>W+90)p.x=-90;if(p.x<-90)p.x=W+90;}
+ if(t>=nextShot&&ships.length){const p=ships[Math.floor(Math.random()*ships.length)];fire(p,t);nextShot=t+(root.dataset.theme==="lazers"?180:350)+Math.random()*200;}
+ for(const b of bolts){b.x+=b.v*dt;b.y+=b.vy*dt;b.age+=dt;const a=Math.max(0,1-b.age/1.7),tail=Math.sign(b.v)*(48+Math.abs(b.v)*.08);line(b.x-tail,b.y-b.vy*.12,b.x,b.y,b.color,7,a*.10);line(b.x-tail,b.y-b.vy*.12,b.x,b.y,b.color,2.5,a*.65);line(b.x-tail*.65,b.y,b.x,b.y,"#f5faff",.9,a*.85);}
+ bolts=bolts.filter(b=>b.age<1.7&&b.x>-160&&b.x<W+160).slice(-70);
+ for(const p of ships)craft(p,t);
+}
+function apply(){
+ root.dataset.fleetOff=String(!enabled);toggle.setAttribute("aria-pressed",String(enabled));toggle.textContent=enabled?"Fleet FX: on":"Fleet FX: off";
+ if(raf){cancelAnimationFrame(raf);raf=0;}ctx.clearRect(0,0,W,H);last=0;if(enabled&&!document.hidden)raf=requestAnimationFrame(frame);
+}
+toggle.addEventListener("click",()=>{enabled=!enabled;try{localStorage.setItem("gFleetFX",enabled?"on":"off");}catch{}apply();});
+motion.addEventListener?.("change",e=>{if(e.matches){enabled=false;apply();}});
+document.addEventListener("visibilitychange",apply);window.addEventListener("resize",()=>{resize();apply();});resize();apply();
+})();
+</script>
+<script id="gOperationsScript">
+(function(){
+const $=id=>document.getElementById(id),raw=JSON.parse($("gEmbeddedArchive").textContent).ranked;
+const rows=raw.filter(r=>Number(r[0])>0).sort((a,b)=>Number(a[0])-Number(b[0])).map((r,i)=>({rank:Number(r[0]),name:String(r[1]||""),creator:String(r[2]||""),verifier:String(r[3]||""),id:String(r[4]||""),duration:Number(r[5])||0,video:String(r[6]||""),index:i}));
+const fmt=n=>Number(n).toLocaleString(),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const out=(key,html)=>{$("ops-"+key).innerHTML=html;};
+const button=(r,detail)=>`<button type="button" class="ops-row" data-open="${r.index}"><strong>#${r.rank}</strong><span>${esc(r.name)}</span><small>${esc(detail||"Open ↗")}</small></button>`;
+const meters=(pairs,max)=>pairs.map(([name,n])=>`<div class="ops-meter"><div><span>${esc(name)}</span><b>${fmt(n)}</b></div><div class="ops-meter-track"><i style="width:${Math.max(0,Math.min(100,n/Math.max(1,max)*100))}%"></i></div></div>`).join("");
+const duration=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+const counts=field=>{const m=new Map();for(const r of rows){const v=r[field].trim();if(v)m.set(v,(m.get(v)||0)+1);}return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6);};
+const day=Math.floor(Date.now()/86400000);
+out("sectors",meters([["Main · 1–75",rows.filter(r=>r.rank<=75).length],["Extended · 76–150",rows.filter(r=>r.rank>75&&r.rank<=150).length],["Advanced · 151–300",rows.filter(r=>r.rank>150&&r.rank<=300).length],["Unbounded · 301+",rows.filter(r=>r.rank>300).length]],rows.length)+`<span class="ops-stat-big">${fmt(rows.length)} mapped demons</span>`);
+out("route",'<div class="ops-controls"><label>Your reference rank<input id="opsRouteRank" type="number" min="1" max="'+rows.at(-1).rank+'" value="500"></label><button type="button" class="pri" id="opsRouteBuild">Plan route</button></div><div id="opsRouteResults" class="ops-output" aria-live="polite"></div>');
+function route(){const n=Math.max(1,Math.min(rows.at(-1).rank,Math.round(Number($("opsRouteRank").value)||500)));$("opsRouteRank").value=n;const picks=[...new Set([n,Math.max(1,Math.round(n*.8)),Math.max(1,Math.round(n*.6))])].map(rank=>rows.find(r=>r.rank===rank)).filter(Boolean);$("opsRouteResults").innerHTML=picks.map((r,i)=>button(r,"Stage "+(i+1))).join("");}
+$("opsRouteBuild").addEventListener("click",route);route();
+const ver=counts("verifier"),cre=counts("creator");out("verifiers",meters(ver,ver[0]?.[1]||1));out("creators",meters(cre,cre[0]?.[1]||1));
+out("durations",'<div class="ops-controls"><label>Length band<select id="opsDuration"><option value="short">Under 1 minute</option><option value="medium" selected>1–2 minutes</option><option value="long">2 minutes or longer</option></select></label></div><div id="opsDurationResults" class="ops-output"></div>');
+function durations(){const band=$("opsDuration").value,filtered=rows.filter(r=>r.duration>0&&(band==="short"?r.duration<60:band==="medium"?r.duration>=60&&r.duration<120:r.duration>=120));$("opsDurationResults").innerHTML=`<p>${fmt(filtered.length)} matching levels</p>`+filtered.slice(0,4).map(r=>button(r,duration(r.duration))).join("");}
+$("opsDuration").addEventListener("change",durations);durations();
+const numeric=rows.filter(r=>/^\d+$/.test(r.id)).sort((a,b)=>Number(a.id)-Number(b.id));
+out("relics",numeric.slice(0,5).map(r=>button(r,"ID "+r.id)).join(""));out("new",numeric.slice(-5).reverse().map(r=>button(r,"ID "+r.id)).join(""));
+let signal=0;out("signal",'<div id="opsSignalText" class="ops-transmission"></div><div class="ops-controls"><button type="button" class="pri" id="opsReveal">Reveal demon</button><button type="button" id="opsNextSignal">New signal</button></div><div id="opsSignalResult"></div>');
+function mystery(){const pool=rows.filter(r=>r.name.length>=5&&r.rank<=750),r=pool[(day*7+signal*37)%pool.length];$("opsSignalText").textContent="Decoded fragment: "+r.name.split("").map((c,i)=>i%3===0||c===" "?c:"·").join("")+" / rank #"+r.rank;$("opsSignalResult").innerHTML="";$("opsReveal").onclick=()=>{$("opsSignalResult").innerHTML=button(r);};}
+$("opsNextSignal").addEventListener("click",()=>{signal++;mystery();});mystery();
+const bands=[rows.filter(r=>r.rank<=75),rows.filter(r=>r.rank>=76&&r.rank<=150),rows.filter(r=>r.rank>=301)];
+out("expedition",bands.map((b,i)=>b.length?button(b[(day*(i*2+3)+17)%b.length],["Main","Extended","Unbounded"][i]):"").join(""));
+out("integrity",meters([["Creator credit",rows.filter(r=>r.creator).length],["Verifier credit",rows.filter(r=>r.verifier).length],["Numeric level ID",numeric.length],["Numeric duration",rows.filter(r=>r.duration>0).length],["Video reference",rows.filter(r=>r.video).length]],rows.length));
+const words=new Map();for(const r of rows){for(const w of new Set(r.name.toLowerCase().match(/[a-z]{3,}/g)||[])){if(!words.has(w))words.set(w,[]);words.get(w).push(r);}}
+const common=[...words].filter(([k,v])=>v.length>=5).sort((a,b)=>b[1].length-a[1].length).slice(0,12);
+out("words",'<div class="ops-controls"><label>Title keyword<select id="opsWord">'+common.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.length+')</option>').join("")+'</select></label></div><div id="opsWordResults" class="ops-output"></div>');
+function word(){const matches=words.get($("opsWord").value)||[];$("opsWordResults").innerHTML=matches.slice(0,4).map(r=>button(r)).join("");}
+$("opsWord").addEventListener("change",word);word();
+out("endurance",'<div class="ops-controls"><label>Attempts<input id="opsAttempts" type="number" min="1" max="1000000" value="100"></label><label>Average seconds each<input id="opsSeconds" type="number" min="1" max="3600" value="15"></label></div><div id="opsEnduranceResult" aria-live="polite"></div>');
+function endurance(){const a=Math.min(1e6,Math.max(1,Number($("opsAttempts").value)||1)),b=Math.min(3600,Math.max(1,Number($("opsSeconds").value)||1)),n=Math.round(a*b);$("opsEnduranceResult").innerHTML='<span class="ops-stat-big">'+fmt(Math.floor(n/3600))+'h '+Math.floor(n%3600/60)+'m</span><p>'+fmt(a)+' hypothetical attempts · excludes breaks</p>';}
+for(const id of ["opsAttempts","opsSeconds"])$(id).addEventListener("input",endurance);endurance();
+function shipProfile(){const h=Number($("opsHull").value),e=Number($("opsEngine").value),m=Number($("opsMission").value);const speed=Math.min(100,66+e*11-h*14),shield=Math.min(100,35+h*28+m*3),range=Math.min(100,45+e*19-h*4);$("opsShipProfile").innerHTML=meters([["Speed",speed],["Shield",shield],["Range",range]],100)+'<p>Simulated stats / fictional spacecraft · '+["Archive exploration","Deep-space rescue","Fleet escort"][m]+'</p>';}
+for(const id of ["opsHull","opsEngine","opsMission"])$(id).addEventListener("change",shipProfile);shipProfile();
+const dispatches=["We found a level older than our ship. The archive says to keep both.","The rescue crew saved a corrupted replay and a very tired pilot.","Our first contact was a creator asking us to credit the song.","The new warp core has exactly two settings: practice and panic.","The observatory named a constellation after a forgotten demon. Look up.","The fleet voted to keep the old checkpoint room. Some things should never change.","The last transmission was a completion screen. The whole bridge cheered.","A deep-space courier delivered a single message: one more attempt."];
+let tx=day%dispatches.length;function transmit(){$("opsTransmission").innerHTML='<div class="ops-transmission"><small>FICTIONAL SIGNAL / '+String(2050+tx*17)+'</small><p>'+esc(dispatches[tx])+'</p></div>';}$("opsNewTransmission").addEventListener("click",()=>{tx=(tx+1)%dispatches.length;transmit();});transmit();
+})();
+</script>
 <script type="module" src="/account.js?v=trades11"></script>
 <script id="ggInlineGame">
 (function(){
