@@ -1,5 +1,44 @@
 import archive from "../public/data/demon-levels.json" with { type: "json" };
-const topZero = [];
+const topZero = [
+  {
+    "key": "top0:angelicide",
+    "name": "Angelicide",
+    "points": 20000,
+    "denominator": 15000,
+    "creator": "lexycat & Madison Yuko",
+    "id": "102135018",
+    "length": 91,
+    "vid": "Q-0k5m4UEfk"
+  },
+  {
+    "key": "top0:aeternus",
+    "name": "Aeternus",
+    "points": 125000,
+    "denominator": 100000,
+    "creator": "Riot, ryamu, pluff, icedcave & Deadlox",
+    "id": "102647436",
+    "vid": "B4rcx_6fgMs"
+  },
+  {
+    "key": "top0:heliopolis",
+    "name": "Heliopolis",
+    "points": 140000,
+    "denominator": 11500,
+    "creator": "MindCap, ItsHybrid & more",
+    "id": "136530685",
+    "length": 139,
+    "vid": "JwENZvPGZ1I"
+  },
+  {
+    "key": "top0:tsunami",
+    "name": "Tsunami",
+    "points": 50000,
+    "denominator": 35000,
+    "creator": "OniLink",
+    "id": "123680258",
+    "vid": "QtHcY1D3acs"
+  }
+];
 const ranked = (archive.ranked ?? []).filter((level) => Number(level[0]) > 0);
 const maxRank = Math.max(0, ...ranked.map((level) => Number(level[0]) || 0));
 const topZeroMass = topZero.reduce((total, level) => total + 1 / level.denominator, 0);
@@ -46,9 +85,9 @@ const zeroLevels = topZero.map((level) => ({
   key: level.key,
   name: level.name,
   position: 0,
-  creator: "",
+  creator: level.creator || "",
   verifier: "",
-  id: "",
+  id: level.id || "",
   points: level.points,
   probability: 1 / level.denominator,
   oddsDenominator: level.denominator,
@@ -107,15 +146,12 @@ function selectLevel() {
   return rankedLevels.at(-1) ?? zeroLevels.at(-1);
 }
 
+function rarityFor(level){const p=Number(level.position);return level.top0||p===0?"Grandpa Demon":p===1?"Mythic":p<=5?"Legendary":p<=25?"Epic":p<=100?"Rare":p<=500?"Uncommon":"Common";}
+
 function cardRarity(level, isHolo) {
   const probability = level.probability * (isHolo ? 0.1 : 0.9);
   const cardOddsDenominator = Math.round(1 / probability);
-  const rarity = cardOddsDenominator >= 250_000 ? "Mythic"
-    : cardOddsDenominator >= 50_000 ? "Legendary"
-      : cardOddsDenominator >= 10_000 ? "Epic"
-        : cardOddsDenominator >= 2_500 ? "Rare"
-          : cardOddsDenominator >= 1_000 ? "Uncommon"
-            : "Common";
+  const rarity = rarityFor(level);
   return { rarity, cardOddsDenominator };
 }
 
@@ -202,7 +238,7 @@ async function handle(request,env) {
         s.cards[k]={...card,copies:(s.cards[k]?.copies||0)+1};
         s.recentPulls.unshift(card);
         s.totalPoints+=level.points; s.totalPulls++;
-        draws.push({key:level.key,name:level.name,position:level.position,points:level.points,isHolo,top0:false,oddsDenominator:level.oddsDenominator,...odds});
+        draws.push({key:level.key,name:level.name,position:level.position,points:level.points,isHolo,top0:level.top0,oddsDenominator:level.oddsDenominator,...odds});
       }
       s.recentPulls=s.recentPulls.slice(0,20);
       return json({draws,packsOpened,...wallet(s)},201);
