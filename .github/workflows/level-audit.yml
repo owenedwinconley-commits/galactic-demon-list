@@ -1,0 +1,37 @@
+name: Level archive audit
+on:
+  workflow_dispatch:
+    inputs:
+      online:
+        description: Check external level metadata and thumbnail/video URLs
+        type: boolean
+        default: true
+      limit:
+        description: Number of ranked levels to check online (0 = all)
+        type: number
+        default: 0
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit archive
+        env:
+          ONLINE: ${{ inputs.online }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          args=(--output audit-output --limit "$LIMIT")
+          if [ "$ONLINE" = "true" ]; then args+=(--online); fi
+          python scripts/audit_levels.py "${args[@]}"
+      - name: Save audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: level-archive-audit
+          path: audit-output/
