@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Galactic Demon List</title>
+<meta name="description" content="Explore 1,865 ranked Geometry Dash demons, collect cards, trade and play Galactigillion daily.">
+<meta name="theme-color" content="#100719">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&amp;family=Rajdhani:wght@400;500;600;700&amp;display=swap">
@@ -887,6 +890,46 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 @media(max-width:720px){#gll .ops-grid{grid-template-columns:1fr}#gll .ops-radar{width:65px;height:65px}#gll .ops-card{min-height:230px}#gll .fleet-hero-squadrons i{width:25px;height:17px}}
 @media(prefers-reduced-motion:reduce){#gll .fleet-hero-squadrons i,#gll .top::after,#gll .ops-radar{animation:none}}
 
+
+/* Archive navigation and detail usability */
+#gll .archive-filterbar{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin:12px 0}
+#gll .archive-filterbar label{display:grid;gap:4px;font:600 12px Oxanium,sans-serif;color:var(--mute);min-width:125px}
+#gll .archive-filterbar select{padding:8px 10px;background:var(--surface-raised);color:var(--ink);border:1px solid var(--line);border-radius:7px;font:inherit}
+#gll .archive-search-hint{margin-left:auto;font-size:12px;color:var(--mute)}
+#gll .archive-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#gll #gDetailClose{display:none;font-size:23px;line-height:1;padding:5px 10px}
+#gll .archive-detail-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+#gll .archive-detail-actions .video-link{margin:0;flex:1}
+#gll .archive-skills{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#gll .archive-skill{padding:3px 7px;border:1px solid var(--line);border-radius:5px;color:var(--acc);font-size:11px;text-transform:capitalize}
+#gll .archive-skills small{color:var(--mute);font-size:11px}
+#gll .archive-credits{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--mute)}
+#gll .archive-credits summary{cursor:pointer;color:var(--ink);font-weight:700}
+#gll .archive-credits a{display:block;color:var(--acc);margin:6px 0}
+#gll .archive-credits p{overflow-wrap:anywhere}
+#gll #gDetailStatus:empty{display:none}
+#gll .level-entry .row{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface-card);border-radius:10px}
+#gll .level-entry .row:hover{border-color:var(--acc);background:var(--surface-raised)}
+#gll .top .ttl{flex-shrink:0}
+#gll .thumb-fallback{background:radial-gradient(ellipse at 70% 0%,#fff2,transparent 70%);padding:7px}
+#gll .thumb-fallback small{font-size:10px}
+#gll .grid.one{max-width:1450px}
+#gll[data-active-tab="bulletin"] .grid.one{max-width:1350px}
+#gll[data-active-tab="galactigillion"] .ticker{display:none}
+@media(max-width:880px){
+#gll #gDetail{display:none;position:fixed;bottom:0;left:0;right:0;top:auto;max-height:75dvh;z-index:15;border-radius:17px 17px 0 0;padding:18px;box-shadow:0 -12px 70px #0009;overflow:auto}
+#gll.detail-open #gDetail:not([hidden]){display:block}
+#gll #gDetailClose{display:block}
+#gll .archive-detail-head{margin-bottom:8px}
+#gll .archive-search-hint{display:none}
+#gll .top{gap:6px;padding:10px 12px;max-height:none}
+#gll .top .ttl{width:100%;font-size:15px}
+#gll .top button{padding:7px 10px;font-size:11px}
+#gll .archive-filterbar label{flex:1;min-width:105px}
+}
+@media(prefers-reduced-motion:reduce){#gll *,#gll *::before,#gll *::after{scroll-behavior:auto!important}}
+#gll[data-fleet-off=true] .cosmic-glimmer::before,#gll[data-fleet-off=true] .cosmic-glimmer::after,#gll[data-fleet-off=true] .track{animation-play-state:paused}
+
 </style>
 </head>
 <body>
@@ -923,7 +966,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       <section data-v="list">
         <div class="list-heading"><div><span class="eyebrow">The galactic archive / 01</span><h2>Level index</h2></div><p>Explore the ranks<br>Find your next challenge</p></div>
         <div class="tools list-tools">
-          <input type="search" id="gQ" placeholder="Search levels, creators, players" aria-label="Search">
+          <input type="search" id="gQ" placeholder="Search name, creator, verifier, #rank or ID" aria-label="Search levels">
           <button data-z="all" aria-pressed="true">All</button>
 
           <button data-z="main" aria-pressed="false">Main · 1–75</button>
@@ -931,7 +974,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
           <button data-z="advanced" aria-pressed="false">Advanced · 151–300</button>
           <button data-z="unbounded" aria-pressed="false">Unbounded · 301+</button>
         </div>
-        <p class="note" id="gDataStatus" role="status" aria-live="polite">Connecting to The Galactic Demon List…</p>
+        <div class="archive-filterbar"><label>Progress<select id="gProgressFilter"><option value="all">All levels</option><option value="cleared">Cleared</option><option value="uncleared">Not marked cleared</option></select></label><label>Skill (GDDP)<select id="gSkillFilter"><option value="all">All skills</option></select></label><button type="button" id="gResetFilters">Reset filters</button><span class="archive-search-hint">Press / to search</span></div><p class="note" id="gArchiveNotice" role="status" aria-live="polite" hidden></p><p class="note" id="gDataStatus" role="status" aria-live="polite">Connecting to The Galactic Demon List…</p>
         <div id="gRows"></div>
       </section>
       <section data-v="gacha" id="gacha" hidden aria-labelledby="gacha-title">
@@ -1397,7 +1440,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
             <h3 class="h">Galactic horoscope</h3>
             <p class="note">Pick your sign for one of three readings. Tap it again when you want a fresh forecast; the stars are rarely brief.</p>
             <div class="tools" id="gSigns"><button data-sign="0">Cube</button><button data-sign="1">Ship</button><button data-sign="2">Ball</button><button data-sign="3">UFO</button><button data-sign="4">Wave</button><button data-sign="5">Robot</button><button data-sign="6">Spider</button><button data-sign="7">Swing</button></div>
-            <p class="note" id="gSignOut" aria-live="polite"></p>
+            <p class="note" id="gHoroscopeOut" aria-live="polite"></p>
           </div>
           </div>
           <div class="bsec">
@@ -1544,7 +1587,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
           <footer class="credits-footer"><span>Levels / Bulletin</span><span>Thanks for being part of the flight crew.</span></footer>
         </div>
       </section>
-      <aside id="gDetail" aria-live="polite"></aside>
+      <aside id="gDetail" aria-label="Selected level details"></aside>
     </div>
   </div>
   <dialog id="gTradeDialog" class="g-auth-dialog trade-dialog" aria-labelledby="gTradeDialogTitle"><header class="trade-dialog-header"><div><p class="gacha-kicker">Card exchange</p><h2 class="h" id="gTradeDialogTitle">Trade with player</h2><p class="note">Select one card from each collection. Cards are sorted by points.</p></div><button type="button" class="g-auth-close" id="gTradeClose" aria-label="Close trade window">&times;</button></header><div class="trade-picker-columns"><section class="trade-picker-side" aria-labelledby="gTradeGiveTitle"><div class="trade-picker-heading"><h3 id="gTradeGiveTitle">Your cards</h3><span id="gTradeGiveCount" class="trade-picker-count"></span></div><div class="trade-picker-tools"><input type="search" id="gTradeGiveSearch" placeholder="Search name, rank or rarity..." aria-label="Search your cards"><select id="gTradeGiveFilter" aria-label="Filter your cards"><option value="all">All cards</option><option value="holo">Holo</option><option value="standard">Standard</option></select></div><div class="trade-picker-grid" id="gTradeGiveGrid"></div><div class="trade-pagination"><button type="button" id="gTradeGivePrev" aria-label="Previous your cards page">Previous</button><span id="gTradeGivePage">1 / 1</span><button type="button" id="gTradeGiveNext" aria-label="Next your cards page">Next</button></div></section><section class="trade-picker-side" aria-labelledby="gTradeWantTitle"><div class="trade-picker-heading"><h3 id="gTradeWantTitle" class="trade-partner-heading"><span id="gTradePartnerName">Their cards</span></h3><span id="gTradeWantCount" class="trade-picker-count"></span></div><div class="trade-picker-tools"><input type="search" id="gTradeWantSearch" placeholder="Search name, rank or rarity..." aria-label="Search their cards"><select id="gTradeWantFilter" aria-label="Filter their cards"><option value="all">All cards</option><option value="holo">Holo</option><option value="standard">Standard</option></select></div><div class="trade-picker-grid" id="gTradeWantGrid"></div><div class="trade-pagination"><button type="button" id="gTradeWantPrev" aria-label="Previous their cards page">Previous</button><span id="gTradeWantPage">1 / 1</span><button type="button" id="gTradeWantNext" aria-label="Next their cards page">Next</button></div></section></div><div class="trade-dialog-footer"><div class="trade-preview" id="gTradePreview"><div><small>You give</small><div id="gTradeGivePreview"></div></div><span class="trade-exchange-arrow" aria-hidden="true">⇄</span><div><small>You receive</small><div id="gTradeWantPreview"></div></div></div><div class="trade-submit-row"><div><b id="gTradeDifference">Select one card from each side</b><p class="note" id="gTradeDraftStatus" role="status" aria-live="polite"></p></div><button type="button" class="pri" id="gTradeSend" disabled>Send trade offer</button></div></div></dialog>
@@ -1586,7 +1629,7 @@ function zoneOf(r){return r===0?"top0":r<=75?"main":r<=150?"extended":r<=300?"ad
 var L=[],sel=0,zone="all",query="",dataLoaded=false,rankedN=0,T0=[],byKey=Object.create(null),shown=100,rollZone="all",recentRolls=[],vibeMode="pilot",vibeHistory={},horoscopeHistory={},accountData={cards:[],clearedKeys:[],totalPoints:0,totalPulls:0},oddsByKey={};
 function scrollBehavior(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
 function setStatus(t){var el=$("#gDataStatus");if(el)el.textContent=t}
-function formatDuration(seconds){if(seconds==="")return"";var n=Number(seconds);return Number.isFinite(n)?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):String(seconds)}
+function formatDuration(seconds){if(seconds==null||String(seconds).trim()==="")return"";var n=Number(seconds);return Number.isFinite(n)&&n>0?Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0"):"Exact time unverified"}
 async function loadEmbedded(){
   var archive=JSON.parse(document.getElementById("gEmbeddedArchive").textContent),ranked=archive.ranked||[],topZero=archive.topZero||[],maxRank=ranked.reduce(function(max,row){return Math.max(max,+row[0]||0)},0);
   var zero=topZero.map(function(item){return{key:item.key,pos:0,n:item.name,by:item.creator||"",ver:item.verifier||"",id:String(item.id||""),len:formatDuration(item.length??""),vid:String(item.vid||""),status:item.status||"",details:[],top0:true,points:item.points,denominator:item.denominator}});
@@ -1599,36 +1642,39 @@ function rankedPoints(position){
   }
   return 1;
 }
-  var regular=ranked.map(function(d){var id=String(d[4]||""),name=String(d[1]);return{key:id?"gd:"+id:"rank:"+d[0]+":"+slugifyLevel(name),pos:+d[0],n:name,by:d[2]||"",ver:d[3]||"",id:id,len:formatDuration(d[5]??""),vid:String(d[6]||""),details:d[7]||[],top0:false,points:rankedPoints(+d[0])}});
-  T0=zero;L=regular.sort(function(a,b){return a.pos-b.pos});L.forEach(function(l){l.s=(l.n+" "+l.by+" "+l.ver).toLowerCase()});byKey=Object.create(null);L.concat(T0).forEach(function(l){byKey[l.key]=l});rankedN=L.length;dataLoaded=L.length>0;sel=0;
+  var regular=ranked.map(function(d){var id=String(d[4]||""),name=String(d[1]),m=(archive.metadata||{})[id]||{};return{key:id?"gd:"+id:"rank:"+d[0]+":"+slugifyLevel(name),pos:+d[0],n:name,by:d[2]||m.creator||"",ver:d[3]||"",id:id,len:formatDuration(d[5]??""),vid:String(d[6]||""),details:d[7]||[],metadata:m,skills:m.skills||[],top0:false,points:rankedPoints(+d[0])}});
+  T0=zero;L=regular.sort(function(a,b){return a.pos-b.pos});L.forEach(function(l){l.s=[l.n,l.by,l.ver,l.id,(l.metadata?.fullCreators||[]).join(" ")].join(" ").toLowerCase()});byKey=Object.create(null);L.concat(T0).forEach(function(l){byKey[l.key]=l});rankedN=L.length;dataLoaded=L.length>0;sel=0;var skills=[...new Set(L.flatMap(function(l){return l.skills||[]}))].sort();$("#gSkillFilter").innerHTML='<option value="all">All skills</option>'+skills.map(function(k){return'<option value="'+esc(k)+'">'+esc(k.charAt(0).toUpperCase()+k.slice(1))+'</option>'}).join("");
   setStatus(regular.length.toLocaleString()+" ranked levels. Main · 1–75 | Extended · 76–150 | Advanced · 151–300 | Unbounded · 301+.");
 }
 function slugifyLevel(value){return String(value).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-var ownedByKey=Object.create(null),clearedSet=new Set();
+var ownedByKey=Object.create(null),clearedSet=new Set(),progressFilter="all",skillFilter="all";
 function indexAccount(){ownedByKey=Object.create(null);accountData.cards.forEach(function(card){ownedByKey[card.levelKey]=(ownedByKey[card.levelKey]||0)+(+card.copies||0)});clearedSet=new Set(accountData.clearedKeys)}
 function collectedCount(key){return ownedByKey[key]||0}
 function isCleared(key){return clearedSet.has(key)}
 function oddsFor(level){return oddsByKey[level.key]||null}
 function progressButton(level){var cleared=isCleared(level.key);return '<button type="button" class="g-progress-button" data-progress-key="'+esc(level.key)+'" aria-pressed="'+cleared+'" aria-label="'+(cleared?"Unmark":"Mark")+' '+esc(level.n)+' '+(cleared?"cleared":"as cleared")+'">'+(cleared?"Cleared":"Mark cleared")+'</button>'}
+function matchesArchiveQuery(l,q){if(!q)return true;var rank=q.match(/^#\s*(\d+)$/);if(rank)return l.pos===Number(rank[1]);if(/^\d{6,}$/.test(q))return l.id===q;return q.split(/\s+/).every(function(word){return l.s.includes(word)})}
 function renderRows(){
   var out="",n=0,total=0;
   L.forEach(function(l,i){
     var r=l.pos||0;
     if(zone!=="all"&&zoneOf(r)!==zone)return;
-    if(query&&l.s.indexOf(query)<0)return;total++;if(n>=shown)return;n++;
+    if(!matchesArchiveQuery(l,query))return;if(progressFilter==="cleared"&&!isCleared(l.key)||progressFilter==="uncleared"&&isCleared(l.key))return;if(skillFilter!=="all"&&!(l.skills||[]).includes(skillFilter))return;total++;if(n>=shown)return;n++;
     var label=l.top0?"TOP 0":"#"+r,odds=oddsFor(l),owned=collectedCount(l.key),meta=(l.top0?"Top 0 · ":"Ranked · ")+(odds?"1 in "+Math.round(1/odds.probability).toLocaleString()+" · ":"")+l.points.toLocaleString()+" pts";
     out+='<div class="level-entry"><button type="button" class="row z-'+zoneOf(r)+'" data-i="'+i+'"'+(i===sel?' aria-current="true"':'')+'><span class="rank'+(l.top0||r<=3?' hi':'')+'">'+label+'</span><span class="thumb" style="'+art(l.n)+'">'+img(l)+'</span><span><h3>'+esc(l.n)+'</h3><small>'+(l.by?'by '+esc(l.by):'')+(l.ver?(l.by?' · ':'')+'verified by '+esc(l.ver):'')+'</small><span class="level-meta">'+meta+(owned?' · <span class="owned-tag">'+owned+' card'+(owned===1?'':'s')+'</span>':'')+'</span>'+(l.len?'<span class="tag">'+esc(l.len)+'</span>':'')+'</span></button>'+progressButton(l)+(query?'<button type="button" class="go-to" data-open="'+i+'" aria-label="Go to '+label+' '+esc(l.n)+' in the full list">Go to <span aria-hidden="true">↗</span></button>':'')+'</div>';
   });
   if(total>n)out+='<button type="button" class="pri" id="gMore" style="margin:8px 0 24px">Show more ('+(total-n).toLocaleString()+' left)</button>';$("#gRows").innerHTML=out||'<p class="empty">No levels match this filter.</p>';
   var rankedCount=rankedN;
-  setStatus(query?total.toLocaleString()+' matching '+(total===1?'level':'levels')+' · Select Go to to find it in the full list.':rankedCount.toLocaleString()+' ranked levels · Select a level to view its details.');
+  setStatus(total.toLocaleString()+" matching "+(total===1?"level":"levels")+" · Showing "+n.toLocaleString()+" of "+rankedCount.toLocaleString()+" ranked demons"+(skillFilter!=="all"?" · skill tags available for a subset":"")+".");
 }
 function renderDetail(){
-  var l=L[sel],box=$("#gDetail");
-  if(!l){box.innerHTML='<p class="empty">Select a level.</p>';return}
-  box.scrollTop=0;
-  var details=l.details.map(function(detail){return '<dt>'+esc(detail[0])+'</dt><dd>'+esc(detail[1])+'</dd>'}).join(""),odds=oddsFor(l),label=l.top0?"TOP 0":"#"+l.pos,owned=collectedCount(l.key);
-  box.innerHTML='<span class="detail-label">✦ Selected level / transmission</span><div class="thumb" style="'+art(l.n)+'">'+img(l)+'</div>'+(l.vid?'<a class="video-link" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer">Watch video ↗</a>':'')+'<h2 class="h">'+label+' '+esc(l.n)+'</h2><dl><dt>Creator</dt><dd>'+esc(l.by||"-")+'</dd><dt>Verifier</dt><dd>'+esc(l.ver||"-")+'</dd><dt>Level ID</dt><dd>'+esc(l.id||"-")+'</dd><dt>Length</dt><dd>'+esc(l.len||"-")+'</dd><dt>Division</dt><dd>'+zoneOf(l.pos).charAt(0).toUpperCase()+zoneOf(l.pos).slice(1)+'</dd><dt>Gacha value</dt><dd>'+l.points.toLocaleString()+' points</dd><dt>Drop odds</dt><dd>'+(odds?"1 in "+Math.round(1/odds.probability).toLocaleString():l.top0?"1 in "+l.denominator:"Loading")+'</dd><dt>Cards collected</dt><dd>'+owned+'</dd>'+details+'</dl>'+progressButton(l);
+ var l=L[sel],box=$("#gDetail");if(!l){box.innerHTML='<p class="empty">Select a level.</p>';return}
+ box.scrollTop=0;
+ var details=l.details.map(function(d){return '<dt>'+esc(d[0])+'</dt><dd>'+esc(d[1])+'</dd>'}).join(""),odds=oddsFor(l),label=l.top0?"TOP 0":"#"+l.pos,owned=collectedCount(l.key),m=l.metadata||{};
+ var source=m.aredlSource?'<a href="'+esc(m.aredlSource)+'" target="_blank" rel="noopener noreferrer">AREDL reference ↗</a>':'';
+ var alt=m.alternateVideo&&/^[\w-]{11}$/.test(m.alternateVideo)?'<a href="https://www.youtube.com/watch?v='+encodeURIComponent(m.alternateVideo)+'" target="_blank" rel="noopener noreferrer">AREDL verification video ↗</a>':'';
+ var skills=(l.skills||[]).map(function(k){return '<span class="archive-skill">'+esc(k)+'</span>'}).join("");
+ box.innerHTML='<div class="archive-detail-head"><span class="detail-label">Selected level / transmission</span><button type="button" id="gDetailClose" aria-label="Close level details">×</button></div><div class="thumb" style="'+art(l.n)+'">'+img(l)+'</div><h2 class="h">'+label+' '+esc(l.n)+'</h2><div class="archive-detail-actions">'+(l.vid?'<a class="video-link" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer">Watch video ↗</a>':'<a class="video-link" href="https://www.youtube.com/results?search_query='+encodeURIComponent(l.n+' Geometry Dash '+l.id)+'" target="_blank" rel="noopener noreferrer">Find showcase ↗</a>')+'<button type="button" id="gCopyLevelId">Copy ID</button><button type="button" id="gShareLevel">Share</button></div><p id="gDetailStatus" class="note" role="status"></p>'+ (skills?'<div class="archive-skills">'+skills+'<small>GDDP skill tags</small></div>':'')+'<dl><dt>Creator</dt><dd>'+esc(l.by||"Not yet documented")+'</dd><dt>Verifier</dt><dd>'+esc(l.ver||"Not yet documented")+'</dd><dt>Level ID</dt><dd>'+esc(l.id||"Unavailable")+'</dd><dt>Listed length</dt><dd>'+esc(l.len||"Not yet documented")+'</dd><dt>Division</dt><dd>'+zoneOf(l.pos).charAt(0).toUpperCase()+zoneOf(l.pos).slice(1)+'</dd><dt>Gacha value</dt><dd>'+l.points.toLocaleString()+' points</dd><dt>Drop odds</dt><dd>'+(odds?"1 in "+Math.round(1/odds.probability).toLocaleString():l.top0?"1 in "+l.denominator:"Loading")+'</dd><dt>Cards collected</dt><dd>'+owned+'</dd>'+details+'</dl>'+progressButton(l)+(m.fullCreators?.length?'<details class="archive-credits"><summary>Full creator credits · '+m.fullCreators.length+'</summary><p>'+esc(m.fullCreators.join(", "))+'</p></details>':'')+'<details class="archive-credits"><summary>Sources &amp; data quality</summary><p>Rank is maintained by the Galactic Demon List. Listed length is archive data, not independently timed. Video previews are references, not proof of exact gameplay footage.</p>'+(m.videoNote?'<p>'+esc(m.videoNote)+'</p>':'')+(m.creditNote?'<p>'+esc(m.creditNote)+'</p>':'')+source+alt+'<a href="https://gdbrowser.com/'+encodeURIComponent(l.id)+'" target="_blank" rel="noopener noreferrer">Geometry Dash level lookup ↗</a></details>';
 }
 var SL=["Other lists have rankings. We have a galaxy.","Ranks fade. Vibes are forever.","Three squadrons. Eighteen ships. One galaxy.","Your favourite demon list wishes it had explosions.","Join the fleet. Beat the hardest.","Pointercrate? Never heard of her.","Resistance is futile. Ranking is not.","Click anywhere. Cause an explosion.","One list to rule the stars.","The stars are far away. Your next attempt is not.","This transmission was verified by a very tired cat.","Local pilot requests one more try. Mission control approves.","Space is big. Your hitbox is still suspicious.","A little progress is still progress. Even at 2%.","The galaxy is 70% dark matter and 30% missed clicks.","Today's forecast: dramatic entrance, immediate restart.","We asked the moon for advice. It said keep orbiting.","Somewhere, a keyboard is proud of you.","The void called. It wants its checkpoint back.","You can do hard things. Maybe after a snack.","This ship runs on stardust and unreasonable optimism.","Please enjoy the stars while your level reloads.","One clean run could happen at any moment.","Your practice mode has practice mode now.","Remember to stretch your hands between heroic failures."];
 var VIBES={
@@ -1645,7 +1691,7 @@ function spinRoulette(next){var division=next||rollZone,pool=[];L.forEach(functi
 (function(){var h=SL.map(function(s){return"<span>"+esc(s)+"</span>"}).join("");$("#gTrack").innerHTML=h+h})();
 
 function showTab(tab){
-  root.classList.toggle("is-gacha",tab==="gacha"||tab==="galactigillion");
+  root.classList.toggle("is-gacha",tab!=="list");root.dataset.activeTab=tab;if(tab!=="list")root.classList.remove("detail-open");
   root.querySelectorAll("[data-t]").forEach(function(button){button.setAttribute("aria-pressed",button.dataset.t===tab)});
   root.querySelectorAll("[data-v]").forEach(function(section){section.hidden=section.dataset.v!==tab});
   $("#gDetail").hidden=tab!=="list";$("#gGrid").className=tab==="list"?"grid":"grid one";
@@ -1683,40 +1729,46 @@ function showBulletinPage(page){
   root.querySelectorAll("[data-bulletin-page]").forEach(function(panel){panel.hidden=panel.dataset.bulletinPage!==page});
   if(page==="twitter")loadTwitterTimeline();
 }
-function isBulletinHash(){return location.hash==="#bulletin"||location.hash==="#bulletin-twitter"}
+function isBulletinHash(){return ["#bulletin","#bulletin-twitter","#bulletin-future"].includes(location.hash)}
 function followBulletinLink(){
   if(isBulletinHash()){
     showTab("bulletin");
-    if(location.hash==="#bulletin-twitter")showBulletinPage("twitter");
+    showBulletinPage(location.hash==="#bulletin-twitter"?"twitter":location.hash==="#bulletin-future"?"future":"current");
     $("#bulletin").scrollIntoView({block:"start"});
   }
+  else if(/^#level-\d+$/.test(location.hash)){var id=location.hash.slice(7);archiveReady.then(function(){var i=L.findIndex(function(l){return l.id===id});if(i>=0)openLevel(i,true)})}
+  else if(location.hash==="#credits")showTab("credits");
   else if(!$("#bulletin").hidden){showTab("list")}
 }
 window.addEventListener("popstate",function(){
-  if(isBulletinHash()){followBulletinLink();return}
+  if(isBulletinHash()||location.hash==="#credits"||/^#level-\d+$/.test(location.hash)){followBulletinLink();return}
   showTab(location.pathname.replace(/\/+$/,"")==="/galactigillion"?"galactigillion":location.pathname.replace(/\/+$/,"")==="/gacha"?"gacha":"list");
 });
 root.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
+  if(b.id==="gDetailClose"){root.classList.remove("detail-open");$('.row[aria-current="true"]')?.focus({preventScroll:true});return}
+  if(b.id==="gResetFilters"){resetArchiveFilters();renderRows();return}
+  if(b.id==="gCopyLevelId"||b.id==="gShareLevel"){var level=L[sel];if(level)copyArchiveValue(b.id==="gCopyLevelId"?level.id:location.origin+"/#level-"+level.id);return}
   if(b.dataset.bulletinJump){var jumpTarget=document.getElementById(b.dataset.bulletinJump);if(jumpTarget)jumpTarget.scrollIntoView({block:"start",behavior:scrollBehavior()});return}
   if(b.id==="gMore"){shown+=200;renderRows();return}
   if(b.id==="gBackToTop"){window.scrollTo({top:0,behavior:scrollBehavior()});return}
   if(b.dataset.featureRun){runBulletinFeature(b.dataset.featureRun);return}
   if(b.dataset.launch==="archive"){$('[data-t="list"]').click();var search=$("#gQ");search.focus({preventScroll:true});search.scrollIntoView({block:"center",behavior:scrollBehavior()});return}
   if(b.dataset.launch==="random"&&L.length){openLevel(Math.floor(Math.random()*L.length));return}
-  if(b.classList.contains("row")){sel=+b.dataset.i;renderRows();renderDetail();return}
+  if(b.classList.contains("row")){sel=+b.dataset.i;renderRows();renderDetail();root.classList.add("detail-open");if(window.innerWidth<=880)$("#gDetailClose")?.focus();return}
   if(b.dataset.z){zone=b.dataset.z;shown=100;root.querySelectorAll("[data-z]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});renderRows();return}
   if(b.dataset.t){
     showTab(b.dataset.t);
     if(["gacha","galactigillion"].includes(b.dataset.t)){if(location.pathname!=="/"+b.dataset.t)history.pushState(history.state,"","/"+b.dataset.t+location.search);}
     else if(["/gacha","/gacha/","/galactigillion","/galactigillion/","/login","/signup"].includes(location.pathname))history.pushState(history.state,"","/"+location.search);
-    if(b.dataset.t==="bulletin"&&!isBulletinHash()){location.hash=$("#gBulletinTwitter").hidden?"bulletin":"bulletin-twitter"}
-    else if(b.dataset.t!=="bulletin"&&isBulletinHash()){history.pushState(history.state,"",location.pathname+location.search)}
+    if(b.dataset.t==="bulletin"&&!isBulletinHash()){location.hash=$("#gBulletinTwitter").hidden?($("#gBulletinFuture").hidden?"bulletin":"bulletin-future"):"bulletin-twitter"}
+    else if(b.dataset.t==="credits"){history.pushState(history.state,"",location.pathname+location.search+"#credits")}
+    else if(b.dataset.t!=="bulletin"&&location.hash){history.pushState(history.state,"",location.pathname+location.search)}
+    if(b.dataset.t!=="list")window.scrollTo({top:0,behavior:"auto"});
     return}
   if(b.dataset.bulletinTab){
     showBulletinPage(b.dataset.bulletinTab);
-    if(b.dataset.bulletinTab==="twitter"){history.replaceState(history.state,"","#bulletin-twitter")}
-    else if(location.hash==="#bulletin-twitter"){history.replaceState(history.state,"","#bulletin")}
+    history.replaceState(history.state,"",b.dataset.bulletinTab==="twitter"?"#bulletin-twitter":b.dataset.bulletinTab==="future"?"#bulletin-future":"#bulletin");
     return}
   if(b.dataset.open){openLevel(+b.dataset.open);return}
   if(b.dataset.rollZone){setRollZone(b.dataset.rollZone);return}
@@ -1724,12 +1776,17 @@ root.addEventListener("click",function(e){
   if(b.id==="gRoll"){spinRoulette();return}
   if(b.id=="gWx"){wx();return}
   if(b.id=="gLogBtn"){logIdx=(logIdx+1)%LOG.length;showLog();return}
-  if(b.dataset.sign){var sign=+b.dataset.sign,options=HORO[sign],fresh=options.filter(function(line){return line!==horoscopeHistory[sign]});if(!fresh.length)fresh=options;horoscopeHistory[sign]=fresh[Math.floor(Math.random()*fresh.length)];root.querySelectorAll("[data-sign]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});$("#gSignOut").textContent=horoscopeHistory[sign];return}
+  if(b.dataset.sign){var sign=+b.dataset.sign,options=HORO[sign],fresh=options.filter(function(line){return line!==horoscopeHistory[sign]});if(!fresh.length)fresh=options;horoscopeHistory[sign]=fresh[Math.floor(Math.random()*fresh.length)];root.querySelectorAll("[data-sign]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});$("#gHoroscopeOut").textContent=horoscopeHistory[sign];return}
   if(b.dataset.vibeMode){vibeMode=b.dataset.vibeMode;root.querySelectorAll("[data-vibe-mode]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});return}
   if(b.id==="gVibeBtn"){renderVibes([vibeMode]);return}
   if(b.id==="gVibeFull"){renderVibes(Object.keys(VIBES));return}
 });
 $("#gQ").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();shown=100;renderRows()});
+$("#gProgressFilter").addEventListener("change",function(){progressFilter=this.value;shown=100;renderRows()});
+$("#gSkillFilter").addEventListener("change",function(){skillFilter=this.value;shown=100;renderRows()});
+function resetArchiveFilters(){query="";zone="all";progressFilter=skillFilter="all";shown=100;$("#gQ").value="";$("#gProgressFilter").value=$("#gSkillFilter").value="all";root.querySelectorAll("[data-z]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.z==="all")})}
+async function copyArchiveValue(value){var status=$("#gDetailStatus");try{await navigator.clipboard.writeText(value);if(status)status.textContent="Copied to clipboard."}catch{if(status)status.textContent="Copy this: "+value}}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")root.classList.remove("detail-open");if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest("input,textarea,select,[contenteditable]")&&!document.querySelector("dialog[open]")&&$("#gRows").closest("section").hidden===false){e.preventDefault();$("#gQ").focus()}});
 function mostOf(key){var c={},b="",n=0;L.forEach(function(l){var k=l[key];if(!k)return;c[k]=(c[k]||0)+1;if(c[k]>n){n=c[k];b=k}});return{n:b,c:n}}
 var WX=["Heavy meteor showers over the Main List. Bring a helmet and a startpos.","Clear skies in the Unbounded zone. Perfect conditions for farming.","Solar flares detected. Expect random lag spikes and blame them on the sun.","A black hole has formed near your 98%. Proceed with caution.","Light drizzle of orbs. Chance of jump rings: 70%.","Strong wave winds from the north. Hold on tight. Or let go. Timing matters.","Nebula fog rolling in. Visibility low, decorations high.","Gravity storm incoming. Up is down. Down is a spike.","Meteor shower at the practice room. The meteors have requested start positions.","A warm front brings unusually forgiving hitboxes. Forecast is probably wrong.","Dense fog near the final click. Visibility improves immediately after you die.","The moon is in a good mood. It has agreed not to move the spikes today.","Solar winds may carry your progress bar slightly to the left.","Chance of a double orb near the observatory. Bring a friend and matching timing.","Cold snap in the ship section. Keep your taps warm and your nerves warmer.","Clear skies across the snack bay. One crumb may still enter low orbit.","A rogue cloud resembles the face of your last verifier. It looks concerned.","High pressure over the final 2%. Everyone act casual."];
 var HORO=[["You will jump at exactly the right time. Once. Treasure it.","The cube favors a steady hand and a chair with four legs.","A square day lies ahead. Your corners are looking sharp."],["Your straight flies will be straight. Your nerves will not.","The ship predicts a gentle route around that one spike. It is lying politely.","Avoid sudden corrections. Your tiny wings are doing their best."],["You will flip your gravity and your mood. Both improve by dinner.","A bounce in your step is forecast. The floor may disagree.","Today is ideal for rolling with it. Please avoid actual rolling."],["A tiny tap will change everything. Choose your taps wisely.","The UFO recommends short visits and an early exit.","Unexpected altitude is likely. Pack a sensible helmet."],["Tight spaces ahead. Breathe out; the corridor is not your enemy.","Your wave line is true, even if your confidence zigzags.","A narrow opening appears after a deep breath and several attempts."],["A long hold leads to great things. So does drinking water.","Your jump arc is excellent. Your landing has been sent a reminder.","A measured leap beats a dramatic panic hop today."],["Teleport away from your problems. Then teleport back and beat them.","The spider sees a shortcut. The shortcut has three more portals.","Two quick clicks and a quiet room are in your future."],["Life is up and down. You are, literally, built for this.","The swing forecast calls for rhythm with a chance of overthinking.","Keep your timing close; the pendulum is rooting for you."]];
@@ -1862,7 +1919,7 @@ function renderBulletin(){
   wx();showLog();setRollZone(rollZone);renderBulletinTools();
   $("#gPodium").innerHTML=L.filter(function(level){return !level.top0}).slice(0,3).map(function(l){var i=L.indexOf(l);return'<button type="button" data-open="'+i+'"><b>#'+l.pos+'</b><span>'+esc(l.n)+(l.ver?' · verified by '+esc(l.ver):'')+'</span></button>'}).join("")||'<p class="empty">No levels yet.</p>';
 }
-function openLevel(i){if(!L[i])return;sel=i;query="";zone="all";$("#gQ").value="";shown=Math.max(100,Math.ceil((i+1)/100)*100);root.querySelectorAll("[data-z]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.z==="all")});$('[data-t="list"]').click();renderRows();renderDetail();var r=$('.row[aria-current="true"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:"start",behavior:scrollBehavior()})}}
+function openLevel(i,preserveHash){if(!L[i])return;sel=i;resetArchiveFilters();shown=Math.max(100,Math.ceil((i+1)/100)*100);if(preserveHash){showTab("list")}else{$('[data-t="list"]').click()}renderRows();renderDetail();root.classList.add("detail-open");var r=$('.row[aria-current="true"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:"start",behavior:scrollBehavior()})}}
 var archiveReady=loadEmbedded().then(function(){renderRows();renderDetail();renderBulletin();return L}).catch(function(){setStatus("The demon archive could not be loaded. Reload to try again.");renderRows();renderDetail();renderBulletin();return L});
 function cardThumb(key,name){var l=byKey[key],style=art(l?l.n:name),inner=l?img(l):"";return l&&l.vid?'<a class="thumb" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer" aria-label="Watch the video for '+esc(l.n)+'" style="'+style+'">'+inner+'</a>':'<span class="thumb" aria-hidden="true" style="'+style+'">'+inner+'</span>'}
 window.GLLArchive={ready:archiveReady,getLevels:function(){return L},setAccountData:function(data){accountData=data||{cards:[],clearedKeys:[],totalPoints:0,totalPulls:0};indexAccount();renderRows();renderDetail()},setOdds:function(data){oddsByKey={};(data||[]).forEach(function(item){oddsByKey[item.key]=item});renderRows();renderDetail()},openLevel:openLevel,cardInfo:function(key){return byKey[key]||null},cardThumb:cardThumb};
@@ -1947,8 +2004,9 @@ function burst(){
   fz.globalCompositeOperation="source-over";
   if(parts.length)requestAnimationFrame(burst);else{running=false;fz.clearRect(0,0,W,H)}
 }
-root.addEventListener("click",function(e){if(reduce)return;explode(e.clientX,e.clientY,1)});
-$("#gThemePicker").addEventListener("change",function(){if(!galaxyThemes[this.value])return;root.dataset.theme=this.value;paint()});
+root.addEventListener("click",function(e){if(reduce||root.dataset.fleetOff==="true"||e.target.closest("input,textarea,select,dialog,form"))return;explode(e.clientX,e.clientY,1)});
+try{var savedTheme=localStorage.getItem("gll-theme");if(galaxyThemes[savedTheme]){root.dataset.theme=savedTheme;$("#gThemePicker").value=savedTheme}}catch{}
+$("#gThemePicker").addEventListener("change",function(){if(!galaxyThemes[this.value])return;root.dataset.theme=this.value;try{localStorage.setItem("gll-theme",this.value)}catch{}paint()});
 window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(paint,150)});
 paint();
 })();
@@ -2046,7 +2104,7 @@ const dispatches=["We found a level older than our ship. The archive says to kee
 let tx=day%dispatches.length;function transmit(){$("opsTransmission").innerHTML='<div class="ops-transmission"><small>FICTIONAL SIGNAL / '+String(2050+tx*17)+'</small><p>'+esc(dispatches[tx])+'</p></div>';}$("opsNewTransmission").addEventListener("click",()=>{tx=(tx+1)%dispatches.length;transmit();});transmit();
 })();
 </script>
-<script type="module" src="/account.js?v=trades11"></script>
+<script type="module" src="/account.js?v=maintenance12"></script>
 <script id="ggInlineGame">
 (function(){
 try {
