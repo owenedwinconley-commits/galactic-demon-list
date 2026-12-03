@@ -45,7 +45,7 @@ const topZeroMass = topZero.reduce((total, level) => total + 1 / level.denominat
 const rankedBudget = 1 - topZeroMass;
 const rankedWeights = ranked.map((level) => {
   const position = Number(level[0]);
-  return Math.pow(2, maxRank > 1 ? (position - 1) / (maxRank - 1) : 0);
+  return Math.pow(2.2, maxRank > 1 ? (position - 1) / (maxRank - 1) : 0);
 });
 const weightTotal = rankedWeights.reduce((total, weight) => total + weight, 0);
 const PACK_CAPACITY = 20;
@@ -62,7 +62,15 @@ function slugify(value) {
     .replace(/^-|-$/g, "");
 }
 
-function rankedPoints(position){return Math.max(1,Math.round(10000*Math.pow(2,-(position-1)/140)));}
+function rankedPoints(position){
+  const rank=Math.max(1,Number(position)||1);
+  const anchors=[[1,10000],[2,5000],[3,4500],[5,3800],[10,2500],[25,1500],[100,750],[500,150],[1000,25],[1865,1]];
+  for(let i=1;i<anchors.length;i++){
+    const [start,high]=anchors[i-1], [end,low]=anchors[i];
+    if(rank<=end)return Math.max(1,Math.round(high*Math.pow(low/high,(rank-start)/(end-start))));
+  }
+  return 1;
+}
 
 function makeLevel(data, index) {
   const position = Number(data[0]);
@@ -97,7 +105,7 @@ const zeroLevels = topZero.map((level) => ({
 }));
 const allLevels = [...zeroLevels, ...rankedLevels];
 const levelsByKey = new Map(allLevels.map((level) => [level.key, level]));
-const POINTS_MODEL = "exponential-v1";
+const POINTS_MODEL = "exponential-v2";
 const pointsByKeyJson = JSON.stringify(Object.fromEntries(allLevels.map(level=>[level.key,level.points])));
 
 function refreshPointValues(state){
