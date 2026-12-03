@@ -33,6 +33,7 @@ for(let i=3;i<38;i++){
   for(let j=0;j<7;j++){
     const q=board[j],correct=[...client.scorePool(q.answers).values()].filter(r=>r.points===100);
     assert.equal(correct.length,1,"No unique perfect answer: "+day);
+    assert.ok([...client.scorePool(q.answers).values()].every(r=>[10,30,60,85,100].includes(r.points)),"Unexpected rarity score: "+day);
     assert.deepEqual([...client.scorePool(q.answers).values()].map(r=>[r.answer,r.points]),[...server.scorePool(backend[j].answers).values()].map(r=>[r.answer,r.points]),"Client/server scores mismatch");
     roundWinners.push(correct[0].answer);
     if(i<=7)winners.add(correct[0].answer);

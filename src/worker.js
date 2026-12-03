@@ -1,5 +1,5 @@
 import archive from "../public/data/demon-levels.json" with { type: "json" };
-import {dailyBoard, normalizeAnswer} from "./galactigillion.js";
+import {dailyBoard, normalizeAnswer, boardRevision} from "./galactigillion.js";
 const topZero = archive.topZero;
 const ranked = (archive.ranked ?? []).filter((level) => Number(level[0]) > 0);
 const maxRank = Math.max(0, ...ranked.map((level) => Number(level[0]) || 0));
@@ -308,7 +308,7 @@ async function handleTrades(request,env,user,url){
 async function handleGalactigillionCensus(request,env,user){
   const body=await request.json().catch(()=>null);
   const day=new Date(Date.now()-3*60*60*1000).toISOString().slice(0,10);
-  if(!body||body.day!==day||body.revision!==4||!Array.isArray(body.answers)||body.answers.length!==7)return json({error:"Only the current completed daily board can be contributed."},400);
+  if(!body||body.day!==day||body.revision!==boardRevision(day)||!Array.isArray(body.answers)||body.answers.length!==7)return json({error:"Only the current completed daily board can be contributed."},400);
   const board=dailyBoard(archive.ranked,day);
   if(board.length!==7)return json({error:"Daily board unavailable."},503);
   const answers=[];
@@ -327,11 +327,11 @@ async function handleGalactigillionCensus(request,env,user){
     day TEXT NOT NULL, revision INTEGER NOT NULL, voter TEXT NOT NULL,
     answers TEXT NOT NULL, PRIMARY KEY(day,revision,voter)
   )`).run();
-  await db.prepare("INSERT INTO gg_census_runs(day,revision,voter,answers) VALUES (?,?,?,?) ON CONFLICT(day,revision,voter) DO NOTHING").bind(day,4,voter,JSON.stringify(answers)).run();
-  const total=await db.prepare("SELECT COUNT(*) AS n FROM gg_census_runs WHERE day=? AND revision=?").bind(day,4).first();
+  await db.prepare("INSERT INTO gg_census_runs(day,revision,voter,answers) VALUES (?,?,?,?) ON CONFLICT(day,revision,voter) DO NOTHING").bind(day,boardRevision(day),voter,JSON.stringify(answers)).run();
+  const total=await db.prepare("SELECT COUNT(*) AS n FROM gg_census_runs WHERE day=? AND revision=?").bind(day,boardRevision(day)).first();
   const participants=Number(total?.n||0);
   if(participants<10)return json({participants,minimum:10,rounds:[]});
-  const {results}=await db.prepare(`SELECT CAST(a.key AS INTEGER) AS round,a.value AS answer,COUNT(*) AS n FROM gg_census_runs r,json_each(r.answers) a WHERE r.day=? AND r.revision=? AND a.type='text' GROUP BY a.key,a.value`).bind(day,4).all();
+  const {results}=await db.prepare(`SELECT CAST(a.key AS INTEGER) AS round,a.value AS answer,COUNT(*) AS n FROM gg_census_runs r,json_each(r.answers) a WHERE r.day=? AND r.revision=? AND a.type='text' GROUP BY a.key,a.value`).bind(day,boardRevision(day)).all();
   const rounds=Array.from({length:7},()=>({total:0,answers:[]}));
   for(const r of results){const round=rounds[r.round];if(!round)continue;round.total+=Number(r.n);round.answers.push({key:r.answer,count:Number(r.n)});}
   // Suppress small samples per round; no individual identifiers or raw responses are returned.
@@ -386,11 +386,14 @@ async function handle(request,env) {
     if(['/login','/signup','/gacha','/galactigillion'].includes(path.replace(/\/+$/, ''))) {
       const page = new URL('/', url);
       page.search = url.search;
-      return env.ASSETS.fetch(new Request(page, request));
+      const response=await env.ASSETS.fetch(new Request(page, request));
+      if(path.replace(/\/+$/, '')==='/galactigillion'){const headers=new Headers(response.headers);headers.set('Cache-Control','no-store, max-age=0');return new Response(response.body,{status:response.status,statusText:response.statusText,headers});}
+      return response;
     }
     return env.ASSETS.fetch(request);
   }
   if(method==='POST' && request.headers.get('Origin')!==url.origin) return json({error:'Request origin rejected.'},403);
+  if(method==='GET' && path==='/api/galactigillion/version'){const day=new Date(Date.now()-3*60*60*1000).toISOString().slice(0,10);return json({day,revision:boardRevision(day)});}
   if(method==='GET' && path==='/api/config') return json(settings(env));
   if(method==='GET' && path==='/api/level-source') return handleLevelSource(url);
   if(method==='GET' && path==='/api/gacha/odds') return new Response(oddsBody,{headers:oddsHeaders});
