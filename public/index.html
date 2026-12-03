@@ -918,7 +918,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
         <div class="gg-shell">
           <header class="gg-header"><div><p class="gacha-kicker">Daily knowledge challenge</p><h1 id="ggTitle">Galactigillion<span>✦</span></h1><p class="note">Find the answer nobody else would think of.</p></div><div class="gg-date"><b id="ggDate">Daily board</b><small id="ggReset">Next board in —</small></div></header>
           <div class="gg-score-row"><div id="ggProgress" class="gg-progress" aria-label="Seven question results"></div><div class="gg-score"><small>Score</small><b id="ggScore">0 / 700</b></div></div>
-          <section id="ggIntro" class="gg-stage"><div class="gg-orbit" aria-hidden="true"><span>✦</span></div><p class="gacha-kicker">One daily run</p><h2>How rare can you go?</h2><p>Answer seven broad Geometry Dash questions using our ranked demon archive. Familiar answers earn points, and every question has one exceptionally obscure 100-point answer. You have 30 seconds per question.</p><div class="gg-tier-list"><span>10–19 · Common</span><span>20–39 · Uncommon</span><span>40–64 · Explorer</span><span>65–84 · Rare</span><span>85–99 · Deep cut</span><span>100 · Galactigillion</span></div><button type="button" class="pri gg-main-button" id="ggStart" disabled>Loading daily challenge…</button><p class="note" id="ggLoadStatus" role="status" aria-live="polite"></p><p class="note">New questions at 03:00 UTC daily. Rarity is estimated from rank, classic-level recognition, creator and verifier familiarity, level ID and the available answer pool. Scores are estimates of obscurity, not measured player answer frequencies. Your daily progress is stored in this browser.</p></section>
+          <section id="ggIntro" class="gg-stage"><div class="gg-orbit" aria-hidden="true"><span>✦</span></div><p class="gacha-kicker">One daily run</p><h2>How rare can you go?</h2><p>Answer seven broad Geometry Dash questions using our ranked demon archive. Familiar answers earn points, and every question has one exceptionally obscure 100-point answer. You have 30 seconds per question.</p><div class="gg-tier-list"><span>10–19 · Common</span><span>20–39 · Uncommon</span><span>40–64 · Explorer</span><span>65–84 · Rare</span><span>85–99 · Deep cut</span><span>100 · Galactigillion</span></div><button type="button" class="pri gg-main-button" id="ggStart" disabled>Loading daily challenge…</button><p class="note" id="ggLoadStatus" role="status" aria-live="polite"></p><p class="note">New questions at 03:00 UTC daily. Rarity is estimated from rank, classic-level recognition, creator and verifier familiarity, level ID and the available answer pool. Scores incorporate verified GDHistory download totals where available, plus recognition estimates. They are not measured answer frequencies. Each board has distinct 100-point answers. Your daily progress is stored in this browser.</p></section>
           <section id="ggPlay" class="gg-stage" hidden><div class="gg-round-row"><span id="ggRound">Question 1 of 7</span><b id="ggSeconds">30s</b></div><div class="gg-timer"><span id="ggTimerFill"></span></div><h2 id="ggPrompt">Loading question…</h2><form id="ggForm" class="gg-answer-form"><label for="ggAnswer" class="gg-answer-label">Your answer</label><div><input id="ggAnswer" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Type a demon name..." required><button type="submit" class="pri">Submit</button></div></form><p class="gg-feedback" id="ggFeedback" role="status" aria-live="polite"></p><button type="button" id="ggSkip" class="gg-skip">Skip question</button></section>
           <section id="ggReview" class="gg-stage gg-review" hidden><p class="gacha-kicker">Answer result</p><div class="gg-launch-scene" id="ggLaunchScene" data-launch-active="false" aria-hidden="true"><div class="gg-launch-stars"></div><div class="gg-launch-planet"></div><div class="gg-launch-track"><span></span><span></span><span></span></div><div class="gg-launch-label"><b id="ggLaunchTier">Lift-off</b><span id="ggLaunchAltitude">0% launch power</span></div><div id="ggShip" class="gg-ship"><svg viewBox="0 0 84 104" class="gg-ship-art" xmlns="http://www.w3.org/2000/svg"><path d="M42 5C26 24 24 45 25 68L15 84l16-5h22l16 5-10-16C60 45 58 24 42 5Z" fill="#dce9f8" stroke="#a6b9cf" stroke-width="2"/><path d="M42 5C26 24 24 45 25 68h17Z" fill="#91a4be"/><path d="M42 5 53 27H31Z" fill="#8b65d8"/><circle cx="42" cy="43" r="11" fill="#161c40" stroke="#9ce5ff" stroke-width="3"/><path d="m30 78 12 8 12-8-5-9H35Z" fill="#66758b"/><path class="gg-ship-flame" d="M34 84 42 102 50 84 42 89Z" fill="#ffd787"/></svg><div class="gg-thruster"></div></div><div class="gg-launch-pad"></div></div><strong id="ggReviewPoints">+0</strong><h2 id="ggReviewTitle">Result</h2><p id="ggReviewAnswer"></p><button type="button" class="pri gg-main-button" id="ggNext">Next question</button></section>
           <section id="ggResults" class="gg-stage gg-results" hidden><p class="gacha-kicker">Daily run complete</p><h2>Final score</h2><strong id="ggFinal">0 / 700</strong><p>Come back tomorrow for a different board.</p><button type="button" class="pri gg-main-button" id="ggShare">Share result</button><pre id="ggShareText" hidden></pre><div id="ggBreakdown" class="gg-breakdown"><div class="gg-explorer-heading"><h3>Answer explorer</h3><p>Review the answers in order, starting with question 1.</p></div><div class="gg-question-tabs" id="ggQuestionTabs" aria-label="Question review progress"></div><div class="gg-explorer-panel"><p class="gacha-kicker" id="ggExplorerStep">Question 1 of 7</p><h3 id="ggExplorerPrompt"></h3><p id="ggExplorerMine" class="gg-mine"></p><p id="ggExplorerStats" class="gg-explorer-stats"></p><div class="gg-explorer-tools"><input id="ggExplorerSearch" type="search" placeholder="Search answers or #rank…" aria-label="Search accepted answers"><select id="ggExplorerSort" aria-label="Sort accepted answers"><option value="rare">Rarest first</option><option value="common">Most common first</option><option value="rank">Demon rank</option><option value="name">Alphabetical</option></select></div><div class="gg-explorer-table-wrap"><table class="gg-explorer-table"><thead><tr><th scope="col">Accepted answer</th><th scope="col">Rank</th><th scope="col">Points</th></tr></thead><tbody id="ggExplorerRows"></tbody></table></div><div class="gg-explorer-footer"><span id="ggExplorerCount"></span><div><button type="button" id="ggExplorerPrev">Previous page</button><span id="ggExplorerPage">1 / 1</span><button type="button" id="ggExplorerNext">Next page</button></div></div><div class="gg-review-advance"><button type="button" class="pri" id="ggExplorerAdvance">Review question 2 →</button></div></div></div></section>
@@ -1972,7 +1972,28 @@ function selectDailyQuestions(pools,day){
   for(let i=0;questions.length<7&&i<remaining.length;i++)take(remaining[mod(dayIndex+i,remaining.length)],6+i);
   return questions;
 }
-function dailyBoard(rows,day){return selectDailyQuestions(buildQuestionPools(rows),day);}
+const CURATED_BOARDS={"2026-12-03":["Name any demon in the top 750 of our list.","Name a ranked demon beginning with B.","Name a ranked demon with \"wave\" anywhere in its name.","Name a ranked demon with a number in its name.","Name a ranked demon with a listed length at least two minutes.","Name a ranked demon with Dorami as its listed verifier.","Name a ranked demon whose name contains any of these: red, blue, black or white."],"2026-12-04":["Name a ranked demon outside the top 100.","Name a ranked demon beginning with S.","Name a ranked demon whose name contains any of these: space, star, moon or sun.","Name a ranked demon with a one-word name.","Name a ranked demon with a listed length under 90 seconds.","Name a ranked demon with Zeronium as its listed verifier.","Name a ranked demon ending with D."],"2026-12-05":["Name any demon in the top 1000 of our list.","Name a ranked demon beginning with A.","Name a ranked demon with \"hell\" anywhere in its name.","Name a ranked demon with two or more words in its name.","Name a ranked demon with a listed length at least three minutes.","Name a ranked demon ending with N.","Name a ranked demon whose name contains any of these: water, wave or ocean."],"2026-12-06":["Name a ranked demon outside the top 250.","Name a ranked demon beginning with C.","Name a ranked demon whose name contains any of these: fire, flame or heat.","Name a ranked demon with a name of seven letters or fewer (ignore spaces and punctuation).","Name a ranked demon with a listed length between one and three minutes.","Name a ranked demon with LordVadercraft as its listed verifier.","Name a ranked demon ending with R."],"2026-12-07":["Name any demon in the top 1500 of our list.","Name a ranked demon beginning with T.","Name a ranked demon with \"end\" anywhere in its name.","Name a ranked demon with the same first and last letter.","Name a ranked demon with a listed length between two minutes and 3:59.","Name a ranked demon ending with Y.","Name a ranked demon whose name contains any of these: dark, night or shadow."]};
+const KNOWN_DOWNLOADS={"3979721":87371733,"19759411":29555234,"20329544":1798333,"22259203":1354849,"23262780":33083174,"25449475":1997432,"26681070":51762927,"27379546":1411292,"27580467":2076826,"27690100":55885821,"27904579":1428523,"28220417":40201457,"30219145":24699518,"32969607":1461522,"36107975":1983779,"42584142":64113219,"46763581":1443299,"48175126":1901893,"56703691":1454263,"59075347":16671475,"66291197":1443206,"68600127":1405370,"72315402":1367021,"80177488":1340165,"84325817":1951527,"86084399":22017307,"86407629":35267096,"109780665":1546596,"119544028":1856375,"126242564":1961454,"146066774":2447191};
+const RECOGNIZABLE_NAMES=new Set(["Tung Tung Sahurcles","Back On Track","Gangnam Style","BRAINROT","Jesse Pinkman","Gustavo Fring","the super hotdog","my worst level","BROOKLYNBLOODPOP","FISH FISH GODMODE","ZOOOOOOOOOOOOOOOOOOM","POINTIERCRATE","Sakupen Joy","Acu","Bloodbath","Cataclysm"].map(normalizeAnswer));
+const questionWinners=new WeakMap();
+function assignUniqueWinner(q,used){
+ const candidates=q.answers.slice().sort((a,b)=>a.recognition-b.recognition||b.rank-a.rank||a.name.localeCompare(b.name));
+ const eligible=candidates.find(a=>a.recognition<.50&&!RECOGNIZABLE_NAMES.has(normalizeAnswer(a.name))&&!used.has(normalizeAnswer(a.name)));
+ if(!eligible)throw new Error("No distinct rare answer for "+q.prompt);
+ const key=normalizeAnswer(eligible.name);used.add(key);questionWinners.set(q.answers,key);return q;
+}
+function dailyBoard(rows,day){
+ const pools=buildQuestionPools(rows),byPrompt=new Map(Object.values(pools).flat().map(q=>[q.prompt,q]));
+ if(CURATED_BOARDS[day]){
+   const used=new Set();let selected=[];
+   for(const date of Object.keys(CURATED_BOARDS).sort()){
+     const questions=CURATED_BOARDS[date].map(prompt=>{const q=byPrompt.get(prompt);if(!q)throw new Error("Curated prompt missing: "+prompt);return assignUniqueWinner(q,used);});
+     if(date===day){selected=questions;break;}
+   }
+   return selected;
+ }
+ const used=new Set();return selectDailyQuestions(pools,day).map(q=>assignUniqueWinner(q,used));
+}
 function recognitionModel(levels){
   // Curated recognition estimates, not measured download counts or player votes.
   const iconic=new Set(["Bloodbath","Cataclysm","Acu","Sonic Wave","Bloodlust","Slaughterhouse","Tidal Wave","LIMBO","Silent Clubstep","Sakupen Circles","Tartarus","Acheron","Avernus","Zodiac","Yatagarasu","Congregation","Ice Carbon Diablo X","Nine Circles"].map(normalizeAnswer));
@@ -1987,7 +2008,11 @@ function recognitionModel(levels){
     const ageSignal=l.id>0?Math.max(0,1-Math.min(1,l.id/150000000)):0;
     const titleSignal=Math.max(0,1-(Array.from(key).length/14));
     const estimated=.68*rankSignal+.08*creatorSignal+.10*verifierSignal+.09*ageSignal+.05*titleSignal;
-    l.recognition=Math.min(.99,Math.max(estimated,iconic.has(key)?.96:familiar.has(key)?.77:0));
+    const downloads=KNOWN_DOWNLOADS[String(l.id)]||0;
+    // Verified download totals are recognition signals, not answer frequency.
+    const downloadSignal=downloads?Math.min(.98,.35+.16*Math.log10(Math.max(1,downloads/10000))):0;
+    const memeFloor=RECOGNIZABLE_NAMES.has(key)||/sahur|skibidi|brainrot/.test(key)?.80:0;
+    l.recognition=Math.min(.99,Math.max(estimated,iconic.has(key)?.96:familiar.has(key)?.77:0,downloadSignal,memeFloor));
   }
 }
 const rarityCache=new WeakMap();
@@ -2000,7 +2025,8 @@ function scorePool(answers){
     const combined=.75*absolute+.25*relative;
     const raw=10+90*Math.pow(combined,1.22);
     // Exactly one highest-scoring answer per curated, accessibility-checked pool.
-    const points=i===sorted.length-1?100:Math.max(10,Math.min(99,Math.round(raw)));
+    const isWinner=questionWinners.get(answers)===normalizeAnswer(a.name);
+    const points=isWinner?100:Math.max(10,Math.min(a.recognition>=.75?35:99,Math.round(raw)));
     lookup.set(normalizeAnswer(a.name),{answer:a.name,points,tier:rarityTier(points),rank:a.rank,recognition:a.recognition});
   }
   rarityCache.set(answers,lookup);return lookup;
@@ -2010,7 +2036,7 @@ const root=document.getElementById("galactigillion"),el=id=>document.getElementB
 const rows=JSON.parse(el("gEmbeddedArchive").textContent).ranked;
 const RESET=3*60*60*1000,LIMIT=30000,KEY="galactigillion-daily-v1",currentDay=()=>new Date(Date.now()-RESET).toISOString().slice(0,10);
 let day=currentDay(),board=dailyBoard(rows,day),state;
-function boardRevision(date){return 3;}
+function boardRevision(date){return date>="2026-12-03"?4:3;}
 function fresh(){return {day,revision:boardRevision(day),index:0,results:[],phase:"ready",deadline:0};}
 function restore(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.day===day&&(s.revision??1)===boardRevision(day)&&Array.isArray(s.results)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=7&&["ready","question","review","finished"].includes(s.phase))return s;}catch{}return fresh();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}}
