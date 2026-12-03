@@ -756,6 +756,47 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll .gg-credit a{color:var(--acc)}
 @media(max-width:600px){#gll .gg-header{align-items:flex-start;flex-direction:column;gap:8px}#gll .gg-date{text-align:left}#gll .gg-score-row{gap:8px;padding:10px}#gll .gg-progress{gap:3px}#gll .gg-progress span{font-size:10px;padding:7px 2px}#gll .gg-score b{font-size:15px}#gll .gg-stage{padding:22px 14px}#gll .gg-answer-form button{padding:10px}}
 
+
+/* Galactigillion answer explorer */
+#gll .gg-explorer-heading h3{font:700 22px Oxanium,sans-serif;margin:0 0 6px;color:var(--ink)}
+#gll .gg-explorer-heading p{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+#gll .gg-question-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#gll .gg-question-tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 3px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised);color:var(--mute);text-transform:none;letter-spacing:normal;font:inherit}
+#gll .gg-question-tab span,#gll .gg-question-tab small{font-size:10px}
+#gll .gg-question-tab b{font:700 20px Oxanium,sans-serif;color:var(--ink)}
+#gll .gg-question-tab[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--surface-raised));color:var(--acc)}
+#gll .gg-question-tab[aria-pressed=true] b{color:var(--acc)}
+#gll .gg-explorer-panel{min-width:0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised)}
+#gll .gg-explorer-panel h3{font:700 clamp(17px,2.5vw,23px)/1.35 Oxanium,sans-serif;color:var(--ink);margin:0 0 10px}
+#gll .gg-explorer-panel .gg-mine{margin:0 0 8px;color:var(--acc);font-size:13px;overflow-wrap:anywhere}
+#gll .gg-explorer-panel .gg-explorer-stats{margin:0 0 14px;font-size:12px}
+#gll .gg-explorer-tools{display:flex;gap:10px;margin:0 0 12px}
+#gll .gg-explorer-tools input,#gll .gg-explorer-tools select{min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-card);color:var(--ink);font:inherit;font-size:13px}
+#gll .gg-explorer-tools input{flex:1;width:100%}
+#gll .gg-explorer-table-wrap{border:1px solid var(--line);border-radius:9px;overflow:hidden}
+#gll .gg-explorer-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;text-align:left}
+#gll .gg-explorer-table th{background:var(--surface-card);color:var(--mute);font-size:11px;font-weight:600;padding:10px 12px}
+#gll .gg-explorer-table th:first-child{width:52%}
+#gll .gg-explorer-table th:nth-child(2){width:18%}
+#gll .gg-explorer-table th:last-child{width:30%}
+#gll .gg-explorer-table td{padding:9px 12px;border-top:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;vertical-align:middle}
+#gll .gg-explorer-table td:nth-child(2){color:var(--mute);font-size:12px}
+#gll .gg-explorer-table .gg-own-answer{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+#gll .gg-own-tag{display:block;font-size:10px;color:var(--acc);margin-top:4px}
+#gll .gg-score-chip{display:inline-block;min-width:35px;text-align:center;padding:4px 6px;border-radius:6px;font:700 13px Oxanium,sans-serif;color:var(--ink);background:var(--surface-card);border:1px solid var(--line)}
+#gll .gg-score-chip[data-tier=Uncommon]{color:#72cfa0}
+#gll .gg-score-chip[data-tier=Explorer]{color:#78c4ed}
+#gll .gg-score-chip[data-tier=Rare]{color:#be9cfc}
+#gll .gg-score-chip[data-tier="Deep cut"]{color:#f0c66d}
+#gll .gg-score-chip[data-tier=Galactigillion]{color:#ff9ed3;border-color:#ff9ed3}
+#gll .gg-row-tier{font-size:10px;color:var(--mute);margin-left:7px;display:inline-block}
+#gll .gg-explorer-table .gg-no-answers{text-align:center;color:var(--mute);padding:22px}
+#gll .gg-explorer-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;color:var(--mute);font-size:11px}
+#gll .gg-explorer-footer>div{display:flex;gap:8px;align-items:center}
+#gll .gg-explorer-footer button{padding:7px 10px;border-radius:6px;font-size:11px}
+#gll .gg-explorer-footer button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:600px){#gll .gg-explorer-panel{padding:10px}#gll .gg-question-tabs{gap:3px}#gll .gg-question-tab{padding:8px 1px}#gll .gg-question-tab b{font-size:15px}#gll .gg-explorer-tools{flex-direction:column;gap:6px}#gll .gg-explorer-table th,#gll .gg-explorer-table td{padding:8px 5px;font-size:11px}#gll .gg-row-tier{display:block;margin:4px 0 0}#gll .gg-explorer-footer{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -850,10 +891,10 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
         <div class="gg-shell">
           <header class="gg-header"><div><p class="gacha-kicker">Daily knowledge challenge</p><h1 id="ggTitle">Galactigillion<span>✦</span></h1><p class="note">Find the answer nobody else would think of.</p></div><div class="gg-date"><b id="ggDate">Daily board</b><small id="ggReset">Next board in —</small></div></header>
           <div class="gg-score-row"><div id="ggProgress" class="gg-progress" aria-label="Seven question results"></div><div class="gg-score"><small>Score</small><b id="ggScore">0 / 700</b></div></div>
-          <section id="ggIntro" class="gg-stage"><div class="gg-orbit" aria-hidden="true"><span>✦</span></div><p class="gacha-kicker">One daily run</p><h2>How rare can you go?</h2><p>Answer seven open-ended Geometry Dash questions using levels from our ranked demon archive. You have 30 seconds per question. The more obscure the valid answer, the more points you earn.</p><div class="gg-tier-list"><span>10 · Common</span><span>15 · Uncommon</span><span>30 · Explorer</span><span>60 · Rare</span><span>85 · Deep cut</span><span>100 · Galactigillion</span></div><button type="button" class="pri gg-main-button" id="ggStart">Begin daily run</button><p class="note">New questions at 03:00 UTC daily. Rarity is estimated from the archive rank within each answer pool, not measured player popularity. Your daily progress is stored in this browser.</p></section>
+          <section id="ggIntro" class="gg-stage"><div class="gg-orbit" aria-hidden="true"><span>✦</span></div><p class="gacha-kicker">One daily run</p><h2>How rare can you go?</h2><p>Answer seven open-ended Geometry Dash questions using levels from our ranked demon archive. You have 30 seconds per question. The more obscure the valid answer, the more points you earn.</p><div class="gg-tier-list"><span>10–19 · Common</span><span>20–39 · Uncommon</span><span>40–64 · Explorer</span><span>65–84 · Rare</span><span>85–99 · Deep cut</span><span>100 · Galactigillion</span></div><button type="button" class="pri gg-main-button" id="ggStart">Begin daily run</button><p class="note">New questions at 03:00 UTC daily. Rarity is estimated from rank, classic-level recognition, creator and verifier familiarity, level ID and the available answer pool. Scores are estimates of obscurity, not measured player answer frequencies. Your daily progress is stored in this browser.</p></section>
           <section id="ggPlay" class="gg-stage" hidden><div class="gg-round-row"><span id="ggRound">Question 1 of 7</span><b id="ggSeconds">30s</b></div><div class="gg-timer"><span id="ggTimerFill"></span></div><h2 id="ggPrompt">Loading question…</h2><form id="ggForm" class="gg-answer-form"><label for="ggAnswer" class="gg-answer-label">Your answer</label><div><input id="ggAnswer" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Type a demon name..." required><button type="submit" class="pri">Submit</button></div></form><p class="gg-feedback" id="ggFeedback" role="status" aria-live="polite"></p><button type="button" id="ggSkip" class="gg-skip">Skip question</button></section>
           <section id="ggReview" class="gg-stage gg-review" hidden><p class="gacha-kicker">Answer result</p><strong id="ggReviewPoints">+0</strong><h2 id="ggReviewTitle">Result</h2><p id="ggReviewAnswer"></p><button type="button" class="pri gg-main-button" id="ggNext">Next question</button></section>
-          <section id="ggResults" class="gg-stage gg-results" hidden><p class="gacha-kicker">Daily run complete</p><h2>Final score</h2><strong id="ggFinal">0 / 700</strong><p>Come back tomorrow for a different board.</p><button type="button" class="pri gg-main-button" id="ggShare">Share result</button><pre id="ggShareText" hidden></pre><div id="ggBreakdown" class="gg-breakdown"></div></section>
+          <section id="ggResults" class="gg-stage gg-results" hidden><p class="gacha-kicker">Daily run complete</p><h2>Final score</h2><strong id="ggFinal">0 / 700</strong><p>Come back tomorrow for a different board.</p><button type="button" class="pri gg-main-button" id="ggShare">Share result</button><pre id="ggShareText" hidden></pre><div id="ggBreakdown" class="gg-breakdown"><div class="gg-explorer-heading"><h3>Answer explorer</h3><p>Select a question to see every accepted answer and its score.</p></div><div class="gg-question-tabs" id="ggQuestionTabs" aria-label="Choose question"></div><div class="gg-explorer-panel"><h3 id="ggExplorerPrompt"></h3><p id="ggExplorerMine" class="gg-mine"></p><p id="ggExplorerStats" class="gg-explorer-stats"></p><div class="gg-explorer-tools"><input id="ggExplorerSearch" type="search" placeholder="Search answers or #rank…" aria-label="Search accepted answers"><select id="ggExplorerSort" aria-label="Sort accepted answers"><option value="rare">Rarest first</option><option value="common">Most common first</option><option value="rank">Demon rank</option><option value="name">Alphabetical</option></select></div><div class="gg-explorer-table-wrap"><table class="gg-explorer-table"><thead><tr><th scope="col">Accepted answer</th><th scope="col">Rank</th><th scope="col">Points</th></tr></thead><tbody id="ggExplorerRows"></tbody></table></div><div class="gg-explorer-footer"><span id="ggExplorerCount"></span><div><button type="button" id="ggExplorerPrev">Previous</button><span id="ggExplorerPage">1 / 1</span><button type="button" id="ggExplorerNext">Next</button></div></div></div></div></section>
           <p class="gg-credit">An original Galactic Demon List daily challenge, inspired by <a href="https://dashllion.com/" target="_blank" rel="noopener noreferrer">Dashllion</a> by miLt. Independent and not affiliated with the original game.</p>
         </div>
       </section>
@@ -1820,6 +1861,6 @@ paint();
 </script>
 
 <script type="module" src="/account.js?v=trades11"></script>
-<script type="module" src="/galactigillion.js?v=1"></script>
+<script type="module" src="/galactigillion.js?v=2"></script>
 </body>
 </html>
