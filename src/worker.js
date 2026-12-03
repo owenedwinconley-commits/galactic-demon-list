@@ -396,14 +396,21 @@ async function handle(request,env) {
       CASE WHEN json_extract(state,'$.pointsModel') = ? THEN points
       ELSE COALESCE((SELECT SUM(COALESCE(json_extract(?, '$."' || json_extract(c.value,'$.levelKey') || '"') * CASE WHEN json_extract(c.value,'$.isHolo')=1 THEN 10 ELSE 1 END,json_extract(c.value,'$.points'),0) * COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0)
       END AS current_points
+       , COALESCE((SELECT SUM(COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0) AS current_cards
       FROM players WHERE pulls>0 ORDER BY current_points DESC,user_id ASC LIMIT 25`).bind(POINTS_MODEL,pointsByKeyJson).all();
-    return json({players:results.map((r,i)=>({rank:i+1,name:r.display_name,points:r.current_points,cards:r.pulls}))});
+    return json({players:results.map((r,i)=>({rank:i+1,name:r.display_name,points:r.current_points,cards:r.current_cards}))});
   }
   const user=await identity(request,env);
   if(!user) return json({error:'Sign in to use your saved collection.'},401);
   if(method==='POST'&&path==='/api/galactigillion/census') return handleGalactigillionCensus(request,env,user);
   if(path==='/api/trades'||path.startsWith('/api/trades/')) return handleTrades(request,env,user,url);
-  if(method==='GET' && path==='/api/collection') return mutate(env.DB,user,s=>json(view(s)));
+  if(method==='GET' && path==='/api/collection') {
+    // A read of an existing wallet must not bump its version and invalidate an in-flight trade.
+    // The same refill and point calculations are applied again on every actual write.
+    const row=await env.DB.prepare('SELECT state FROM players WHERE user_id=?').bind(user.id).first();
+    if(!row)return mutate(env.DB,user,s=>json(view(s)));
+    const state=JSON.parse(row.state);refresh(state,Date.now());refreshPointValues(state);return json(view(state));
+  }
   if(method==='POST' && path==='/api/gacha/draw') {
     const body=await request.json().catch(()=>null);
     if(!body || (body.all!==true && body.count!==1)) return json({error:'Open one pack or all stored packs.'},400);
