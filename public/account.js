@@ -73,17 +73,19 @@ const packEls = {
 function renderPackWallet() {
   const { count, timer, meter, meterFill, capacityLabel, artworkCount, artworkCapacity, drawOne, drawAll } = packEls;
   const capacity = Number(collection.packCapacity) || 20;
-  const balance = currentUser ? Math.max(0, Math.min(capacity, Number(collection.packBalance) || 0)) : 0;
+  const balance = currentUser ? Math.max(0, Number(collection.packBalance) || 0) : 0;
   const countLabel = currentUser ? balance.toLocaleString() : "—";
   setText(count, countLabel);
-  setText(capacityLabel, `of ${capacity}`);
+  setText(capacityLabel, balance > capacity ? `· ${capacity} refill cap` : `of ${capacity}`);
   setText(artworkCount, countLabel);
   setText(artworkCapacity, capacity.toLocaleString());
   meter.setAttribute("aria-valuemax", String(capacity));
-  meter.setAttribute("aria-valuenow", String(balance));
-  meterFill.style.setProperty("--pack-fill", `${(balance / capacity) * 100}%`);
+  meter.setAttribute("aria-valuenow", String(Math.min(balance, capacity)));
+  meter.setAttribute("aria-valuetext", `${balance} packs available; normal refill cap ${capacity}`);
+  meterFill.style.setProperty("--pack-fill", `${Math.min(100, (balance / capacity) * 100)}%`);
 
   if (!currentUser) setText(timer, "Sign in to store and open packs.");
+  else if (balance > capacity) setText(timer, "Welcome bonus · refills resume below " + capacity + " packs.");
   else if (balance >= capacity) setText(timer, "Vault full · refill resumes after opening a pack.");
   else if (collection.nextPackAt) setText(timer, `Next pack in ${formatCountdown(Date.parse(collection.nextPackAt) - Date.now())}`);
   else setText(timer, "A pack is on its way.");
