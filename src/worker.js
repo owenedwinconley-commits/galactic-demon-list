@@ -62,6 +62,8 @@ function slugify(value) {
     .replace(/^-|-$/g, "");
 }
 
+function rankedPoints(position){return Math.max(1,Math.round(10000*Math.pow(2,-(position-1)/140)));}
+
 function makeLevel(data, index) {
   const position = Number(data[0]);
   const id = String(data[4] ?? "");
@@ -73,7 +75,7 @@ function makeLevel(data, index) {
     creator: String(data[2] ?? ""),
     verifier: String(data[3] ?? ""),
     id,
-    points: Math.max(1, maxRank - position + 1),
+    points: rankedPoints(position),
     probability: rankedBudget * rankedWeights[index] / weightTotal,
     oddsDenominator: Math.round(weightTotal / (rankedBudget * rankedWeights[index])),
     top0: false,
@@ -95,6 +97,20 @@ const zeroLevels = topZero.map((level) => ({
 }));
 const allLevels = [...zeroLevels, ...rankedLevels];
 const levelsByKey = new Map(allLevels.map((level) => [level.key, level]));
+const POINTS_MODEL = "exponential-v1";
+const pointsByKeyJson = JSON.stringify(Object.fromEntries(allLevels.map(level=>[level.key,level.points])));
+
+function refreshPointValues(state){
+  if(state.pointsModel===POINTS_MODEL)return;
+  let total=0;
+  for(const card of Object.values(state.cards||{})){
+    card.points=levelsByKey.get(card.levelKey)?.points??Number(card.points||0);
+    total+=card.points*Number(card.copies??1);
+  }
+  for(const card of state.recentPulls||[])card.points=levelsByKey.get(card.levelKey)?.points??Number(card.points||0);
+  state.totalPoints=total;
+  state.pointsModel=POINTS_MODEL;
+}
 
 // The odds payload depends only on the static archive, so build it once instead of on every request.
 const oddsLevels = allLevels.map((level) => ({
@@ -159,6 +175,7 @@ function decorateSavedCard(card) {
   const level = levelsByKey.get(card.levelKey);
   return {
     ...card,
+    points: level?.points ?? Number(card.points || 0),
     copies: Number(card.copies ?? 1),
     top0: Number(card.position) === 0,
     ...(level ? cardRarity(level, card.isHolo) : { rarity: "Common", cardOddsDenominator: 0 }),
@@ -178,7 +195,7 @@ async function identity(request, env) {
   const user = await r.json();
   return typeof user.id === 'string' && user.email_confirmed_at ? user : null;
 }
-function newState(now) {return {packs:20,lastRefillAt:now,cards:{},clearedKeys:[],recentPulls:[],totalPoints:0,totalPulls:0};}
+function newState(now) {return {packs:20,lastRefillAt:now,cards:{},clearedKeys:[],recentPulls:[],totalPoints:0,totalPulls:0,pointsModel:POINTS_MODEL};}
 function refresh(s, now) {
   if(s.packs>=PACK_CAPACITY) { s.lastRefillAt=now; return; }
   const intervals=Math.max(0,Math.floor((now-s.lastRefillAt)/PACK_REFILL_MS));
@@ -193,6 +210,7 @@ async function mutate(db,user,operation) {
     const row=await db.prepare('SELECT state, version FROM players WHERE user_id=?').bind(user.id).first();
     const s=row?JSON.parse(row.state):newState(now);
     refresh(s,now);
+    refreshPointValues(s);
     const result=operation(s,now);
     const values=[JSON.stringify(s),s.totalPoints,s.totalPulls,displayNameOf(user)];
     const q=row?db.prepare('UPDATE players SET state=?,points=?,pulls=?,display_name=?,version=version+1 WHERE user_id=? AND version=?').bind(...values,user.id,row.version):db.prepare('INSERT INTO players (state,points,pulls,display_name,user_id,version) VALUES (?,?,?,?,?,1) ON CONFLICT(user_id) DO NOTHING').bind(...values,user.id);
@@ -216,8 +234,12 @@ async function handle(request,env) {
   if(method==='GET' && path==='/api/gacha/odds') return new Response(oddsBody,{headers:oddsHeaders});
   if(!env.DB) return json({error:'Game database is not configured yet.'},503);
   if(method==='GET' && path==='/api/leaderboard') {
-    const {results}=await env.DB.prepare('SELECT display_name,points,pulls FROM players WHERE pulls>0 ORDER BY points DESC,user_id ASC LIMIT 25').all();
-    return json({players:results.map((r,i)=>({rank:i+1,name:r.display_name,points:r.points,cards:r.pulls}))});
+    const {results}=await env.DB.prepare(`SELECT display_name, pulls,
+      CASE WHEN json_extract(state,'$.pointsModel') = ? THEN points
+      ELSE COALESCE((SELECT SUM(COALESCE(json_extract(?, '$."' || json_extract(c.value,'$.levelKey') || '"'),json_extract(c.value,'$.points'),0) * COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0)
+      END AS current_points
+      FROM players WHERE pulls>0 ORDER BY current_points DESC,user_id ASC LIMIT 25`).bind(POINTS_MODEL,pointsByKeyJson).all();
+    return json({players:results.map((r,i)=>({rank:i+1,name:r.display_name,points:r.current_points,cards:r.pulls}))});
   }
   const user=await identity(request,env);
   if(!user) return json({error:'Sign in to use your saved collection.'},401);
