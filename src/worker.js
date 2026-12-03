@@ -68,10 +68,13 @@ const zeroLevels = topZero.map((level) => ({
 }));
 const allLevels = [...zeroLevels, ...rankedLevels];
 const levelsByKey = new Map(allLevels.map((level) => [level.key, level]));
-const POINTS_MODEL = "exponential-v3-holo";
+const POINTS_MODEL = "exponential-v4-full-art";
 const HOLO_MULTIPLIER = 10;
-function pointsForCard(level,isHolo){return level.points*(isHolo?HOLO_MULTIPLIER:1);}
-function savedPoints(card){const level=levelsByKey.get(card.levelKey);return level?pointsForCard(level,card.isHolo):Number(card.points||0);}
+const FULL_ART_MULTIPLIER=100;
+function variantKey(v){return v==="full-art"?"full-art":v==="holo"?"true":"false";}
+function collectionKey(c){return c.levelKey+":"+variantKey(c.isFullArt?"full-art":c.isHolo?"holo":"standard");}
+function pointsForCard(level,isHolo,isFullArt=false){return level.points*(isFullArt?FULL_ART_MULTIPLIER:isHolo?HOLO_MULTIPLIER:1);}
+function savedPoints(card){const level=levelsByKey.get(card.levelKey);return level?pointsForCard(level,card.isHolo,card.isFullArt):Number(card.points||0);}
 const pointsByKeyJson = JSON.stringify(Object.fromEntries(allLevels.map(level=>[level.key,level.points])));
 
 function refreshPointValues(state){
@@ -103,6 +106,9 @@ const oddsBody = JSON.stringify({
   rankedProbability: rankedBudget,
   probabilityTotal: oddsLevels.reduce((total, level) => total + level.probability, 0),
   holoProbability: 0.1,
+  fullArtProbability:0,
+  fullArtMultiplier:100,
+  crafting:{standardToHolo:3,holoToFullArt:3},
 });
 const oddsHeaders = {
   "Content-Type": "application/json",
@@ -138,7 +144,8 @@ function selectLevel() {
 
 function rarityFor(level){const p=Number(level.position);return level.top0||p===0?"Grandpa Demon":p===1?"Mythic":p<=5?"Legendary":p<=25?"Epic":p<=100?"Rare":p<=500?"Uncommon":"Common";}
 
-function cardRarity(level, isHolo) {
+function cardRarity(level, isHolo, isFullArt=false) {
+  if(isFullArt)return {rarity:rarityFor(level),cardOddsDenominator:0,craftOnly:true};
   const probability = level.probability * (isHolo ? 0.1 : 0.9);
   const cardOddsDenominator = Math.round(1 / probability);
   const rarity = rarityFor(level);
@@ -152,7 +159,8 @@ function decorateSavedCard(card) {
     points: savedPoints(card),
     copies: Number(card.copies ?? 1),
     top0: Number(card.position) === 0,
-    ...(level ? cardRarity(level, card.isHolo) : { rarity: "Common", cardOddsDenominator: 0 }),
+    isFullArt:card.isFullArt===true,
+    ...(level ? cardRarity(level, card.isHolo,card.isFullArt) : { rarity: "Common", cardOddsDenominator: 0 }),
   };
 }
 
@@ -210,15 +218,28 @@ function tradeCard(state,key){
   if(typeof key!=="string"||key.length>180||!Object.hasOwn(state.cards||{},key))return null;
   const card=state.cards[key];
   if(!card||!Number.isSafeInteger(Number(card.copies))||Number(card.copies)<1||!levelsByKey.has(card.levelKey))return null;
-  if(key!==card.levelKey+":"+Boolean(card.isHolo))return null;
+  if(key!==collectionKey(card))return null;
   return card;
 }
 function tradeCardSummary(key){
   if(typeof key!=="string")return null;
   const split=key.lastIndexOf(":"),level=levelsByKey.get(key.slice(0,split)),variant=key.slice(split+1);
-  if(!level||!["true","false"].includes(variant))return null;
-  const isHolo=variant==="true";
-  return {key,levelKey:level.key,levelName:level.name,position:level.position,isHolo,points:pointsForCard(level,isHolo),...cardRarity(level,isHolo)};
+  if(!level||!["true","false","full-art"].includes(variant))return null;
+  const isHolo=variant==="true",isFullArt=variant==="full-art";
+  return {key,levelKey:level.key,levelName:level.name,position:level.position,isHolo,isFullArt,points:pointsForCard(level,isHolo,isFullArt),...cardRarity(level,isHolo,isFullArt)};
+}
+function craftCard(s,levelKey,from,now){
+  const level=levelsByKey.get(levelKey);
+  if(!level||!["standard","holo"].includes(from))return null;
+  const sourceKey=levelKey+":"+variantKey(from),source=tradeCard(s,sourceKey);
+  if(!source||Number(source.copies)<3)return null;
+  const isFullArt=from==="holo",isHolo=!isFullArt;
+  const card={levelKey:level.key,levelName:level.name,position:level.position,isHolo,isFullArt,points:pointsForCard(level,isHolo,isFullArt),createdAt:new Date(now).toISOString(),crafted:true};
+  const key=collectionKey(card),remaining=Number(source.copies)-3;
+  if(!remaining)delete s.cards[sourceKey];else source.copies=remaining;
+  s.cards[key]={...card,copies:Number(s.cards[key]?.copies||0)+1};
+  s.totalPoints+=card.points-3*savedPoints(source);
+  return decorateSavedCard(s.cards[key]);
 }
 function swapOne(sender,recipient,offered,requested){
   const a=tradeCard(sender,offered),b=tradeCard(recipient,requested);
@@ -401,7 +422,7 @@ async function handle(request,env) {
   if(method==='GET' && path==='/api/leaderboard') {
     const {results}=await env.DB.prepare(`SELECT display_name, pulls,
       CASE WHEN json_extract(state,'$.pointsModel') = ? THEN points
-      ELSE COALESCE((SELECT SUM(COALESCE(json_extract(?, '$."' || json_extract(c.value,'$.levelKey') || '"') * CASE WHEN json_extract(c.value,'$.isHolo')=1 THEN 10 ELSE 1 END,json_extract(c.value,'$.points'),0) * COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0)
+      ELSE COALESCE((SELECT SUM(COALESCE(json_extract(?, '$."' || json_extract(c.value,'$.levelKey') || '"') * CASE WHEN json_extract(c.value,'$.isFullArt')=1 THEN 100 WHEN json_extract(c.value,'$.isHolo')=1 THEN 10 ELSE 1 END,json_extract(c.value,'$.points'),0) * COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0)
       END AS current_points
        , COALESCE((SELECT SUM(COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0) AS current_cards
       FROM players WHERE pulls>0 ORDER BY current_points DESC,user_id ASC LIMIT 25`).bind(POINTS_MODEL,pointsByKeyJson).all();
@@ -417,6 +438,15 @@ async function handle(request,env) {
     const row=await env.DB.prepare('SELECT state FROM players WHERE user_id=?').bind(user.id).first();
     if(!row)return mutate(env.DB,user,s=>json(view(s)));
     const state=JSON.parse(row.state);refresh(state,Date.now());refreshPointValues(state);return json(view(state));
+  }
+  if(method==='POST' && path==='/api/gacha/craft') {
+    const body=await request.json().catch(()=>null);
+    if(!body||typeof body.levelKey!=="string"||!levelsByKey.has(body.levelKey)||!["standard","holo"].includes(body.from))return json({error:"Choose a valid recipe."},400);
+    return mutate(env.DB,user,(s,now)=>{
+      const card=craftCard(s,body.levelKey,body.from,now);
+      if(!card)return json({error:"You need three matching cards of that variant."},409);
+      return json({card,collection:view(s)},201);
+    });
   }
   if(method==='POST' && path==='/api/gacha/draw') {
     const body=await request.json().catch(()=>null);

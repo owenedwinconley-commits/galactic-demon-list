@@ -156,8 +156,8 @@ function drawCardMarkup(card) {
   const odds = denominator > 0 ? `1 in ${denominator.toLocaleString()}` : "Unknown";
   const count = Math.max(1, Number(card.pullCount) || 1);
   const points = Number(card.points || 0);
-  return `<article role="button" tabindex="0" data-card-detail="${escapeHtml(cardIdentity(card))}" aria-label="View ${escapeHtml(name)} card details, ${count} pulled" class="gacha-result-card pull-tier-${rarityClass(card.rarity)}${isHolo ? " holo" : ""}">
-    <div class="pull-card-top"><small>${escapeHtml(label)} · ${isHolo ? "✦ Holo" : "Standard"}</small>${count>1?`<span class="pull-copy-badge">×${count.toLocaleString()}</span>`:""}</div>
+  return `<article role="button" tabindex="0" data-card-detail="${escapeHtml(cardIdentity(card))}" aria-label="View ${escapeHtml(name)} card details, ${count} pulled" class="gacha-result-card pull-tier-${rarityClass(card.rarity)}${variantClass(card)}">
+    <div class="pull-card-top"><small>${escapeHtml(label)} · ${variantLabel(card)}</small>${count>1?`<span class="pull-copy-badge">×${count.toLocaleString()}</span>`:""}</div>
     ${cardThumbMarkup(key, name, true)}
     <div class="pull-card-body">${rarityMarkup(card.rarity)}<b class="pull-name">${escapeHtml(name)}</b><div class="pull-card-bottom"><div><small>Points each</small><strong>+${points.toLocaleString()}</strong></div><div><small>Drop odds</small><strong>${odds}</strong></div></div>${count>1?`<span class="pull-duplicate-total">${(points*count).toLocaleString()} points total</span>`:""}</div>
   </article>`;
@@ -166,7 +166,7 @@ function drawCardMarkup(card) {
 function groupPulls(draws){
   const groups=new Map();
   for(const draw of draws){
-    const key=String(draw.levelKey??draw.key)+":"+Boolean(draw.isHolo);
+    const key=cardIdentity(draw);
     const previous=groups.get(key);
     if(previous)previous.pullCount++;
     else groups.set(key,{...draw,pullCount:1});
@@ -210,25 +210,28 @@ function selectBinderCards(cards, query, variant, limit=binderPageSize+binderLim
   const odds=c=>Math.max(0,Number(c.cardOddsDenominator)||0);
   const q=query.trim().toLowerCase();
   const filtered=cards.filter(c=>{
-    if(variant!=="all"&&(variant==="holo")!==Boolean(c.isHolo))return false;
-    const haystack=[c.levelName,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`,c.position].join(" ").toLowerCase();
+    if(variant!=="all"&&variant!==variantOf(c))return false;
+    const haystack=[c.levelName,c.rarity,variantOf(c),`#${c.position}`,c.position].join(" ").toLowerCase();
     return q.split(/\s+/).every(word=>haystack.includes(word));
   }).sort((a,b)=>points(b)-points(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
   return {cards:filtered.slice(0,limit),matches:filtered.length,searching:!!q};
 }
 
-function cardIdentity(card) { return String(card.levelKey ?? card.key) + ":" + Boolean(card.isHolo); }
+function variantOf(card){return card?.isFullArt?"full-art":card?.isHolo?"holo":"standard";}
+function variantLabel(card){return card.isFullArt?"✧ Full Art":variantLabel(card);}
+function variantClass(card){return card.isFullArt?" full-art":card.isHolo?" holo":"";}
+function cardIdentity(card){return String(card.levelKey??card.key)+":"+(card.isFullArt?"full-art":String(Boolean(card.isHolo)));}
 let latestDraws = [];
 function binderCardMarkup(card) {
   const name = escapeHtml(card.levelName || "Unknown demon");
   const rank = card.top0 || Number(card.position) === 0 ? "UNRANKED" : escapeHtml(positionLabel(card.position));
   const odds = Number(card.cardOddsDenominator || 0);
   const points = Number(card.points || 0);
-  return `<article role="button" tabindex="0" aria-label="View ${name} card details" data-card-detail="${escapeHtml(cardIdentity(card))}" class="inventory-card binder-trading-card binder-tier-${rarityClass(card.rarity)}${card.isHolo ? " holo" : ""}">
+  return `<article role="button" tabindex="0" aria-label="View ${name} card details" data-card-detail="${escapeHtml(cardIdentity(card))}" class="inventory-card binder-trading-card binder-tier-${rarityClass(card.rarity)}${variantClass(card)}">
     <div class="binder-card-top"><span class="binder-card-name">${name}</span><span class="binder-card-rank">${rank}</span></div>
     ${cardThumbMarkup(card.levelKey, card.levelName, true)}
-    <div class="binder-card-tags">${rarityMarkup(card.rarity)}<span class="binder-card-variant">${card.isHolo ? "✦ Holo" : "Standard"}</span></div>
-    <div class="binder-card-stats"><div><small>Card odds</small><b>${odds > 0 ? "1 in " + odds.toLocaleString() : "Unknown"}</b></div><div><small>Points</small><b>${points.toLocaleString()}</b></div></div>
+    <div class="binder-card-tags">${rarityMarkup(card.rarity)}<span class="binder-card-variant">${variantLabel(card)}</span></div>
+    <div class="binder-card-stats"><div><small>${card.isFullArt?"Source":"Card odds"}</small><b>${card.isFullArt?"Craft only":odds > 0 ? "1 in " + odds.toLocaleString() : "Unknown"}</b></div><div><small>Points</small><b>${points.toLocaleString()}</b></div></div>
     <div class="binder-card-footer"><span>Galactic collection</span><span class="binder-card-copies">×${Number(card.copies || 1).toLocaleString()}</span></div>
   </article>`;
 }
@@ -262,8 +265,8 @@ function showCardDetails(id) {
   const description = isSpecial
     ? name + " is a special unranked collectible in the Grandpa Demon collection. It does not occupy a position on the ranked list."
     : name + " is ranked #" + card.position + " on The Galactic Demon List" + (info?.by ? ", created by " + info.by : "") + (info?.ver ? " and verified by " + info.ver : "") + ".";
-  const rows = [["Rarity",rarity],["Variant",card.isHolo?"Holo · 10× points":"Standard"],["Rank",isSpecial?"Unranked":positionLabel(card.position)],["Drop odds per card",odds>0?"≈ 1 in "+odds.toLocaleString():"Unknown"],["Drop chance",odds>0?(100/odds).toPrecision(4)+"% (approx.)":"Unknown"],["Points per pull",Number(card.points||0).toLocaleString()],["Copies owned",Number(saved?.copies??card.copies??1).toLocaleString()],["Creator",info?.by||"Not listed"],["Verifier",info?.ver||"Not listed"],["Level ID",info?.id||"Not listed"],["Length",info?.len||"Not listed"]];
-  target.innerHTML = `<p class="gacha-kicker">Card details</p><h2 class="h" id="gCardDetailTitle">${escapeHtml(name)}</h2>${rarityMarkup(rarity)} ${card.isHolo ? '<span class="note">✦ Holo edition</span>' : ""}${cardThumbMarkup(key,name)}<p class="note">${escapeHtml(description)}</p><dl class="binder-detail-stats">${rows.map(([label,value])=>`<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>`;
+  const rows = [["Rarity",rarity],["Variant",card.isFullArt?"Full Art · 100× points":card.isHolo?"Holo · 10× points":"Standard"],["Rank",isSpecial?"Unranked":positionLabel(card.position)],["Drop odds per card",card.isFullArt?"Craft only":odds>0?"≈ 1 in "+odds.toLocaleString():"Unknown"],["Drop chance",card.isFullArt?"Not available in packs":odds>0?(100/odds).toPrecision(4)+"% (approx.)":"Unknown"],["Points per copy",Number(card.points||0).toLocaleString()],["Copies owned",Number(saved?.copies??card.copies??1).toLocaleString()],["Creator",info?.by||"Not listed"],["Verifier",info?.ver||"Not listed"],["Level ID",info?.id||"Not listed"],["Length",info?.len||"Not listed"]];
+  target.innerHTML = `<p class="gacha-kicker">Card details</p><h2 class="h" id="gCardDetailTitle">${escapeHtml(name)}</h2>${rarityMarkup(rarity)} ${card.isFullArt?`<div class="full-art-detail">${binderCardMarkup({...card,levelName:name,levelKey:key}).replace('role="button" tabindex="0"','role="img"')}</div>`:cardThumbMarkup(key,name)}<p class="note">${escapeHtml(description)}</p><dl class="binder-detail-stats">${rows.map(([label,value])=>`<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>`;
   if(!dialog.open)dialog.showModal();
 }
 
@@ -279,6 +282,7 @@ function renderCollection() {
   renderPackWallet();
 
   renderBinder();
+  renderCrafting();
   updateTradeForm();
 
   const recent = collection.recentPulls ?? [];
@@ -293,8 +297,8 @@ function applyOdds(data) {
   app?.setOdds(data.levels);
   const rankedCount = Number(data.rankedCount).toLocaleString();
   const totalCount = data.levels.length.toLocaleString();
-  document.getElementById("gPoolCount").textContent = `${rankedCount} ranked · ${totalCount} levels · ${(data.levels.length * 2).toLocaleString()} card variants`;
-  document.getElementById("gOddsTotal").textContent = `Ranked pool ${((data.rankedProbability || 0) * 100).toFixed(4)}% · Grandpa Demon pool ${((data.top0Probability || 0) * 100).toFixed(4)}% · Holo: 10% per card · 10× points.`;
+  document.getElementById("gPoolCount").textContent = `${rankedCount} ranked · ${totalCount} levels · ${(data.levels.length * 3).toLocaleString()} card variants`;
+  document.getElementById("gOddsTotal").textContent = `Ranked pool ${((data.rankedProbability || 0) * 100).toFixed(4)}% · Grandpa Demon pool ${((data.top0Probability || 0) * 100).toFixed(4)}% · Holo: 10% per card · 10× points. Full Art: crafting exclusive · 100× points.`;
 }
 
 async function api(path, options = {}) {
@@ -316,16 +320,56 @@ async function api(path, options = {}) {
 }
 
 
+const craftEl=id=>document.getElementById(id);
+let craftBusy=false;
+function craftChoices(){
+  const from=craftEl("gCraftRecipe").value,q=craftEl("gCraftSearch").value.trim().toLowerCase();
+  return (currentUser?collection.cards||[]:[]).filter(card=>variantOf(card)===from&&Number(card.copies)>=3&&String(card.levelName||"").toLowerCase().includes(q)).sort((a,b)=>b.points-a.points||String(a.levelName).localeCompare(String(b.levelName)));
+}
+function renderCrafting(){
+  const select=craftEl("gCraftLevel");if(!select)return;
+  const previous=select.value,choices=craftChoices();
+  craftEl("gCraftSignIn").hidden=!!currentUser;craftEl("gCraftBody").hidden=!currentUser;
+  select.innerHTML=choices.length?choices.map(card=>'<option value="'+escapeHtml(card.levelKey)+'">'+escapeHtml(card.levelName)+' · ×'+Number(card.copies).toLocaleString()+'</option>').join(""):'<option value="">No eligible cards</option>';
+  if(choices.some(card=>card.levelKey===previous))select.value=previous;
+  craftEl("gCraftCount").textContent=choices.length+" eligible card types";renderCraftPreview();
+}
+function renderCraftPreview(){
+  const from=craftEl("gCraftRecipe").value,card=craftChoices().find(c=>c.levelKey===craftEl("gCraftLevel").value),button=craftEl("gCraftSubmit"),preview=craftEl("gCraftPreview");
+  button.disabled=craftBusy||!currentUser||!card;button.textContent=from==="holo"?"Craft Full Art":"Craft Holo";
+  if(!card){preview.innerHTML='<p class="note">Collect three matching '+(from==="holo"?"Holo":"Standard")+' cards to unlock this recipe.</p>';return;}
+  const output={...card,copies:1,isHolo:from==="standard",isFullArt:from==="holo",points:Number(card.points)*10,cardOddsDenominator:from==="holo"?0:Math.round(Number(card.cardOddsDenominator)*9)};
+  const show=c=>binderCardMarkup(c).replace('role="button" tabindex="0"','role="img"');
+  preview.innerHTML='<div class="craft-material"><small>Consume 3 copies</small>'+show({...card,copies:3})+'</div><b class="craft-arrow">→</b><div class="craft-material"><small>Receive 1 copy</small>'+show(output)+'</div><div class="craft-gain"><b>+'+(output.points-3*Number(card.points)).toLocaleString()+' points</b><small>Net collection gain · '+(Number(card.copies)-3)+' source copies remain</small></div>';
+}
+async function submitCraft(){
+  if(craftBusy||!currentUser)return;
+  const from=craftEl("gCraftRecipe").value,card=craftChoices().find(c=>c.levelKey===craftEl("gCraftLevel").value);
+  if(!card)return;
+  const owner=currentUser.id,epoch=accountEpoch,status=craftEl("gCraftStatus");craftBusy=true;renderCraftPreview();setMessage(status,"Crafting…");
+  try{
+    const result=await api("/api/gacha/craft",{method:"POST",body:JSON.stringify({levelKey:card.levelKey,from})});
+    if(owner!==currentUser?.id||epoch!==accountEpoch)return;
+    collectionRequest++;collection=result.collection;renderCollection();setMessage(status,"Crafted "+variantLabel(result.card)+" "+result.card.levelName+"!");
+    showCardDetails(cardIdentity(result.card));await Promise.all([loadCollection(),loadLeaderboard()]);
+  }catch(error){if(owner===currentUser?.id&&epoch===accountEpoch){setMessage(status,error.message,true);await loadCollection();}}
+  finally{craftBusy=false;renderCrafting();}
+}
+craftEl("gCraftSignIn")?.addEventListener("click",openAuth);
+craftEl("gCraftRecipe")?.addEventListener("change",renderCrafting);
+craftEl("gCraftSearch")?.addEventListener("input",renderCrafting);
+craftEl("gCraftLevel")?.addEventListener("change",renderCraftPreview);
+craftEl("gCraftSubmit")?.addEventListener("click",submitCraft);
 const tradeEl=id=>document.getElementById(id);
 let tradeTargets=[], tradeTargetCards=[], tradeBusy=false, tradeSearchVersion=0;
 function tradeStatus(text,error=false){const el=tradeEl("gTradeStatus");if(el){el.textContent=text;el.classList.toggle("trade-error",error);}}
-function tradeCardLabel(c){return (c.levelName||c.name||"Unknown card")+" · "+(c.isHolo?"Holo":"Standard")+" · "+Number(c.points||0).toLocaleString()+" pts"+(c.copies?" · ×"+c.copies:"");}
+function tradeCardLabel(c){return (c.levelName||c.name||"Unknown card")+" · "+(variantLabel(c))+" · "+Number(c.points||0).toLocaleString()+" pts"+(c.copies?" · ×"+c.copies:"");}
 
 function tradePage(cards,query,variant,page,pageSize=12){
   const q=String(query||"").toLowerCase().trim();
   const matches=cards.filter(c=>{
-    if((variant==="holo"&&!c.isHolo)||(variant==="standard"&&c.isHolo))return false;
-    const haystack=[c.levelName??c.name,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`,c.position].join(" ").toLowerCase();return q.split(/\s+/).every(word=>haystack.includes(word));
+    if(variant!=="all"&&variant!==variantOf(c))return false;
+    const haystack=[c.levelName??c.name,c.rarity,variantOf(c),`#${c.position}`,c.position].join(" ").toLowerCase();return q.split(/\s+/).every(word=>haystack.includes(word));
   }).sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.cardOddsDenominator||0)-Number(a.cardOddsDenominator||0)||String(a.levelName??a.name).localeCompare(String(b.levelName??b.name)));
   const pages=Math.max(1,Math.ceil(matches.length/pageSize)),current=Math.max(0,Math.min(pages-1,Number(page)||0));
   return {cards:matches.slice(current*pageSize,(current+1)*pageSize),total:matches.length,pages,page:current};
@@ -339,7 +383,7 @@ const selectedTradeCard=side=>sideCards(side).find(c=>keyForTrade(c)===draft[sid
 function draftStatus(message,error=false){const el=tradeEl("gTradeDraftStatus");if(el){el.textContent=message;el.classList.toggle("trade-error",error);}}
 function tradeTile(card,side){
   const key=keyForTrade(card),name=card.levelName??card.name??"Unknown demon",selected=draft[side]===key;
-  return `<button type="button" class="trade-tile trade-tier-${rarityClass(card.rarity)}${card.isHolo?" is-holo":""}${selected?" is-selected":""}" data-trade-side="${side}" data-trade-key="${escapeHtml(key)}" aria-pressed="${selected}" aria-label="Select ${escapeHtml(tradeCardLabel(card))}"><span class="trade-tile-top"><span>${escapeHtml(positionLabel(card.position))}</span><span>×${Number(card.copies||1).toLocaleString()}</span></span>${cardThumbMarkup(card.levelKey??card.key,name,true)}<span class="trade-tile-name">${escapeHtml(name)}</span><span class="trade-tile-tags">${rarityMarkup(card.rarity)}<span>${card.isHolo?"✦ Holo":"Standard"}</span></span><span class="trade-tile-points">${Number(card.points||0).toLocaleString()} pts</span></button>`;
+  return `<button type="button" class="trade-tile trade-tier-${rarityClass(card.rarity)}${card.isFullArt?" full-art":card.isHolo?" is-holo":""}${selected?" is-selected":""}" data-trade-side="${side}" data-trade-key="${escapeHtml(key)}" aria-pressed="${selected}" aria-label="Select ${escapeHtml(tradeCardLabel(card))}"><span class="trade-tile-top"><span>${escapeHtml(positionLabel(card.position))}</span><span>×${Number(card.copies||1).toLocaleString()}</span></span>${cardThumbMarkup(card.levelKey??card.key,name,true)}<span class="trade-tile-name">${escapeHtml(name)}</span><span class="trade-tile-tags">${rarityMarkup(card.rarity)}<span>${variantLabel(card)}</span></span><span class="trade-tile-points">${Number(card.points||0).toLocaleString()} pts</span></button>`;
 }
 function renderTradeSide(side){
   const p=sidePrefix(side),grid=tradeEl(p+"Grid");if(!grid)return;
@@ -354,7 +398,7 @@ function renderTradePreview(){
   const give=selectedTradeCard("give"),want=selectedTradeCard("want");
   for(const [side,card] of [["give",give],["want",want]]){
     const el=tradeEl(sidePrefix(side)+"Preview");if(!el)continue;
-    el.innerHTML=card?`<div class="trade-preview-card">${cardThumbMarkup(card.levelKey??card.key,card.levelName??card.name,true)}<div><b>${escapeHtml(card.levelName??card.name)}</b><span>${card.isHolo?"✦ Holo":"Standard"} · ${escapeHtml(card.rarity||"Common")}</span><strong>${Number(card.points||0).toLocaleString()} pts</strong></div><button type="button" class="trade-clear" data-trade-clear="${side}" aria-label="Remove selected card">×</button></div>`:'<p class="trade-preview-empty">Select a card</p>';
+    el.innerHTML=card?`<div class="trade-preview-card">${cardThumbMarkup(card.levelKey??card.key,card.levelName??card.name,true)}<div><b>${escapeHtml(card.levelName??card.name)}</b><span>${variantLabel(card)} · ${escapeHtml(card.rarity||"Common")}</span><strong>${Number(card.points||0).toLocaleString()} pts</strong></div><button type="button" class="trade-clear" data-trade-clear="${side}" aria-label="Remove selected card">×</button></div>`:'<p class="trade-preview-empty">Select a card</p>';
   }
   const delta=Number(want?.points||0)-Number(give?.points||0),balance=tradeEl("gTradeDifference");
   if(balance)balance.textContent=give&&want?"Your point change: "+(delta>0?"+":"")+delta.toLocaleString():"Select one card from each side";
@@ -497,7 +541,7 @@ function updateAuthView() {
 async function syncUser(user) {
   if(currentUser?.id!==user?.id){
     accountEpoch++;collectionRequest++;collection=emptyCollection();progressPending.clear();binderLimit=0;
-    resetTradeUI();latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();
+    resetTradeUI();craftEl("gCraftStatus").textContent="";craftEl("gCraftSearch").value="";latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();
   }
   currentUser=user??null;
   const epoch=accountEpoch;

@@ -50,3 +50,19 @@ for(const [id,points] of [["top0:angelicide",20000],["top0:aeternus",125000],["t
   assert.equal(odds.levels.find(l=>l.key===id)?.points,points,"Grandpa Demon points changed");
 }
 console.log("Archive consistency, 35 daily boards, client/server scores, unique IDs and gacha probability checks passed.");
+
+const forge=new Function("archive",worker.slice(worker.indexOf("const topZero ="),worker.indexOf("async function playerRow"))+"\nreturn {allLevels,newState,craftCard,refreshPointValues,tradeCardSummary,swapOne};")(archive);
+for(const level of forge.allLevels){
+ const s=forge.newState(0),k=level.key,p=level.points;
+ s.cards[k+":false"]={levelKey:k,levelName:level.name,position:level.position,isHolo:false,copies:9,points:p};s.totalPoints=9*p;
+ for(let i=0;i<3;i++)assert.equal(forge.craftCard(s,k,"standard",0).isHolo,true);
+ const f=forge.craftCard(s,k,"holo",0);
+ assert.equal(f.isFullArt,true);assert.equal(f.points,p*100);assert.equal(f.cardOddsDenominator,0);assert.equal(s.totalPoints,p*100);assert.equal(s.totalPulls,0);
+ assert.deepEqual(Object.keys(s.cards),[k+":full-art"]);assert.equal(forge.craftCard(s,k,"holo",0),null);assert.equal(forge.tradeCardSummary(k+":full-art").points,p*100);
+ s.pointsModel="old";forge.refreshPointValues(s);assert.equal(s.totalPoints,p*100);
+}
+const [first,second]=forge.allLevels,a=forge.newState(0),b=forge.newState(0);
+a.cards[first.key+":full-art"]={levelKey:first.key,isFullArt:true,copies:1};a.totalPoints=first.points*100;
+b.cards[second.key+":false"]={levelKey:second.key,isHolo:false,copies:1};b.totalPoints=second.points;
+assert.ok(forge.swapOne(a,b,first.key+":full-art",second.key+":false"));assert.equal(a.totalPoints,second.points);assert.equal(b.totalPoints,first.points*100);
+console.log("Crafting and trading checks passed for "+forge.allLevels.length+" levels.");
