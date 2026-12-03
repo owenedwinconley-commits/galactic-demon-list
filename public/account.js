@@ -211,7 +211,7 @@ function selectBinderCards(cards, query, variant, limit=binderPageSize+binderLim
   const q=query.trim().toLowerCase();
   const filtered=cards.filter(c=>{
     if(variant!=="all"&&variant!==variantOf(c))return false;
-    const haystack=[c.levelName,c.rarity,variantOf(c),`#${c.position}`,c.position].join(" ").toLowerCase();
+    const haystack=[c.levelName,c.rarity,variantOf(c).replace("-"," "),`#${c.position}`,c.position].join(" ").toLowerCase();
     return q.split(/\s+/).every(word=>haystack.includes(word));
   }).sort((a,b)=>points(b)-points(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
   return {cards:filtered.slice(0,limit),matches:filtered.length,searching:!!q};
@@ -369,7 +369,7 @@ function tradePage(cards,query,variant,page,pageSize=12){
   const q=String(query||"").toLowerCase().trim();
   const matches=cards.filter(c=>{
     if(variant!=="all"&&variant!==variantOf(c))return false;
-    const haystack=[c.levelName??c.name,c.rarity,variantOf(c),`#${c.position}`,c.position].join(" ").toLowerCase();return q.split(/\s+/).every(word=>haystack.includes(word));
+    const haystack=[c.levelName??c.name,c.rarity,variantOf(c).replace("-"," "),`#${c.position}`,c.position].join(" ").toLowerCase();return q.split(/\s+/).every(word=>haystack.includes(word));
   }).sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.cardOddsDenominator||0)-Number(a.cardOddsDenominator||0)||String(a.levelName??a.name).localeCompare(String(b.levelName??b.name)));
   const pages=Math.max(1,Math.ceil(matches.length/pageSize)),current=Math.max(0,Math.min(pages-1,Number(page)||0));
   return {cards:matches.slice(current*pageSize,(current+1)*pageSize),total:matches.length,pages,page:current};
@@ -541,7 +541,7 @@ function updateAuthView() {
 async function syncUser(user) {
   if(currentUser?.id!==user?.id){
     accountEpoch++;collectionRequest++;collection=emptyCollection();progressPending.clear();binderLimit=0;
-    resetTradeUI();craftEl("gCraftStatus").textContent="";craftEl("gCraftSearch").value="";latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();
+    resetTradeUI();if(craftEl("gCraftStatus"))craftEl("gCraftStatus").textContent="";if(craftEl("gCraftSearch"))craftEl("gCraftSearch").value="";latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();
   }
   currentUser=user??null;
   const epoch=accountEpoch;

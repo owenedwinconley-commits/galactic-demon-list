@@ -988,6 +988,17 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 @media(max-width:650px){#gll .craft-controls{grid-template-columns:1fr}#gll .craft-preview{gap:8px}#gll .craft-material{width:min(42%,146px)}#gll .craft-gain{flex-basis:100%}#gll .craft-recipes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#gll .binder-trading-card.full-art::after{animation:none;transform:none;opacity:.2}}
 
+
+#gll .full-art-detail .binder-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-height:35px}
+#gll .full-art-detail .binder-card-name{font:700 17px/1.2 Oxanium,sans-serif;overflow-wrap:anywhere}
+#gll .full-art-detail .binder-card-rank{font:700 11px Oxanium,sans-serif;white-space:nowrap}
+#gll .full-art-detail .binder-card-tags{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:auto}
+#gll .full-art-detail .binder-card-stats{display:grid;grid-template-columns:1.4fr 1fr;border-top:1px solid #fff4;gap:8px;padding-top:6px}
+#gll .full-art-detail .binder-card-stats small,#gll .full-art-detail .binder-card-stats b{display:block;font-size:11px}
+#gll .full-art-detail .binder-card-footer{display:flex;justify-content:space-between;gap:5px;font-size:10px;border-top:1px solid #fff4;padding-top:5px}
+#gll #gacha .craft-material .binder-trading-card.holo{border:2px solid transparent;background:linear-gradient(155deg,#30314b,#211b36 55%,#1c3843) padding-box,linear-gradient(135deg,#fff4ad,#ff92dc,#ae8aff,#7af7ff,#8fffbf,#fff4ad) border-box;box-shadow:0 0 13px #a8d9ff50}
+#gll #gacha .craft-material .binder-trading-card.holo .binder-card-variant{font-weight:800;text-transform:uppercase;color:#202039;background:linear-gradient(115deg,#fff3a0,#f5aaff,#9cefff);border-radius:4px;padding:2px 4px}
+
 </style>
 </head>
 <body>
@@ -2181,7 +2192,7 @@ const dispatches=["We found a level older than our ship. The archive says to kee
 let tx=day%dispatches.length;function transmit(){$("opsTransmission").innerHTML='<div class="ops-transmission"><small>FICTIONAL SIGNAL / '+String(2050+tx*17)+'</small><p>'+esc(dispatches[tx])+'</p></div>';}$("opsNewTransmission").addEventListener("click",()=>{tx=(tx+1)%dispatches.length;transmit();});transmit();
 })();
 </script>
-<script type="module" src="/account.js?v=crafting1"></script>
+<script type="module" src="/account.js?v=crafting2"></script>
 <script id="ggInlineGame">
 (function(){
 try {
