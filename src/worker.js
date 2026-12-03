@@ -377,6 +377,48 @@ async function handleGalactigillionCensus(request,env,user){
   return json({participants,minimum:10,rounds:rounds.map(r=>r.total>=10?r:{total:r.total,answers:[]})});
 }
 
+
+const metadataById=new Map(archive.ranked.map(row=>[String(row[4]),row]));
+const liveMetadataPending=new Map();
+const sourceName=value=>String(value||"").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+function sourceVideo(value){
+  const m=String(value||"").match(/(?:https:\/\/(?:www\.)?youtube\.com\/watch\?[^#]*?\bv=|https:\/\/youtu\.be\/)([A-Za-z0-9_-]{11})(?:[^A-Za-z0-9_-]|$)/);
+  return m?.[1]||null;
+}
+async function fetchSourceJson(url){
+  const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(6500),redirect:"error"});
+  if(response.status===404)return null;
+  if(!response.ok)throw Error("Metadata source unavailable");
+  return response.json();
+}
+async function fetchLevelSource(id,row){
+  const base="https://api.aredl.net/v2/api/aredl/levels/"+id;
+  const detail=await fetchSourceJson(base);
+  if(!detail||String(detail.level_id)!==id||sourceName(detail.name)!==sourceName(row[1]))return {error:"No exact matching AREDL level was found.",status:404};
+  const credits=await fetchSourceJson(base+"/creators").catch(()=>null);
+  const creators=Array.isArray(credits)?[...new Set(credits.map(p=>String(p?.global_name||"").trim().slice(0,100)).filter(Boolean))].slice(0,100):[];
+  const verification=(Array.isArray(detail.verifications)?detail.verifications:[]).find(v=>!v.hide_video&&sourceVideo(v.video_url));
+  return {status:200,levelId:id,name:String(detail.name),creators,publisher:String(detail.publisher?.global_name||"").slice(0,100),verifier:String(verification?.submitted_by?.global_name||"").slice(0,100),video:sourceVideo(verification?.video_url),source:"https://aredl.net/list/"+id,checkedAt:new Date().toISOString()};
+}
+async function handleLevelSource(url){
+  const id=url.searchParams.get("id")||"",row=metadataById.get(id);
+  if(!/^\d{1,12}$/.test(id)||!row)return json({error:"Unknown ranked level."},404);
+  // Only known archive IDs can be looked up. Never forward arbitrary URLs or user credentials.
+  const key=new Request(url.origin+"/api/level-source?id="+id);
+  const cache=globalThis.caches?.default;
+  if(cache){try{const hit=await cache.match(key);if(hit)return hit;}catch{}}
+  if(!liveMetadataPending.has(id)){
+    if(liveMetadataPending.size>=8)return json({error:"Metadata scanner is busy. Try again shortly."},503);
+    liveMetadataPending.set(id,fetchLevelSource(id,row).finally(()=>liveMetadataPending.delete(id)));
+  }
+  try{
+    const result=await liveMetadataPending.get(id),{status,...body}=result;
+    const response=Response.json(body,{status,headers:{"Cache-Control":status===200?"public, max-age=86400":"public, max-age=900","X-Content-Type-Options":"nosniff"}});
+    if(cache)try{await cache.put(key,response.clone());}catch{}
+    return response;
+  }catch{return json({error:"The external level source is unavailable. Existing archive data has not been changed."},503);}
+}
+
 async function handle(request,env) {
   const url=new URL(request.url), path=url.pathname, method=request.method;
   if(!path.startsWith('/api/')) {
@@ -389,6 +431,7 @@ async function handle(request,env) {
   }
   if(method==='POST' && request.headers.get('Origin')!==url.origin) return json({error:'Request origin rejected.'},403);
   if(method==='GET' && path==='/api/config') return json(settings(env));
+  if(method==='GET' && path==='/api/level-source') return handleLevelSource(url);
   if(method==='GET' && path==='/api/gacha/odds') return new Response(oddsBody,{headers:oddsHeaders});
   if(!env.DB) return json({error:'Game database is not configured yet.'},503);
   if(method==='GET' && path==='/api/leaderboard') {
