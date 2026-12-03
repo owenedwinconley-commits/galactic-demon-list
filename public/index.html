@@ -664,7 +664,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
           </section>
           <div class="gacha-side">
             <section class="panel gacha-leader" aria-labelledby="gLeaderTitle"><div class="binder-heading"><div><p class="gacha-kicker">Top pilots</p><h3 class="h" id="gLeaderTitle">Leaderboard</h3></div><span id="gLeaderStatus" class="note" role="status" aria-live="polite">Loading the leaderboard…</span></div><ol id="gLeaderboard" class="leader-list"></ol></section>
-            <details class="panel gacha-disclosure"><summary id="gOddsTitle">Odds &amp; rarity</summary><div class="gacha-disclosure-body"><p class="note">Rarity is determined by level rank, not by the holo variant. Grandpa Demon cards are special unranked collectibles; they do not appear on the ranked list. Each card still has its own drop odds.</p><div class="rarity-legend" aria-label="Card rarity tiers"><span class="rarity-pill rarity-common">Common</span><span class="rarity-pill rarity-uncommon">Uncommon</span><span class="rarity-pill rarity-rare">Rare</span><span class="rarity-pill rarity-epic">Epic</span><span class="rarity-pill rarity-legendary">Legendary</span><span class="rarity-pill rarity-mythic">Mythic</span><span class="rarity-pill rarity-grandpa-demon">Grandpa Demon</span></div><p class="note">Mythic: rank #1 &middot; Legendary: #2–5 &middot; Epic: #6–25 &middot; Rare: #26–100 &middot; Uncommon: #101–500 &middot; Common: #501+ &middot; Grandpa Demon: special unranked cards.</p><p class="odds-total" id="gOddsTotal">All card outcomes add up to 100%.</p></div></details>
+            <details class="panel gacha-disclosure"><summary id="gOddsTitle">Odds &amp; rarity</summary><div class="gacha-disclosure-body"><p class="note">Rarity is determined by level rank, not by the holo variant. Grandpa Demon cards are special unranked collectibles; they do not appear on the ranked list. Each card still has its own drop odds. Ranked card points start at 10,000 for rank #1 and halve every 140 ranks, down to a minimum of 1. Grandpa Demon values remain separate.</p><div class="rarity-legend" aria-label="Card rarity tiers"><span class="rarity-pill rarity-common">Common</span><span class="rarity-pill rarity-uncommon">Uncommon</span><span class="rarity-pill rarity-rare">Rare</span><span class="rarity-pill rarity-epic">Epic</span><span class="rarity-pill rarity-legendary">Legendary</span><span class="rarity-pill rarity-mythic">Mythic</span><span class="rarity-pill rarity-grandpa-demon">Grandpa Demon</span></div><p class="note">Mythic: rank #1 &middot; Legendary: #2–5 &middot; Epic: #6–25 &middot; Rare: #26–100 &middot; Uncommon: #101–500 &middot; Common: #501+ &middot; Grandpa Demon: special unranked cards.</p><p class="odds-total" id="gOddsTotal">All card outcomes add up to 100%.</p></div></details>
           </div>
         </div>
         <section class="panel gacha-binder gacha-reveal" aria-labelledby="gRevealTitle"><div class="binder-heading"><h3 class="h" id="gRevealTitle">Latest cards</h3><span class="note">Your most recent pack opening</span></div><div id="gPullResults" class="gacha-results" aria-live="polite"><p class="gacha-empty">Open a pack to reveal your cards.</p></div></section>
@@ -1267,7 +1267,7 @@ function formatDuration(seconds){if(seconds==="")return"";var n=Number(seconds);
 async function loadEmbedded(){
   var archive=JSON.parse(document.getElementById("gEmbeddedArchive").textContent),ranked=archive.ranked||[],topZero=archive.topZero||[],maxRank=ranked.reduce(function(max,row){return Math.max(max,+row[0]||0)},0);
   var zero=topZero.map(function(item){return{key:item.key,pos:0,n:item.name,by:item.creator||"",ver:item.verifier||"",id:String(item.id||""),len:formatDuration(item.length??""),vid:String(item.vid||""),status:item.status||"",details:[],top0:true,points:item.points,denominator:item.denominator}});
-  var regular=ranked.map(function(d){var id=String(d[4]||""),name=String(d[1]);return{key:id?"gd:"+id:"rank:"+d[0]+":"+slugifyLevel(name),pos:+d[0],n:name,by:d[2]||"",ver:d[3]||"",id:id,len:formatDuration(d[5]??""),vid:String(d[6]||""),details:d[7]||[],top0:false,points:Math.max(1,maxRank-(+d[0])+1)}});
+  var regular=ranked.map(function(d){var id=String(d[4]||""),name=String(d[1]);return{key:id?"gd:"+id:"rank:"+d[0]+":"+slugifyLevel(name),pos:+d[0],n:name,by:d[2]||"",ver:d[3]||"",id:id,len:formatDuration(d[5]??""),vid:String(d[6]||""),details:d[7]||[],top0:false,points:Math.max(1,Math.round(10000*Math.pow(2,-((+d[0])-1)/140)))}});
   T0=zero;L=regular.sort(function(a,b){return a.pos-b.pos});L.forEach(function(l){l.s=(l.n+" "+l.by+" "+l.ver).toLowerCase()});byKey=Object.create(null);L.concat(T0).forEach(function(l){byKey[l.key]=l});rankedN=L.length;dataLoaded=L.length>0;sel=0;
   setStatus(regular.length.toLocaleString()+" ranked levels. Main · 1–75 | Extended · 76–150 | Advanced · 151–300 | Unbounded · 301+.");
 }
@@ -1621,6 +1621,6 @@ paint();
 })();
 </script>
 
-<script type="module" src="/account.js?v=binder4"></script>
+<script type="module" src="/account.js?v=points5"></script>
 </body>
 </html>
