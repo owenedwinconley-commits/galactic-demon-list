@@ -22,6 +22,8 @@ let busy = false;
 let collection = emptyCollection();
 let packRefreshPending = false;
 let packRefreshRetryAt = 0;
+let collectionRequest = 0, accountEpoch = 0;
+const progressPending = new Set();
 
 function emptyCollection() {
   return { cards: [], clearedKeys: [], totalPoints: 0, totalPulls: 0, packBalance: 0, packCapacity: 20 };
@@ -204,7 +206,7 @@ function selectBinderCards(cards, query, variant) {
   const filtered=cards.filter(c=>{
     if(variant!=="all"&&(variant==="holo")!==Boolean(c.isHolo))return false;
     const haystack=[c.levelName,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`,c.position].join(" ").toLowerCase();
-    return haystack.includes(q);
+    return q.split(/\s+/).every(word=>haystack.includes(word));
   }).sort((a,b)=>points(b)-points(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
   return {cards:q?filtered:filtered.slice(0,10),matches:filtered.length,searching:!!q};
 }
@@ -313,7 +315,7 @@ function tradePage(cards,query,variant,page,pageSize=12){
   const q=String(query||"").toLowerCase().trim();
   const matches=cards.filter(c=>{
     if((variant==="holo"&&!c.isHolo)||(variant==="standard"&&c.isHolo))return false;
-    return [c.levelName??c.name,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`].join(" ").toLowerCase().includes(q);
+    const haystack=[c.levelName??c.name,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`,c.position].join(" ").toLowerCase();return q.split(/\s+/).every(word=>haystack.includes(word));
   }).sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.cardOddsDenominator||0)-Number(a.cardOddsDenominator||0)||String(a.levelName??a.name).localeCompare(String(b.levelName??b.name)));
   const pages=Math.max(1,Math.ceil(matches.length/pageSize)),current=Math.max(0,Math.min(pages-1,Number(page)||0));
   return {cards:matches.slice(current*pageSize,(current+1)*pageSize),total:matches.length,pages,page:current};
@@ -450,23 +452,17 @@ async function loadLeaderboard() {
 }
 
 async function loadCollection() {
-  if (!currentUser) {
-    collection = emptyCollection();
-    renderCollection();
-    return;
-  }
+  const owner=currentUser?.id,epoch=accountEpoch,request=++collectionRequest;
+  if (!owner) {collection=emptyCollection();renderCollection();return;}
+  const isCurrent=()=>epoch===accountEpoch&&owner===currentUser?.id&&request===collectionRequest;
   try {
-    collection = await api("/api/collection");
-    renderCollection();
-  } catch (error) {
-    if (error.status === 401) {
-      currentUser = null;
-      collection = emptyCollection();
-      updateAuthView();
-      renderCollection();
-      return;
-    }
-    setMessage(authMessage, "Your collection could not be loaded. Please try again.", true);
+    const next=await api("/api/collection");
+    if(!isCurrent())return false;
+    collection=next;renderCollection();return true;
+  } catch(error) {
+    if(!isCurrent())return false;
+    if(error.status===401){await syncUser(null);return false;}
+    setMessage(document.getElementById("gGachaMessage"),"Your collection could not be loaded. Use Refresh collection to try again.",true);return false;
   }
 }
 
@@ -489,15 +485,19 @@ function updateAuthView() {
 }
 
 async function syncUser(user) {
-  if(currentUser?.id !== user?.id){resetTradeUI();latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();}
-  currentUser = user ?? null;
-  updateAuthView();
-  await loadCollection();
+  if(currentUser?.id!==user?.id){
+    accountEpoch++;collectionRequest++;collection=emptyCollection();progressPending.clear();
+    resetTradeUI();latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();
+  }
+  currentUser=user??null;
+  const epoch=accountEpoch;
+  updateAuthView();renderCollection();
+  setMessage(document.getElementById("gGachaMessage"),currentUser?"Loading your saved collection…":"Sign in to store packs, save cards, and track cleared levels.");
+  const loaded=await loadCollection();
+  if(epoch!==accountEpoch)return;
   updateTradeForm();
   if(currentUser&&tradeEl("gTradePanel")?.open)void loadTrades();
-  setMessage(document.getElementById("gGachaMessage"), currentUser
-    ? "Packs, cards, and progress are saved to your account."
-    : "Sign in to store packs, save cards, and track cleared levels.");
+  if(loaded)setMessage(document.getElementById("gGachaMessage"),"Packs, cards, and progress are saved to your account.");
 }
 
 async function showSettings() {
@@ -558,10 +558,12 @@ async function pull(drawAll = false) {
   }
   if (busy) return;
   const message = document.getElementById("gGachaMessage");
+  const owner=currentUser.id,epoch=accountEpoch;
   setBusy(true);
   setMessage(message, drawAll ? "Opening every stored pack…" : "Opening your pack…");
   try {
     const result = await api("/api/gacha/draw", { method: "POST", body: JSON.stringify(drawAll ? { all: true } : { count: 1 }) });
+    if(owner!==currentUser?.id||epoch!==accountEpoch)return;
     latestDraws = result.draws;
     latestPackCount = Number(result.packsOpened) || 0;
     showAllPulls = false;
@@ -571,6 +573,7 @@ async function pull(drawAll = false) {
     setMessage(message, `${packs} pack${packs === 1 ? "" : "s"} opened · ${result.draws.length} card${result.draws.length === 1 ? "" : "s"} saved · ${awarded.toLocaleString()} points added.`);
     await Promise.all([loadCollection(), loadLeaderboard()]);
   } catch (error) {
+    if(owner!==currentUser?.id||epoch!==accountEpoch)return;
     setMessage(message, error.status === 401 ? "Your session expired. Sign in again to draw." : error.message, true);
     if (error.status === 401) {
       await syncUser(null);
@@ -583,21 +586,23 @@ async function pull(drawAll = false) {
 }
 
 async function toggleProgress(levelKey) {
-  if (!currentUser) {
-    openAuth();
-    return;
-  }
-  const cleared = !(collection.clearedKeys || []).includes(levelKey);
-  try {
-    await api("/api/progress", { method: "POST", body: JSON.stringify({ levelKey, cleared }) });
-    const keys = new Set(collection.clearedKeys || []);
-    if (cleared) keys.add(levelKey);
-    else keys.delete(levelKey);
-    collection = { ...collection, clearedKeys: [...keys] };
-    renderCollection();
-  } catch (error) {
-    setMessage(document.getElementById("gGachaMessage"), error.message, true);
-  }
+  if(!currentUser){openAuth();return;}
+  if(progressPending.has(levelKey))return;
+  const owner=currentUser.id,epoch=accountEpoch;
+  const cleared=!(collection.clearedKeys||[]).includes(levelKey);
+  progressPending.add(levelKey);
+  const notice=document.getElementById("gArchiveNotice");
+  const setNotice=(text,error=false)=>{if(!notice)return;notice.hidden=false;notice.textContent=text;notice.classList.toggle("is-error",error);};
+  try{
+    await api("/api/progress",{method:"POST",body:JSON.stringify({levelKey,cleared})});
+    if(owner!==currentUser?.id||epoch!==accountEpoch)return;
+    collectionRequest++;
+    const keys=new Set(collection.clearedKeys||[]);if(cleared)keys.add(levelKey);else keys.delete(levelKey);
+    collection={...collection,clearedKeys:[...keys]};renderCollection();
+    setNotice(cleared?"Level marked cleared.":"Level removed from cleared progress.");
+    void loadCollection();
+  }catch(error){if(owner===currentUser?.id&&epoch===accountEpoch)setNotice(error.message,true);}
+  finally{if(epoch===accountEpoch)progressPending.delete(levelKey);}
 }
 
 document.getElementById("gGoogleLogin").addEventListener("click", async () => {
@@ -639,6 +644,9 @@ for(const side of ["give","want"]){
 tradeEl("gTradePreview")?.addEventListener("click",event=>{const button=event.target.closest("[data-trade-clear]");if(!button||tradeBusy)return;const side=button.dataset.tradeClear;if(side!=="give"&&side!=="want")return;draft[side]="";renderTradeSide(side);renderTradePreview();draftStatus("");});
 tradeEl("gTradeSend")?.addEventListener("click",sendTrade);
 tradeEl("gTradeRefresh")?.addEventListener("click",()=>{void Promise.all([loadTrades(),loadCollection(),loadLeaderboard()]);});
+document.getElementById("gRefreshCollection")?.addEventListener("click",async()=>{if(!currentUser){openAuth();return;}const button=document.getElementById("gRefreshCollection");button.disabled=true;try{const [loaded]=await Promise.all([loadCollection(),loadLeaderboard()]);if(loaded)setMessage(document.getElementById("gGachaMessage"),"Collection refreshed.");}finally{button.disabled=false;}});
+let lastVisibleRefresh=0;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentUser&&Date.now()-lastVisibleRefresh>15000){lastVisibleRefresh=Date.now();void loadCollection();if(tradeEl("gTradePanel")?.open)void loadTrades();}});
 tradeEl("gTradeOffers")?.addEventListener("click",actOnTrade);
 tradeEl("gTradePanel")?.addEventListener("toggle",()=>{if(tradeEl("gTradePanel").open&&currentUser){void loadTrades();updateTradeForm();}});
 document.getElementById("gBinderSearch")?.addEventListener("input", renderBinder);
@@ -706,7 +714,7 @@ await Promise.all([
 ]);
 
 setInterval(() => {
-  if (!currentUser) return;
+  if (!currentUser || document.hidden) return;
   const nextPackAt = Date.parse(collection.nextPackAt || "");
   if (Number.isFinite(nextPackAt) && Date.now() >= nextPackAt && !packRefreshPending && Date.now() >= packRefreshRetryAt) {
     packRefreshPending = true;
