@@ -360,7 +360,7 @@ function resetTradeUI(){
   draft={player:"",give:"",want:"",pages:{give:0,want:0},loading:false};
   if(!tradeEl("gTradeBody"))return;
   if(tradeDialog()?.open)tradeDialog().close();
-  tradeEl("gTradePlayer").replaceChildren(new Option("Choose a player",""));
+  tradeEl("gTradePlayerResults").replaceChildren();
   tradeEl("gTradeOffers").replaceChildren();tradeEl("gTradeSearch").value="";tradeStatus("");
 }
 async function findTradePlayers(){
@@ -371,12 +371,12 @@ async function findTradePlayers(){
     const data=await api("/api/trades/players?q="+encodeURIComponent(query));
     if(version!==tradeSearchVersion||owner!==currentUser?.id)return;
     tradeTargets=data.players||[];
-    tradeEl("gTradePlayer").replaceChildren(new Option("Choose a player",""),...tradeTargets.map(p=>new Option(p.name,p.id)));
+    tradeEl("gTradePlayerResults").innerHTML=tradeTargets.map(p=>`<button type="button" class="trade-player-result" data-trade-player="${escapeHtml(p.id)}"><span>${escapeHtml(p.name)}</span><span aria-hidden="true">Trade →</span></button>`).join("");
     tradeTargetCards=[];tradeStatus(tradeTargets.length?"Select a player to open the trade window.":"No matching players with cards.");
   }catch(error){if(version===tradeSearchVersion)tradeStatus(error.message,true);}
 }
-async function selectTradePlayer(){
-  const id=tradeEl("gTradePlayer").value,version=++tradeSearchVersion,owner=currentUser?.id,dialog=tradeDialog();
+async function selectTradePlayer(playerId){
+  const id=playerId,version=++tradeSearchVersion,owner=currentUser?.id,dialog=tradeDialog();
   if(!id||!owner||!dialog)return;
   tradeTargetCards=[];draft={player:id,give:"",want:"",pages:{give:0,want:0},loading:true};
   const name=tradeTargets.find(p=>p.id===id)?.name||"Player";
@@ -429,7 +429,7 @@ async function actOnTrade(event){
     if(owner!==currentUser?.id)return;
     tradeStatus(action==="accept"?"Trade completed! Your binder and points have been updated.":action==="decline"?"Offer declined.":"Offer cancelled.");
     await Promise.all([loadTrades(),loadCollection(),loadLeaderboard()]);
-    if(tradeDialog()?.open)await selectTradePlayer();
+    if(tradeDialog()?.open&&draft.player)await selectTradePlayer(draft.player);
   }catch(error){if(owner===currentUser?.id){tradeStatus(error.message,true);await loadTrades();}}
   finally{tradeBusy=false;button.disabled=false;updateTradeForm();}
 }
@@ -618,8 +618,8 @@ accountButton.addEventListener("click", openAuth);
 tradeEl("gTradeSignIn")?.addEventListener("click",openAuth);
 tradeEl("gTradeFind")?.addEventListener("click",findTradePlayers);
 tradeEl("gTradeSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findTradePlayers();}});
-tradeEl("gTradePlayer")?.addEventListener("change",selectTradePlayer);
-tradeEl("gTradeOpen")?.addEventListener("click",selectTradePlayer);
+tradeEl("gTradePlayerResults")?.addEventListener("click",event=>{const button=event.target.closest("[data-trade-player]");if(button&&tradeTargets.some(p=>p.id===button.dataset.tradePlayer))void selectTradePlayer(button.dataset.tradePlayer);});
+tradeEl("gTradeSearch")?.addEventListener("input",()=>{tradeSearchVersion++;tradeTargets=[];tradeEl("gTradePlayerResults").replaceChildren();tradeStatus("");});
 tradeEl("gTradeClose")?.addEventListener("click",()=>{if(!tradeBusy)tradeDialog()?.close();});
 tradeDialog()?.addEventListener("cancel",event=>{if(tradeBusy)event.preventDefault();});
 tradeDialog()?.addEventListener("close",()=>{tradeSearchVersion++;draft.player="";draft.give="";draft.want="";tradeTargetCards=[];});
