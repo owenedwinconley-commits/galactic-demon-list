@@ -1,7 +1,8 @@
 
 function normalizeAnswer(s){return String(s??"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");}
 function dailyBoard(rows,day){
-  const levels=rows.filter(r=>Number(r[0])>0&&normalizeAnswer(r[1])).map(r=>({rank:Number(r[0]),name:String(r[1]),creator:String(r[2]||""),verifier:String(r[3]||""),seconds:Number(r[5])||0}));
+  const levels=rows.filter(r=>Number(r[0])>0&&normalizeAnswer(r[1])).map(r=>({rank:Number(r[0]),name:String(r[1]),creator:String(r[2]||""),verifier:String(r[3]||""),seconds:Number(r[5])||0,id:Number(r[4])||0}));
+  recognitionModel(levels);
   const pools={rank:[],start:[],end:[],length:[],creator:[],verifier:[],words:[],letters:[],contains:[]};
   function add(family,prompt,filter){
     const matches=new Map();
@@ -28,12 +29,39 @@ function dailyBoard(rows,day){
   const chosen=Array.from({length:Math.min(7,families.length)},(_,i)=>families[mod(dayIndex+i,families.length)]);
   return chosen.map(family=>{const pool=pools[family],offset=family.split("").reduce((n,c)=>n+c.charCodeAt(0),0);return {...pool[mod(dayIndex+offset,pool.length)],family};});
 }
-function rarityScore(answers,answer){
-  const i=answers.findIndex(a=>normalizeAnswer(a.name)===normalizeAnswer(answer));if(i<0)return null;
-  const fraction=i/Math.max(1,answers.length-1);
-  const [points,tier]=fraction>=.95?[100,"Galactigillion"]:fraction>=.85?[85,"Deep cut"]:fraction>=.65?[60,"Rare"]:fraction>=.35?[30,"Explorer"]:fraction>=.15?[15,"Uncommon"]:[10,"Common"];
-  return {answer:answers[i].name,points,tier};
+function recognitionModel(levels){
+  // Curated recognition estimates, not measured download counts or player votes.
+  const iconic=new Set(["Bloodbath","Cataclysm","Acu","Sonic Wave","Bloodlust","Slaughterhouse","Tidal Wave","LIMBO","Silent Clubstep","Sakupen Circles","Tartarus","Acheron","Avernus","Zodiac","Yatagarasu","Congregation","Ice Carbon Diablo X","Nine Circles"].map(normalizeAnswer));
+  const familiar=new Set(["The Golden","Kenos","Firework","Kyouki","Crimson Planet","Artificial Ascent","Digital Descent","Black Blizzard","Falling Up","Killbot","Requiem","Sakupen Hell","Phobos","Erebus","Freedom08","Cognition","The Yandere","The Ultimate Phase","Deception Dive","Bausha Vortex"].map(normalizeAnswer));
+  const frequencies={creator:new Map(),verifier:new Map()};
+  for(const l of levels)for(const field of ["creator","verifier"]){const name=normalizeAnswer(l[field]);if(name)frequencies[field].set(name,(frequencies[field].get(name)||0)+1);}
+  for(const l of levels){
+    const key=normalizeAnswer(l.name);
+    const rankSignal=Math.exp(-(Math.max(1,l.rank)-1)/420);
+    const creatorSignal=Math.min(1,Math.log1p(frequencies.creator.get(normalizeAnswer(l.creator))||0)/Math.log(31));
+    const verifierSignal=Math.min(1,Math.log1p(frequencies.verifier.get(normalizeAnswer(l.verifier))||0)/Math.log(61));
+    const ageSignal=l.id>0?Math.max(0,1-Math.min(1,l.id/150000000)):0;
+    const titleSignal=Math.max(0,1-(Array.from(key).length/14));
+    const estimated=.68*rankSignal+.08*creatorSignal+.10*verifierSignal+.09*ageSignal+.05*titleSignal;
+    l.recognition=Math.min(.99,Math.max(estimated,iconic.has(key)?.96:familiar.has(key)?.77:0));
+  }
 }
+const rarityCache=new WeakMap();
+function rarityTier(points){return points===100?"Galactigillion":points>=85?"Deep cut":points>=65?"Rare":points>=40?"Explorer":points>=20?"Uncommon":"Common";}
+function scorePool(answers){
+  if(rarityCache.has(answers))return rarityCache.get(answers);
+  const sorted=[...answers].sort((a,b)=>b.recognition-a.recognition||a.rank-b.rank),lookup=new Map();
+  for(let i=0;i<sorted.length;i++){
+    const a=sorted[i],relative=i/Math.max(1,sorted.length-1),absolute=1-a.recognition;
+    const combined=.75*absolute+.25*relative;
+    const raw=10+90*Math.pow(combined,1.22);
+    // Reserve 100 for exceptionally obscure answers, rather than forcing it for every pool.
+    const points=Math.max(10,Math.min(100,combined>=.94?100:Math.round(raw)));
+    lookup.set(normalizeAnswer(a.name),{answer:a.name,points,tier:rarityTier(points),rank:a.rank,recognition:a.recognition});
+  }
+  rarityCache.set(answers,lookup);return lookup;
+}
+function rarityScore(answers,answer){return scorePool(answers).get(normalizeAnswer(answer))||null;}
 const root=document.getElementById("galactigillion"),el=id=>document.getElementById(id);
 const rows=JSON.parse(el("gEmbeddedArchive").textContent).ranked;
 const RESET=3*60*60*1000,LIMIT=30000,KEY="galactigillion-daily-v1",currentDay=()=>new Date(Date.now()-RESET).toISOString().slice(0,10);
@@ -42,6 +70,11 @@ function fresh(){return {day,index:0,results:[],phase:"ready",deadline:0};}
 function restore(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.day===day&&Array.isArray(s.results)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=7&&["ready","question","review","finished"].includes(s.phase))return s;}catch{}return fresh();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}}
 state=restore();
+function rescoreSaved(){
+  state.results=state.results.map((r,i)=>r.answer&&board[i]?rarityScore(board[i].answers,r.answer)||{answer:r.answer,points:0,tier:"Missed"}:r);
+  save();
+}
+rescoreSaved();
 const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const total=()=>state.results.reduce((sum,r)=>sum+Number(r.points||0),0);
 function finishAnswer(result){if(state.phase!=="question")return;state.results.push(result);state.phase="review";state.deadline=0;save();render();}
@@ -51,14 +84,45 @@ function render(){
  el("ggDate").textContent=day+" UTC daily board";el("ggScore").textContent=total()+" / 700";
  el("ggProgress").innerHTML=Array.from({length:7},(_,i)=>`<span class="${i<state.results.length?"gg-done":i===state.index&&phase==="question"?"gg-current":""}">${i<state.results.length?state.results[i].points:i+1}</span>`).join("");
  if(phase==="question"){const q=board[state.index];if(!q){state.phase="finished";save();render();return;}el("ggRound").textContent="Question "+(state.index+1)+" of 7";el("ggPrompt").textContent=q.prompt;el("ggAnswer").value="";el("ggFeedback").textContent="";tick();}
- else if(phase==="review"){const r=state.results.at(-1);el("ggReviewTitle").textContent=r.points?r.tier:"No points";el("ggReviewPoints").textContent="+"+r.points;el("ggReviewAnswer").textContent=r.points?"Accepted: "+r.answer:"Time expired or skipped.";el("ggNext").textContent=state.index===6?"See results":"Next question";}
- else if(phase==="finished"){el("ggFinal").textContent=total()+" / 700";el("ggBreakdown").innerHTML=board.map((q,i)=>{const r=state.results[i]||{points:0,answer:""};return `<details class="gg-result"><summary><span>${i+1}. ${escape(q.prompt)}</span><b>+${r.points}</b></summary><p>Your answer: ${escape(r.answer||"No answer")}</p><p>${q.answers.length} valid answers, rarest first:</p><div class="gg-answers">${q.answers.slice().reverse().map(a=>`<span>${escape(a.name)} <small>${rarityScore(q.answers,a.name).points}</small></span>`).join("")}</div></details>`;}).join("");}
+ else if(phase==="review"){const r=state.results.at(-1);el("ggReviewTitle").textContent=r.points?r.tier:"No points";el("ggReviewPoints").textContent="+"+r.points;el("ggReviewAnswer").textContent=r.points?"Accepted: "+r.answer+" · "+r.points+" / 100 points":"Time expired or skipped.";el("ggNext").textContent=state.index===6?"See results":"Next question";}
+ else if(phase==="finished"){el("ggFinal").textContent=total()+" / 700";renderExplorer();}
 }
-function tick(){const today=currentDay();if(today!==day){day=today;board=dailyBoard(rows,day);state=restore();render();return;}
+function tick(){const today=currentDay();if(today!==day){day=today;board=dailyBoard(rows,day);state=restore();rescoreSaved();explorerIndex=0;explorerPage=0;render();return;}
  const next=Date.parse(day+"T00:00:00Z")+86400000+RESET,seconds=Math.max(0,Math.floor((next-Date.now())/1000));
  el("ggReset").textContent="Next board in "+[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
  if(state.phase!=="question")return;const left=Math.max(0,state.deadline-Date.now());el("ggSeconds").textContent=Math.ceil(left/1000)+"s";el("ggTimerFill").style.width=(left/LIMIT*100)+"%";if(left<=0)finishAnswer({answer:"",points:0,tier:"Missed"});
 }
+
+let explorerIndex=0,explorerPage=0;
+const EXPLORER_PAGE_SIZE=18;
+function explorerRows(question,query,order){
+  const q=normalizeAnswer(query),rankQuery=String(query).trim().match(/^#(\d+)$/);
+  const rows=[...scorePool(question.answers).values()].filter(r=>!q||(rankQuery?r.rank===Number(rankQuery[1]):normalizeAnswer(r.answer).includes(q)));
+  const cmp=order==="common"?(a,b)=>a.points-b.points||a.rank-b.rank:order==="rank"?(a,b)=>a.rank-b.rank:order==="name"?(a,b)=>a.answer.localeCompare(b.answer):(a,b)=>b.points-a.points||b.recognition-a.recognition||a.rank-b.rank;
+  return rows.sort(cmp);
+}
+function renderExplorer(){
+  if(state.phase!=="finished")return;
+  const q=board[explorerIndex];if(!q)return;
+  el("ggQuestionTabs").innerHTML=board.map((question,i)=>`<button type="button" data-gg-question="${i}" aria-pressed="${i===explorerIndex}" class="gg-question-tab"><span>Q${i+1}</span><b>${state.results[i]?.points||0}</b><small>/ 100</small></button>`).join("");
+  el("ggExplorerPrompt").textContent=q.prompt;
+  const result=state.results[explorerIndex];
+  el("ggExplorerMine").textContent=result?.answer?"Your answer: "+result.answer+" · "+result.points+" pts":"You did not answer this question.";
+  const all=[...scorePool(q.answers).values()],max=Math.max(...all.map(r=>r.points));
+  el("ggExplorerStats").textContent=all.length.toLocaleString()+" valid answers · Highest available score: "+max;
+  const matching=explorerRows(q,el("ggExplorerSearch").value,el("ggExplorerSort").value);
+  const pages=Math.max(1,Math.ceil(matching.length/EXPLORER_PAGE_SIZE));explorerPage=Math.max(0,Math.min(pages-1,explorerPage));
+  const visible=matching.slice(explorerPage*EXPLORER_PAGE_SIZE,(explorerPage+1)*EXPLORER_PAGE_SIZE);
+  el("ggExplorerRows").innerHTML=visible.length?visible.map(r=>`<tr class="${normalizeAnswer(result?.answer)===normalizeAnswer(r.answer)?"gg-own-answer":""}"><td><b>${escape(r.answer)}</b>${normalizeAnswer(result?.answer)===normalizeAnswer(r.answer)?'<small class="gg-own-tag">Your answer</small>':""}</td><td>#${r.rank.toLocaleString()}</td><td><span class="gg-score-chip" data-tier="${escape(r.tier)}">${r.points}</span><small class="gg-row-tier">${escape(r.tier)}</small></td></tr>`).join(""):'<tr><td colspan="3" class="gg-no-answers">No matching answers.</td></tr>';
+  el("ggExplorerCount").textContent=matching.length?`${explorerPage*EXPLORER_PAGE_SIZE+1}–${Math.min(matching.length,(explorerPage+1)*EXPLORER_PAGE_SIZE)} of ${matching.length.toLocaleString()} answers`:"0 answers";
+  el("ggExplorerPage").textContent=(explorerPage+1)+" / "+pages;
+  el("ggExplorerPrev").disabled=explorerPage===0;el("ggExplorerNext").disabled=explorerPage>=pages-1;
+}
+el("ggQuestionTabs").addEventListener("click",e=>{const b=e.target.closest("[data-gg-question]");if(!b||state.phase!=="finished")return;explorerIndex=Number(b.dataset.ggQuestion);explorerPage=0;el("ggExplorerSearch").value="";renderExplorer();});
+for(const [id,event] of [["ggExplorerSearch","input"],["ggExplorerSort","change"]])el(id).addEventListener(event,()=>{explorerPage=0;renderExplorer();});
+el("ggExplorerPrev").addEventListener("click",()=>{explorerPage--;renderExplorer();});
+el("ggExplorerNext").addEventListener("click",()=>{explorerPage++;renderExplorer();});
+
 el("ggStart").addEventListener("click",()=>{if(state.phase==="ready"&&board.length===7)startQuestion();});
 el("ggForm").addEventListener("submit",e=>{e.preventDefault();if(state.phase!=="question")return;if(Date.now()>=state.deadline){tick();return;}const input=el("ggAnswer").value.trim();if(!normalizeAnswer(input)){el("ggFeedback").textContent="Type an answer first.";return;}const result=rarityScore(board[state.index].answers,input);if(!result){el("ggFeedback").textContent="Not recognized for this prompt. Try another answer.";return;}finishAnswer(result);});
 el("ggSkip").addEventListener("click",()=>{if(state.phase==="question")finishAnswer({answer:"",points:0,tier:"Skipped"});});
