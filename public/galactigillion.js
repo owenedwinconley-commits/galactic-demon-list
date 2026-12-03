@@ -79,7 +79,28 @@ function selectDailyQuestions(pools,day){
   for(let i=0;questions.length<7&&i<remaining.length;i++)take(remaining[mod(dayIndex+i,remaining.length)],6+i);
   return questions;
 }
-function dailyBoard(rows,day){return selectDailyQuestions(buildQuestionPools(rows),day);}
+const CURATED_BOARDS={"2026-12-03":["Name any demon in the top 750 of our list.","Name a ranked demon beginning with B.","Name a ranked demon with \"wave\" anywhere in its name.","Name a ranked demon with a number in its name.","Name a ranked demon with a listed length at least two minutes.","Name a ranked demon with Dorami as its listed verifier.","Name a ranked demon whose name contains any of these: red, blue, black or white."],"2026-12-04":["Name a ranked demon outside the top 100.","Name a ranked demon beginning with S.","Name a ranked demon whose name contains any of these: space, star, moon or sun.","Name a ranked demon with a one-word name.","Name a ranked demon with a listed length under 90 seconds.","Name a ranked demon with Zeronium as its listed verifier.","Name a ranked demon ending with D."],"2026-12-05":["Name any demon in the top 1000 of our list.","Name a ranked demon beginning with A.","Name a ranked demon with \"hell\" anywhere in its name.","Name a ranked demon with two or more words in its name.","Name a ranked demon with a listed length at least three minutes.","Name a ranked demon ending with N.","Name a ranked demon whose name contains any of these: water, wave or ocean."],"2026-12-06":["Name a ranked demon outside the top 250.","Name a ranked demon beginning with C.","Name a ranked demon whose name contains any of these: fire, flame or heat.","Name a ranked demon with a name of seven letters or fewer (ignore spaces and punctuation).","Name a ranked demon with a listed length between one and three minutes.","Name a ranked demon with LordVadercraft as its listed verifier.","Name a ranked demon ending with R."],"2026-12-07":["Name any demon in the top 1500 of our list.","Name a ranked demon beginning with T.","Name a ranked demon with \"end\" anywhere in its name.","Name a ranked demon with the same first and last letter.","Name a ranked demon with a listed length between two minutes and 3:59.","Name a ranked demon ending with Y.","Name a ranked demon whose name contains any of these: dark, night or shadow."]};
+const KNOWN_DOWNLOADS={"3979721":87371733,"19759411":29555234,"20329544":1798333,"22259203":1354849,"23262780":33083174,"25449475":1997432,"26681070":51762927,"27379546":1411292,"27580467":2076826,"27690100":55885821,"27904579":1428523,"28220417":40201457,"30219145":24699518,"32969607":1461522,"36107975":1983779,"42584142":64113219,"46763581":1443299,"48175126":1901893,"56703691":1454263,"59075347":16671475,"66291197":1443206,"68600127":1405370,"72315402":1367021,"80177488":1340165,"84325817":1951527,"86084399":22017307,"86407629":35267096,"109780665":1546596,"119544028":1856375,"126242564":1961454,"146066774":2447191};
+const RECOGNIZABLE_NAMES=new Set(["Tung Tung Sahurcles","Back On Track","Gangnam Style","BRAINROT","Jesse Pinkman","Gustavo Fring","the super hotdog","my worst level","BROOKLYNBLOODPOP","FISH FISH GODMODE","ZOOOOOOOOOOOOOOOOOOM","POINTIERCRATE","Sakupen Joy","Acu","Bloodbath","Cataclysm"].map(normalizeAnswer));
+const questionWinners=new WeakMap();
+function assignUniqueWinner(q,used){
+ const candidates=q.answers.slice().sort((a,b)=>a.recognition-b.recognition||b.rank-a.rank||a.name.localeCompare(b.name));
+ const eligible=candidates.find(a=>a.recognition<.50&&!RECOGNIZABLE_NAMES.has(normalizeAnswer(a.name))&&!used.has(normalizeAnswer(a.name)));
+ if(!eligible)throw new Error("No distinct rare answer for "+q.prompt);
+ const key=normalizeAnswer(eligible.name);used.add(key);questionWinners.set(q.answers,key);return q;
+}
+function dailyBoard(rows,day){
+ const pools=buildQuestionPools(rows),byPrompt=new Map(Object.values(pools).flat().map(q=>[q.prompt,q]));
+ if(CURATED_BOARDS[day]){
+   const used=new Set();let selected=[];
+   for(const date of Object.keys(CURATED_BOARDS).sort()){
+     const questions=CURATED_BOARDS[date].map(prompt=>{const q=byPrompt.get(prompt);if(!q)throw new Error("Curated prompt missing: "+prompt);return assignUniqueWinner(q,used);});
+     if(date===day){selected=questions;break;}
+   }
+   return selected;
+ }
+ const used=new Set();return selectDailyQuestions(pools,day).map(q=>assignUniqueWinner(q,used));
+}
 function recognitionModel(levels){
   // Curated recognition estimates, not measured download counts or player votes.
   const iconic=new Set(["Bloodbath","Cataclysm","Acu","Sonic Wave","Bloodlust","Slaughterhouse","Tidal Wave","LIMBO","Silent Clubstep","Sakupen Circles","Tartarus","Acheron","Avernus","Zodiac","Yatagarasu","Congregation","Ice Carbon Diablo X","Nine Circles"].map(normalizeAnswer));
@@ -94,7 +115,11 @@ function recognitionModel(levels){
     const ageSignal=l.id>0?Math.max(0,1-Math.min(1,l.id/150000000)):0;
     const titleSignal=Math.max(0,1-(Array.from(key).length/14));
     const estimated=.68*rankSignal+.08*creatorSignal+.10*verifierSignal+.09*ageSignal+.05*titleSignal;
-    l.recognition=Math.min(.99,Math.max(estimated,iconic.has(key)?.96:familiar.has(key)?.77:0));
+    const downloads=KNOWN_DOWNLOADS[String(l.id)]||0;
+    // Verified download totals are recognition signals, not answer frequency.
+    const downloadSignal=downloads?Math.min(.98,.35+.16*Math.log10(Math.max(1,downloads/10000))):0;
+    const memeFloor=RECOGNIZABLE_NAMES.has(key)||/sahur|skibidi|brainrot/.test(key)?.80:0;
+    l.recognition=Math.min(.99,Math.max(estimated,iconic.has(key)?.96:familiar.has(key)?.77:0,downloadSignal,memeFloor));
   }
 }
 const rarityCache=new WeakMap();
@@ -107,7 +132,8 @@ function scorePool(answers){
     const combined=.75*absolute+.25*relative;
     const raw=10+90*Math.pow(combined,1.22);
     // Exactly one highest-scoring answer per curated, accessibility-checked pool.
-    const points=i===sorted.length-1?100:Math.max(10,Math.min(99,Math.round(raw)));
+    const isWinner=questionWinners.get(answers)===normalizeAnswer(a.name);
+    const points=isWinner?100:Math.max(10,Math.min(a.recognition>=.75?35:99,Math.round(raw)));
     lookup.set(normalizeAnswer(a.name),{answer:a.name,points,tier:rarityTier(points),rank:a.rank,recognition:a.recognition});
   }
   rarityCache.set(answers,lookup);return lookup;
@@ -117,7 +143,7 @@ const root=document.getElementById("galactigillion"),el=id=>document.getElementB
 const rows=JSON.parse(el("gEmbeddedArchive").textContent).ranked;
 const RESET=3*60*60*1000,LIMIT=30000,KEY="galactigillion-daily-v1",currentDay=()=>new Date(Date.now()-RESET).toISOString().slice(0,10);
 let day=currentDay(),board=dailyBoard(rows,day),state;
-function boardRevision(date){return 3;}
+function boardRevision(date){return date>="2026-12-03"?4:3;}
 function fresh(){return {day,revision:boardRevision(day),index:0,results:[],phase:"ready",deadline:0};}
 function restore(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.day===day&&(s.revision??1)===boardRevision(day)&&Array.isArray(s.results)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=7&&["ready","question","review","finished"].includes(s.phase))return s;}catch{}return fresh();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}}
