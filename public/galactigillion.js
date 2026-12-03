@@ -1,34 +1,85 @@
 
 function normalizeAnswer(s){return String(s??"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");}
-function dailyBoard(rows,day){
+function buildQuestionPools(rows){
   const levels=rows.filter(r=>Number(r[0])>0&&normalizeAnswer(r[1])).map(r=>({rank:Number(r[0]),name:String(r[1]),creator:String(r[2]||""),verifier:String(r[3]||""),seconds:Number(r[5])||0,id:Number(r[4])||0}));
   recognitionModel(levels);
-  const pools={rank:[],start:[],end:[],length:[],creator:[],verifier:[],words:[],letters:[],contains:[]};
+  const pools={rank:[],initial:[],ending:[],word:[],theme:[],structure:[],duration:[],creator:[],verifier:[],connection:[]};
   function add(family,prompt,filter){
     const matches=new Map();
-    for(const l of levels.filter(filter).sort((a,b)=>a.rank-b.rank)){const key=normalizeAnswer(l.name);if(!matches.has(key))matches.set(key,l);}
-    const answers=[...matches.values()];if(answers.length>=8)pools[family].push({prompt,answers});
+    for(const l of levels.filter(filter).sort((a,b)=>a.rank-b.rank)){
+      const key=normalizeAnswer(l.name);if(!matches.has(key))matches.set(key,l);
+    }
+    const answers=[...matches.values()];
+    if(answers.length<12)return;
+    const familiar=answers.filter(l=>l.recognition>=.55).length;
+    const obscure=answers.reduce((n,l)=>Math.min(n,l.recognition),1);
+    if(familiar>=2&&obscure<=.30&&answers.some(l=>l.recognition>=.70))pools[family].push({prompt,answers,family});
   }
-  for(const [lo,hi] of [[1,25],[26,75],[76,150],[151,300],[301,500],[501,750],[751,1000],[1001,1250],[1251,1500],[1501,1865],[1,100],[101,250],[251,600],[601,900],[901,1200],[1201,1600]])add("rank",`Name a ranked demon between #${lo} and #${hi}.`,l=>l.rank>=lo&&l.rank<=hi);
-  for(const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){
-    add("start",`Name a ranked demon whose title starts with ${letter}.`,l=>l.name.toUpperCase().startsWith(letter));
-    add("end",`Name a ranked demon whose title ends with ${letter}.`,l=>l.name.toUpperCase().endsWith(letter));
+  for(const n of [300,500,750,1000,1500])add("rank",`Name any demon in the top ${n} of our list.`,l=>l.rank<=n);
+  for(const n of [50,100,150,250,500,750,1000])add("rank",`Name a ranked demon outside the top ${n}.`,l=>l.rank>n);
+  for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){
+    add("initial",`Name a ranked demon beginning with ${c}.`,l=>l.name.trim().toUpperCase().startsWith(c));
+    add("ending",`Name a ranked demon ending with ${c}.`,l=>l.name.trim().toUpperCase().endsWith(c));
   }
-  for(const [lo,hi] of [[1,59],[60,89],[90,119],[120,149],[150,179],[180,239],[240,359],[360,599],[60,120],[121,240],[241,600]]){
-    const fmt=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
-    add("length",`Name a ranked demon with a listed duration between ${fmt(lo)} and ${fmt(hi)}.`,l=>l.seconds>=lo&&l.seconds<=hi);
+  for(const word of ["blood","wave","space","hell","fire","dark","light","night","black","red","blue","time","world","death","the","fall","end","sky","dream","void","storm","silent","moon","sun","star","club","step","sonic","cat","demon","extreme"]){
+    add("word",`Name a ranked demon with "${word}" anywhere in its name.`,l=>l.name.toLowerCase().includes(word));
   }
-  for(const field of ["creator","verifier"]){
-    const people=[...new Set(levels.map(l=>l[field].trim()).filter(n=>n&&n.length<35&&!/[,;&]|\band\b|\bmore\b/i.test(n)))].sort();
-    for(const n of people)add(field,`Name a ranked demon whose listed ${field} is ${n}.`,l=>l[field].toLowerCase()===n.toLowerCase());
+  const themes=[
+    ["blood, death or hell",["blood","death","hell"]],
+    ["space, star, moon or sun",["space","star","moon","sun"]],
+    ["fire, flame or heat",["fire","flame","heat"]],
+    ["water, wave or ocean",["water","wave","ocean"]],
+    ["dark, night or shadow",["dark","night","shadow"]],
+    ["light, bright or glow",["light","bright","glow"]],
+    ["red, blue, black or white",["red","blue","black","white"]],
+    ["dream, sleep or nightmare",["dream","sleep","nightmare"]],
+    ["sky, cloud or air",["sky","cloud","air"]],
+    ["world, earth or planet",["world","earth","planet"]],
+    ["time, clock or hour",["time","clock","hour"]],
+    ["fall, up or down",["fall","up","down"]],
+    ["storm, wind or rain",["storm","wind","rain"]],
+    ["sonic, sound or music",["sonic","sound","music"]]
+  ];
+  for(const [label,words] of themes)add("theme",`Name a ranked demon whose name contains any of these: ${label}.`,l=>words.some(w=>l.name.toLowerCase().includes(w)));
+  add("structure","Name a ranked demon with a one-word name.",l=>l.name.trim().split(/\s+/).length===1);
+  add("structure","Name a ranked demon with two or more words in its name.",l=>l.name.trim().split(/\s+/).length>=2);
+  add("structure","Name a ranked demon with a number in its name.",l=>/\d/.test(l.name));
+  add("structure","Name a ranked demon with no numbers in its name.",l=>!/\d/.test(l.name));
+  add("structure","Name a ranked demon with a name of seven letters or fewer (ignore spaces and punctuation).",l=>Array.from(normalizeAnswer(l.name)).length<=7&&!/\d/.test(l.name));
+  add("structure","Name a ranked demon with a name of at least ten letters (ignore spaces and punctuation).",l=>Array.from(normalizeAnswer(l.name)).length>=10&&!/\d/.test(l.name));
+  add("structure","Name a ranked demon with the same first and last letter.",l=>{const n=normalizeAnswer(l.name);return n.length>1&&/^\p{L}$/u.test(n[0])&&n[0]===n.at(-1);});
+  for(const [lo,hi,label] of [[1,119,"under two minutes"],[120,Infinity,"at least two minutes"],[1,89,"under 90 seconds"],[90,Infinity,"at least 90 seconds"],[60,180,"between one and three minutes"],[1,179,"under three minutes"],[180,Infinity,"at least three minutes"],[60,119,"between one minute and 1:59"],[120,239,"between two minutes and 3:59"]]){
+    add("duration",`Name a ranked demon with a listed length ${label}.`,l=>l.seconds>=lo&&l.seconds<=hi);
   }
-  for(const n of [1,2,3,4,5])add("words",`Name a ranked demon with exactly ${n} word${n===1?"":"s"} in its title.`,l=>l.name.trim().split(/\s+/).length===n);
-  for(const n of [4,5,6,7,8,9,10,11,12,13,14,15])add("letters",`Name a ranked demon with exactly ${n} letters or digits in its title (ignore punctuation and spaces).`,l=>Array.from(normalizeAnswer(l.name)).length===n);
-  for(const token of ["wave","space","blood","night","dark","light","dead","the","hell","fire","time","storm","black","red","blue","world","death","fall","end","sky","dream","void","s","x","z","2"])add("contains",`Name a ranked demon with "${token}" in its title.`,l=>l.name.toLowerCase().includes(token));
-  const families=Object.keys(pools).filter(k=>pools[k].length),dayIndex=Math.floor(Date.parse(day+"T00:00:00Z")/86400000),mod=(n,m)=>((n%m)+m)%m;
-  const chosen=Array.from({length:Math.min(7,families.length)},(_,i)=>families[mod(dayIndex+i,families.length)]);
-  return chosen.map(family=>{const pool=pools[family],offset=family.split("").reduce((n,c)=>n+c.charCodeAt(0),0);const revision=day==="2026-12-03"?1:0;return {...pool[mod(dayIndex+offset+revision,pool.length)],family};});
+  const creatorNames=l=>l.creator.split(/\s*(?:,|&|;|\band\b)\s*/i).map(s=>s.trim()).filter(s=>s&&!/^more$/i.test(s));
+  const names=new Map();
+  for(const l of levels)for(const name of creatorNames(l))if(name.length<=35)names.set(name.toLowerCase(),name);
+  for(const name of [...names.values()].sort())add("creator",`Name a ranked demon with ${name} listed as a creator or co-creator.`,l=>creatorNames(l).some(n=>n.toLowerCase()===name.toLowerCase()));
+  const verifiers=[...new Set(levels.map(l=>l.verifier.trim()).filter(Boolean))].sort();
+  for(const name of verifiers)add("verifier",`Name a ranked demon with ${name} as its listed verifier.`,l=>l.verifier.toLowerCase()===name.toLowerCase());
+  for(const famous of levels.filter(l=>l.recognition>=.85&&l.verifier)){
+    add("connection",`Name a different ranked demon with the same listed verifier as ${famous.name}.`,l=>normalizeAnswer(l.name)!==normalizeAnswer(famous.name)&&l.verifier.toLowerCase()===famous.verifier.toLowerCase());
+  }
+  return pools;
 }
+function selectDailyQuestions(pools,day){
+  const dayIndex=Math.floor(Date.parse(day+"T00:00:00Z")/86400000);
+  const mod=(n,m)=>((n%m)+m)%m;
+  const groups=[["rank"],["initial","ending"],["word","theme"],["structure"],["duration"],["creator","verifier","connection"]];
+  const taken=new Set(),questions=[];
+  function take(family,slot){
+    const pool=pools[family];if(!pool?.length||taken.has(family))return;
+    const offset=family.split("").reduce((n,c)=>n+c.charCodeAt(0),0);
+    questions.push(pool[mod(dayIndex+offset+slot*3,pool.length)]);taken.add(family);
+  }
+  for(let i=0;i<groups.length;i++){
+    const group=groups[i].filter(k=>pools[k].length);if(group.length)take(group[mod(dayIndex+i,group.length)],i);
+  }
+  const remaining=Object.keys(pools).filter(k=>pools[k].length&&!taken.has(k));
+  for(let i=0;questions.length<7&&i<remaining.length;i++)take(remaining[mod(dayIndex+i,remaining.length)],6+i);
+  return questions;
+}
+function dailyBoard(rows,day){return selectDailyQuestions(buildQuestionPools(rows),day);}
 function recognitionModel(levels){
   // Curated recognition estimates, not measured download counts or player votes.
   const iconic=new Set(["Bloodbath","Cataclysm","Acu","Sonic Wave","Bloodlust","Slaughterhouse","Tidal Wave","LIMBO","Silent Clubstep","Sakupen Circles","Tartarus","Acheron","Avernus","Zodiac","Yatagarasu","Congregation","Ice Carbon Diablo X","Nine Circles"].map(normalizeAnswer));
@@ -55,8 +106,8 @@ function scorePool(answers){
     const a=sorted[i],relative=i/Math.max(1,sorted.length-1),absolute=1-a.recognition;
     const combined=.75*absolute+.25*relative;
     const raw=10+90*Math.pow(combined,1.22);
-    // Reserve 100 for exceptionally obscure answers, rather than forcing it for every pool.
-    const points=Math.max(10,Math.min(100,combined>=.94?100:Math.round(raw)));
+    // Exactly one highest-scoring answer per curated, accessibility-checked pool.
+    const points=i===sorted.length-1?100:Math.max(10,Math.min(99,Math.round(raw)));
     lookup.set(normalizeAnswer(a.name),{answer:a.name,points,tier:rarityTier(points),rank:a.rank,recognition:a.recognition});
   }
   rarityCache.set(answers,lookup);return lookup;
@@ -66,7 +117,7 @@ const root=document.getElementById("galactigillion"),el=id=>document.getElementB
 const rows=JSON.parse(el("gEmbeddedArchive").textContent).ranked;
 const RESET=3*60*60*1000,LIMIT=30000,KEY="galactigillion-daily-v1",currentDay=()=>new Date(Date.now()-RESET).toISOString().slice(0,10);
 let day=currentDay(),board=dailyBoard(rows,day),state;
-function boardRevision(date){return date==="2026-12-03"?2:1;}
+function boardRevision(date){return 3;}
 function fresh(){return {day,revision:boardRevision(day),index:0,results:[],phase:"ready",deadline:0};}
 function restore(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.day===day&&(s.revision??1)===boardRevision(day)&&Array.isArray(s.results)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=7&&["ready","question","review","finished"].includes(s.phase))return s;}catch{}return fresh();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}}
