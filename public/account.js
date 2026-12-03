@@ -43,11 +43,11 @@ function positionLabel(position) {
 
 function rarityClass(rarity) {
   const value = String(rarity || "Common").toLowerCase();
-  return ["common", "uncommon", "rare", "epic", "legendary", "mythic"].includes(value) ? value : "common";
+  return value === "grandpa demon" ? "grandpa-demon" : ["common", "uncommon", "rare", "epic", "legendary", "mythic"].includes(value) ? value : "common";
 }
 
 function rarityMarkup(rarity) {
-  const label = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"].find((item) => item.toLowerCase() === rarityClass(rarity)) || "Common";
+  const label = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Grandpa Demon"].find((item) => rarityClass(item) === rarityClass(rarity)) || "Common";
   return `<span class="rarity-pill rarity-${rarityClass(label)}">${label}</span>`;
 }
 
@@ -138,21 +138,83 @@ function top0InfoMarkup(info) {
   return `<span class="card-info">${parts.join(" · ")}</span>`;
 }
 
-function cardThumbMarkup(key, name) {
-  return app?.cardThumb(key, name) ?? `<span class="thumb" aria-hidden="true"></span>`;
+function cardThumbMarkup(key, name, plain = false) {
+  const html = app?.cardThumb(key, name) ?? '<span class="thumb" aria-hidden="true"></span>';
+  return plain ? html.replace(/<a class="thumb"[^>]*style="([^"]*)"[^>]*>/, '<span class="thumb" style="$1">').replace(/<\/a>/g, '</span>') : html;
 }
 
 function drawCardMarkup(card) {
   const isHolo = Boolean(card.isHolo);
   const key = card.key ?? card.levelKey;
-  const label = card.top0 ? "TOP 0" : positionLabel(card.position);
+  const label = card.top0 ? "Unranked" : positionLabel(card.position);
   const name = card.name ?? card.levelName ?? "Unknown demon";
   const denominator = Number(card.cardOddsDenominator || card.oddsDenominator || 0);
   const odds = denominator > 0 ? `1 in ${denominator.toLocaleString()} card odds` : "saved pull";
-  return `<article class="gacha-result-card${isHolo ? " holo" : ""}">
-    ${cardThumbMarkup(key, name)}
+  return `<article role="button" tabindex="0" data-card-detail="${escapeHtml(cardIdentity(card))}" aria-label="View ${escapeHtml(name)} card details" class="gacha-result-card${isHolo ? " holo" : ""}">
+    ${cardThumbMarkup(key, name, true)}
     <div><small>${isHolo ? "Holo card" : "Demon card"} · ${label}</small>${rarityMarkup(card.rarity)}<b>${escapeHtml(name)}</b><span>${Number(card.points).toLocaleString()} points · ${odds}</span>${top0InfoMarkup(app?.cardInfo(key))}</div>
   </article>`;
+}
+
+function selectBinderCards(cards, query, variant) {
+  const tiers=["common","uncommon","rare","epic","legendary","mythic","grandpa demon"];
+  const tier=c=>tiers.indexOf(String(c.rarity||"common").toLowerCase());
+  const odds=c=>Math.max(0,Number(c.cardOddsDenominator)||0);
+  const q=query.trim().toLowerCase();
+  const filtered=cards.filter(c=>{
+    if(variant!=="all"&&(variant==="holo")!==Boolean(c.isHolo))return false;
+    const haystack=[c.levelName,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`,c.position].join(" ").toLowerCase();
+    return haystack.includes(q);
+  }).sort((a,b)=>tier(b)-tier(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
+  return {cards:q?filtered:filtered.slice(0,10),matches:filtered.length,searching:!!q};
+}
+
+function cardIdentity(card) { return String(card.levelKey ?? card.key) + ":" + Boolean(card.isHolo); }
+let latestDraws = [];
+function binderCardMarkup(card) {
+  const name = escapeHtml(card.levelName || "Unknown demon");
+  const rank = card.top0 || Number(card.position) === 0 ? "UNRANKED" : escapeHtml(positionLabel(card.position));
+  const odds = Number(card.cardOddsDenominator || 0);
+  const points = Number(card.points || 0);
+  return `<article role="button" tabindex="0" aria-label="View ${name} card details" data-card-detail="${escapeHtml(cardIdentity(card))}" class="inventory-card binder-trading-card binder-tier-${rarityClass(card.rarity)}${card.isHolo ? " holo" : ""}">
+    <div class="binder-card-top"><span class="binder-card-name">${name}</span><span class="binder-card-rank">${rank}</span></div>
+    ${cardThumbMarkup(card.levelKey, card.levelName, true)}
+    <div class="binder-card-tags">${rarityMarkup(card.rarity)}<span class="binder-card-variant">${card.isHolo ? "✦ Holo" : "Standard"}</span></div>
+    <div class="binder-card-stats"><div><small>Card odds</small><b>${odds > 0 ? "1 in " + odds.toLocaleString() : "Unknown"}</b></div><div><small>Points</small><b>${points.toLocaleString()}</b></div></div>
+    <div class="binder-card-footer"><span>Galactic collection</span><span class="binder-card-copies">×${Number(card.copies || 1).toLocaleString()}</span></div>
+  </article>`;
+}
+
+function renderBinder() {
+  const grid = document.getElementById("gInventory");
+  const search = document.getElementById("gBinderSearch");
+  const variant = document.getElementById("gBinderVariant");
+  const status = document.getElementById("gBinderMatches");
+  const noMatches = document.getElementById("gBinderNoMatches");
+  const cards = currentUser ? collection.cards ?? [] : [];
+  const result = selectBinderCards(cards, search?.value || "", variant?.value || "all");
+  grid.innerHTML = result.cards.length ? result.cards.map(binderCardMarkup).join("") : cards.length ? "" :
+    `<p class="gacha-empty">${currentUser ? "Your binder is empty. Open a pack to start your collection." : "Sign in to save and view your collection."}</p>`;
+  if(noMatches) noMatches.hidden = !cards.length || result.cards.length > 0;
+  if(status) status.textContent = !cards.length ? "" : result.searching
+    ? `${result.matches.toLocaleString()} matching card types`
+    : `Top ${result.cards.length} of ${result.matches.toLocaleString()} card types · search to see more`;
+}
+
+function showCardDetails(id) {
+  const saved = (collection.cards || []).find(card => cardIdentity(card) === id);
+  const card = saved || latestDraws.find(card => cardIdentity(card) === id) || (collection.recentPulls || []).find(card => cardIdentity(card) === id);
+  const dialog = document.getElementById("gCardDialog"), target = document.getElementById("gCardDetail");
+  if(!card || !dialog || !target)return;
+  const key = card.levelKey ?? card.key, name = card.levelName ?? card.name ?? "Unknown demon";
+  const info = app?.cardInfo(key), isSpecial = card.top0 || Number(card.position) === 0;
+  const rarity = card.rarity || "Common", odds = Number(card.cardOddsDenominator || 0);
+  const description = isSpecial
+    ? name + " is a special unranked collectible in the Grandpa Demon collection. It does not occupy a position on the ranked list."
+    : name + " is ranked #" + card.position + " on The Galactic Demon List" + (info?.by ? ", created by " + info.by : "") + (info?.ver ? " and verified by " + info.ver : "") + ".";
+  const rows = [["Rarity",rarity],["Variant",card.isHolo?"Holo":"Standard"],["Rank",isSpecial?"Unranked":positionLabel(card.position)],["Drop odds per card",odds>0?"≈ 1 in "+odds.toLocaleString():"Unknown"],["Drop chance",odds>0?(100/odds).toPrecision(4)+"% (approx.)":"Unknown"],["Points per pull",Number(card.points||0).toLocaleString()],["Copies owned",Number(saved?.copies??card.copies??1).toLocaleString()],["Creator",info?.by||"Not listed"],["Verifier",info?.ver||"Not listed"],["Level ID",info?.id||"Not listed"],["Length",info?.len||"Not listed"]];
+  target.innerHTML = `<p class="gacha-kicker">Card details</p><h2 class="h" id="gCardDetailTitle">${escapeHtml(name)}</h2>${rarityMarkup(rarity)} ${card.isHolo ? '<span class="note">✦ Holo edition</span>' : ""}${cardThumbMarkup(key,name)}<p class="note">${escapeHtml(description)}</p><dl class="binder-detail-stats">${rows.map(([label,value])=>`<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>`;
+  if(!dialog.open)dialog.showModal();
 }
 
 function renderCollection() {
@@ -166,10 +228,7 @@ function renderCollection() {
     : "Sign in to see your cards.";
   renderPackWallet();
 
-  const inventory = [...cards].sort((a, b) => Number(a.position) - Number(b.position) || Number(a.isHolo) - Number(b.isHolo));
-  document.getElementById("gInventory").innerHTML = inventory.length
-    ? inventory.map((card) => `<article class="inventory-card${card.isHolo ? " holo" : ""}">${cardThumbMarkup(card.levelKey, card.levelName)}<div class="inv-body"><b>${escapeHtml(card.levelName)}</b><strong>×${Number(card.copies).toLocaleString()}</strong>${rarityMarkup(card.rarity)}<span>${card.isHolo ? "Holo" : "Standard"} · ${positionLabel(card.position)}</span>${top0InfoMarkup(app?.cardInfo(card.levelKey))}</div></article>`).join("")
-    : `<p class="gacha-empty">${currentUser ? "Your binder is empty. Open a pack to start your collection." : "Sign in to save and view your collection."}</p>`;
+  renderBinder();
 
   const recent = collection.recentPulls ?? [];
   document.getElementById("gRecentPulls").innerHTML = recent.length
@@ -184,7 +243,7 @@ function applyOdds(data) {
   const rankedCount = Number(data.rankedCount).toLocaleString();
   const totalCount = data.levels.length.toLocaleString();
   document.getElementById("gPoolCount").textContent = `${rankedCount} ranked · ${totalCount} levels · ${(data.levels.length * 2).toLocaleString()} card variants`;
-  document.getElementById("gOddsTotal").textContent = `Ranked pool ${((data.rankedProbability || 0) * 100).toFixed(4)}% = ${(data.probabilityTotal * 100).toFixed(5)}% total chance. Holo: 10% of each level’s odds.`;
+  document.getElementById("gOddsTotal").textContent = `Ranked pool ${((data.rankedProbability || 0) * 100).toFixed(4)}% · Grandpa Demon pool ${((data.top0Probability || 0) * 100).toFixed(4)}% · Holo: 10% per card.`;
 }
 
 async function api(path, options = {}) {
@@ -258,6 +317,7 @@ function updateAuthView() {
 }
 
 async function syncUser(user) {
+  if(currentUser?.id !== user?.id){latestDraws=[];document.getElementById("gPullResults").innerHTML='<p class="gacha-empty">Open a pack to reveal your cards.</p>';document.getElementById("gCardDialog")?.close();}
   currentUser = user ?? null;
   updateAuthView();
   await loadCollection();
@@ -328,7 +388,8 @@ async function pull(drawAll = false) {
   setMessage(message, drawAll ? "Opening every stored pack…" : "Opening your pack…");
   try {
     const result = await api("/api/gacha/draw", { method: "POST", body: JSON.stringify(drawAll ? { all: true } : { count: 1 }) });
-    document.getElementById("gPullResults").innerHTML = result.draws.map(drawCardMarkup).join("");
+    latestDraws = result.draws;
+    document.getElementById("gPullResults").innerHTML = latestDraws.map(drawCardMarkup).join("");
     const awarded = result.draws.reduce((total, card) => total + Number(card.points), 0);
     const packs = Number(result.packsOpened) || 0;
     setMessage(message, `${packs} pack${packs === 1 ? "" : "s"} opened · ${result.draws.length} card${result.draws.length === 1 ? "" : "s"} saved · ${awarded.toLocaleString()} points added.`);
@@ -378,6 +439,14 @@ document.getElementById("gSignOut").addEventListener("click", async () => {
   finally { setBusy(false); updateAuthView(); }
 });
 accountButton.addEventListener("click", openAuth);
+document.getElementById("gBinderSearch")?.addEventListener("input", renderBinder);
+document.getElementById("gBinderVariant")?.addEventListener("change", renderBinder);
+document.getElementById("gCardClose")?.addEventListener("click",()=>document.getElementById("gCardDialog").close());
+for(const id of ["gInventory","gPullResults","gRecentPulls"]){
+  const grid=document.getElementById(id);
+  grid?.addEventListener("click",event=>{const card=event.target.closest("[data-card-detail]");if(card)showCardDetails(card.dataset.cardDetail);});
+  grid?.addEventListener("keydown",event=>{const card=event.target.closest("[data-card-detail]");if(card&&(event.key==="Enter"||event.key===" ")){event.preventDefault();showCardDetails(card.dataset.cardDetail);}});
+}
 document.getElementById("gDrawOne").addEventListener("click", () => pull(false));
 document.getElementById("gDrawAll").addEventListener("click", () => pull(true));
 root.addEventListener("click", (event) => {
