@@ -9,7 +9,9 @@
     "run_worker_first": [
       "/api/*",
       "/login",
-      "/signup"
+      "/signup",
+      "/gacha",
+      "/gacha/"
     ]
   },
   "d1_databases": [
