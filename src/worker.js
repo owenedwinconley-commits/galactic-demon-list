@@ -168,7 +168,11 @@ async function mutate(db,user,operation) {
 async function handle(request,env) {
   const url=new URL(request.url), path=url.pathname, method=request.method;
   if(!path.startsWith('/api/')) {
-    if(['/login','/signup'].includes(path.replace(/\/$/,''))) return env.ASSETS.fetch(new Request(new URL('/',url),request));
+    if(['/login','/signup','/gacha'].includes(path.replace(/\/+$/, ''))) {
+      const page = new URL('/', url);
+      page.search = url.search;
+      return env.ASSETS.fetch(new Request(page, request));
+    }
     return env.ASSETS.fetch(request);
   }
   if(method==='POST' && request.headers.get('Origin')!==url.origin) return json({error:'Request origin rejected.'},403);
