@@ -1,8 +1,17 @@
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4?bundle';
-let config={};
-try {const r=await fetch('/api/config');if(r.ok)config=await r.json();} catch {}
-const client=config.url&&config.key?createClient(config.url,config.key,{auth:{flowType:'pkce',detectSessionInUrl:true}}):null;
-function requireClient(){if(!client)throw new Error('Login setup is not complete yet.');return client;}
+// Keep the account module usable even when a CDN or the auth service fails.
+let config={},createClient=null;
+try {
+ const r=await fetch('/api/config',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+ if(r.ok)config=await r.json();
+} catch {}
+if(config.url&&config.key){
+ for(const url of ['https://esm.sh/@supabase/supabase-js@2.49.4?bundle','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm']){
+   try{const mod=await import(url);if(typeof mod.createClient==='function'){createClient=mod.createClient;break;}}catch{}
+ }
+}
+let client=null;
+try{if(createClient&&config.url&&config.key)client=createClient(config.url,config.key,{auth:{flowType:'pkce',detectSessionInUrl:true}});}catch{}
+function requireClient(){if(!client)throw new Error('Login service could not load. Refresh the page and try again.');return client;}
 const checked=({data,error})=>{if(error)throw error;return data;};
 export async function getSettings(){return {providers:{google:!!client&&config.google},disableSignup:!client};}
 export async function getUser(){if(!client)return null;const {data}=await client.auth.getSession();return data.session?.user??null;}
