@@ -22,6 +22,6 @@
   "vars": {
     "SUPABASE_URL": "https://ohbgcdwnfmdhhvuryvhf.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_yd68WBM9qIQVdu3IdiNcSQ_1EObWMlx",
-    "GOOGLE_ENABLED": "false"
+    "GOOGLE_ENABLED": "true"
   }
 }
