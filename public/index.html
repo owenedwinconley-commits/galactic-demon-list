@@ -570,20 +570,26 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll .rarity-grandpa-demon{color:#ffb36a;background:rgba(240,123,45,.17);border-color:#ffb36a}
 #gll #gacha .binder-tier-grandpa-demon{--card-accent:#ffb36a}
 #gll #gacha .binder-tier-grandpa-demon:not(.holo){background:linear-gradient(155deg,#583122,var(--surface-card) 70%);box-shadow:0 5px 20px #fa8a3129}
-#gll #gacha .gacha-inventory{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-#gll #gacha .binder-trading-card{aspect-ratio:5/7;min-height:280px;padding:13px;gap:10px}
-#gll #gacha .binder-trading-card .thumb{aspect-ratio:4/3;flex:1;min-height:75px;max-height:54%;object-fit:cover}
+/* Compact collection binder: five portrait cards across on wide screens. */
+#gll #gacha #gInventory{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),164px));max-width:868px;gap:12px;justify-content:start;align-items:stretch}
+#gll #gacha #gInventory .binder-trading-card{box-sizing:border-box;aspect-ratio:5/7;min-height:224px;padding:8px;gap:5px;border-width:2px;border-radius:10px}
+#gll #gacha #gInventory .binder-trading-card .thumb{aspect-ratio:4/3;flex:1;min-height:48px;max-height:54%;object-fit:cover}
 #gll #gacha .binder-trading-card .thumb img{position:absolute;inset:0}
-#gll #gacha .binder-card-name{font-size:clamp(14px,1.3vw,19px)}
-#gll #gacha .binder-card-rank{font-size:11px}
-#gll #gacha .binder-card-stats b{font-size:13px}
+#gll #gacha #gInventory .binder-card-top{min-height:26px;gap:4px}
+#gll #gacha #gInventory .binder-card-name{font-size:12px}
+#gll #gacha #gInventory .binder-card-rank{font-size:10px}
+#gll #gacha #gInventory .binder-card-tags .rarity-pill{font-size:8px;padding:2px 4px;letter-spacing:.2px;white-space:normal;max-width:100%}
+#gll #gacha #gInventory .binder-card-variant{font-size:10px}
+#gll #gacha #gInventory .binder-card-stats{padding-top:4px;gap:4px}
+#gll #gacha #gInventory .binder-card-stats small{font-size:9px}
+#gll #gacha #gInventory .binder-card-stats b{font-size:11px}
+#gll #gacha #gInventory .binder-card-footer{font-size:9px;padding-top:4px}
 #gll #gacha .gacha-result-card[data-card-detail]{cursor:pointer}
 #gll #gacha .gacha-result-card[data-card-detail]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #gll .binder-card-dialog .thumb img{position:absolute;inset:0}
 #gll .binder-card-dialog .note{line-height:1.5}
-@media(max-width:1050px){#gll #gacha .gacha-inventory{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
-@media(max-width:650px){#gll #gacha .gacha-inventory{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#gll #gacha .binder-trading-card{min-height:245px;padding:9px;gap:6px}#gll #gacha .binder-card-name{font-size:13px}#gll #gacha .binder-card-stats b{font-size:11px}#gll #gacha .binder-card-tags .rarity-pill{white-space:normal}#gll #gacha .binder-card-rank{font-size:9px}}
-@media(max-width:340px){#gll #gacha .gacha-inventory{grid-template-columns:1fr}}
+@media(max-width:650px){#gll #gacha #gInventory{grid-template-columns:repeat(2,minmax(0,164px));gap:8px}#gll #gacha #gInventory .binder-trading-card{aspect-ratio:auto;min-height:220px;padding:7px}}
+@media(max-width:340px){#gll #gacha #gInventory{grid-template-columns:minmax(0,164px)}}
 
 
 /* Organized pack results */
