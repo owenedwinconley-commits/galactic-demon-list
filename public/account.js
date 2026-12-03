@@ -199,7 +199,8 @@ function renderLatestPulls(){
   }
 }
 
-function selectBinderCards(cards, query, variant) {
+let binderLimit=24;
+function selectBinderCards(cards, query, variant, limit=binderLimit) {
   const points=c=>Math.max(0,Number(c.points)||0);
   const odds=c=>Math.max(0,Number(c.cardOddsDenominator)||0);
   const q=query.trim().toLowerCase();
@@ -208,7 +209,7 @@ function selectBinderCards(cards, query, variant) {
     const haystack=[c.levelName,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`,c.position].join(" ").toLowerCase();
     return q.split(/\s+/).every(word=>haystack.includes(word));
   }).sort((a,b)=>points(b)-points(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
-  return {cards:q?filtered:filtered.slice(0,10),matches:filtered.length,searching:!!q};
+  return {cards:filtered.slice(0,q?limit:10),matches:filtered.length,searching:!!q};
 }
 
 function cardIdentity(card) { return String(card.levelKey ?? card.key) + ":" + Boolean(card.isHolo); }
@@ -238,8 +239,9 @@ function renderBinder() {
   grid.innerHTML = result.cards.length ? result.cards.map(binderCardMarkup).join("") : cards.length ? "" :
     `<p class="gacha-empty">${currentUser ? "Your binder is empty. Open a pack to start your collection." : "Sign in to save and view your collection."}</p>`;
   if(noMatches) noMatches.hidden = !cards.length || result.cards.length > 0;
+  const more=document.getElementById("gBinderMore");if(more){more.hidden=!result.searching||result.cards.length>=result.matches;more.textContent="Show "+Math.min(24,Math.max(0,result.matches-result.cards.length))+" more cards";}
   if(status) status.textContent = !cards.length ? "" : result.searching
-    ? `${result.matches.toLocaleString()} matching card types`
+    ? `${result.cards.length.toLocaleString()} of ${result.matches.toLocaleString()} matching card types`
     : `Top ${result.cards.length} of ${result.matches.toLocaleString()} card types by points · search to see more`;
 }
 
@@ -291,7 +293,9 @@ function applyOdds(data) {
 
 async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
+  const owner=currentUser?.id,epoch=accountEpoch;
   const token = await accessToken();
+  if(owner!==currentUser?.id||epoch!==accountEpoch){throw new Error("Your account changed. Please retry this request.");}
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (options.body) headers.set("Content-Type", "application/json");
   const response = await fetch(path, { credentials: "same-origin", ...options, headers });
@@ -486,7 +490,7 @@ function updateAuthView() {
 
 async function syncUser(user) {
   if(currentUser?.id!==user?.id){
-    accountEpoch++;collectionRequest++;collection=emptyCollection();progressPending.clear();
+    accountEpoch++;collectionRequest++;collection=emptyCollection();progressPending.clear();binderLimit=24;
     resetTradeUI();latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();
   }
   currentUser=user??null;
@@ -649,9 +653,10 @@ let lastVisibleRefresh=0;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentUser&&Date.now()-lastVisibleRefresh>15000){lastVisibleRefresh=Date.now();void loadCollection();if(tradeEl("gTradePanel")?.open)void loadTrades();}});
 tradeEl("gTradeOffers")?.addEventListener("click",actOnTrade);
 tradeEl("gTradePanel")?.addEventListener("toggle",()=>{if(tradeEl("gTradePanel").open&&currentUser){void loadTrades();updateTradeForm();}});
-document.getElementById("gBinderSearch")?.addEventListener("input", renderBinder);
+document.getElementById("gBinderSearch")?.addEventListener("input",()=>{binderLimit=24;renderBinder();});
+document.getElementById("gBinderMore")?.addEventListener("click",()=>{binderLimit+=24;renderBinder();});
 document.getElementById("gPullMore")?.addEventListener("click",()=>{showAllPulls=!showAllPulls;renderLatestPulls();});
-document.getElementById("gBinderVariant")?.addEventListener("change", renderBinder);
+document.getElementById("gBinderVariant")?.addEventListener("change",()=>{binderLimit=24;renderBinder();});
 document.getElementById("gCardClose")?.addEventListener("click",()=>document.getElementById("gCardDialog").close());
 for(const id of ["gInventory","gPullResults","gRecentPulls"]){
   const grid=document.getElementById(id);
