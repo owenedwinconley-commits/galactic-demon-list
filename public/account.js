@@ -199,8 +199,13 @@ function renderLatestPulls(){
   }
 }
 
-let binderLimit=24;
-function selectBinderCards(cards, query, variant, limit=binderLimit) {
+let binderLimit=0;
+let binderPageSize=24;
+function getBinderPageSize(grid) {
+  const columns=getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).filter(value=>/^\d+(?:\.\d+)?px$/.test(value)).length;
+  return columns ? columns*3 : binderPageSize;
+}
+function selectBinderCards(cards, query, variant, limit=binderPageSize+binderLimit) {
   const points=c=>Math.max(0,Number(c.points)||0);
   const odds=c=>Math.max(0,Number(c.cardOddsDenominator)||0);
   const q=query.trim().toLowerCase();
@@ -209,7 +214,7 @@ function selectBinderCards(cards, query, variant, limit=binderLimit) {
     const haystack=[c.levelName,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`,c.position].join(" ").toLowerCase();
     return q.split(/\s+/).every(word=>haystack.includes(word));
   }).sort((a,b)=>points(b)-points(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
-  return {cards:filtered.slice(0,q?limit:10),matches:filtered.length,searching:!!q};
+  return {cards:filtered.slice(0,limit),matches:filtered.length,searching:!!q};
 }
 
 function cardIdentity(card) { return String(card.levelKey ?? card.key) + ":" + Boolean(card.isHolo); }
@@ -235,14 +240,15 @@ function renderBinder() {
   const status = document.getElementById("gBinderMatches");
   const noMatches = document.getElementById("gBinderNoMatches");
   const cards = currentUser ? collection.cards ?? [] : [];
+  binderPageSize=getBinderPageSize(grid);
   const result = selectBinderCards(cards, search?.value || "", variant?.value || "all");
   grid.innerHTML = result.cards.length ? result.cards.map(binderCardMarkup).join("") : cards.length ? "" :
     `<p class="gacha-empty">${currentUser ? "Your binder is empty. Open a pack to start your collection." : "Sign in to save and view your collection."}</p>`;
   if(noMatches) noMatches.hidden = !cards.length || result.cards.length > 0;
-  const more=document.getElementById("gBinderMore");if(more){more.hidden=!result.searching||result.cards.length>=result.matches;more.textContent="Show "+Math.min(24,Math.max(0,result.matches-result.cards.length))+" more cards";}
+  const more=document.getElementById("gBinderMore");if(more){more.hidden=result.cards.length>=result.matches;more.textContent="Show "+Math.min(binderPageSize,Math.max(0,result.matches-result.cards.length))+" more cards";}
   if(status) status.textContent = !cards.length ? "" : result.searching
     ? `${result.cards.length.toLocaleString()} of ${result.matches.toLocaleString()} matching card types`
-    : `Top ${result.cards.length} of ${result.matches.toLocaleString()} card types by points · search to see more`;
+    : `Top ${result.cards.length} of ${result.matches.toLocaleString()} card types by points`;
 }
 
 function showCardDetails(id) {
@@ -490,7 +496,7 @@ function updateAuthView() {
 
 async function syncUser(user) {
   if(currentUser?.id!==user?.id){
-    accountEpoch++;collectionRequest++;collection=emptyCollection();progressPending.clear();binderLimit=24;
+    accountEpoch++;collectionRequest++;collection=emptyCollection();progressPending.clear();binderLimit=0;
     resetTradeUI();latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();
   }
   currentUser=user??null;
@@ -653,10 +659,14 @@ let lastVisibleRefresh=0;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentUser&&Date.now()-lastVisibleRefresh>15000){lastVisibleRefresh=Date.now();void loadCollection();if(tradeEl("gTradePanel")?.open)void loadTrades();}});
 tradeEl("gTradeOffers")?.addEventListener("click",actOnTrade);
 tradeEl("gTradePanel")?.addEventListener("toggle",()=>{if(tradeEl("gTradePanel").open&&currentUser){void loadTrades();updateTradeForm();}});
-document.getElementById("gBinderSearch")?.addEventListener("input",()=>{binderLimit=24;renderBinder();});
-document.getElementById("gBinderMore")?.addEventListener("click",()=>{binderLimit+=24;renderBinder();});
+const binderGrid=document.getElementById("gInventory");
+if(binderGrid && typeof ResizeObserver!=="undefined"){
+  new ResizeObserver(()=>{if(binderGrid.clientWidth>0 && getBinderPageSize(binderGrid)!==binderPageSize)renderBinder();}).observe(binderGrid);
+}
+document.getElementById("gBinderSearch")?.addEventListener("input",()=>{binderLimit=0;renderBinder();});
+document.getElementById("gBinderMore")?.addEventListener("click",()=>{binderLimit+=binderPageSize;renderBinder();});
 document.getElementById("gPullMore")?.addEventListener("click",()=>{showAllPulls=!showAllPulls;renderLatestPulls();});
-document.getElementById("gBinderVariant")?.addEventListener("change",()=>{binderLimit=24;renderBinder();});
+document.getElementById("gBinderVariant")?.addEventListener("change",()=>{binderLimit=0;renderBinder();});
 document.getElementById("gCardClose")?.addEventListener("click",()=>document.getElementById("gCardDialog").close());
 for(const id of ["gInventory","gPullResults","gRecentPulls"]){
   const grid=document.getElementById(id);
