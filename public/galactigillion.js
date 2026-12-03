@@ -27,7 +27,7 @@ function dailyBoard(rows,day){
   for(const token of ["wave","space","blood","night","dark","light","dead","the","hell","fire","time","storm","black","red","blue","world","death","fall","end","sky","dream","void","s","x","z","2"])add("contains",`Name a ranked demon with "${token}" in its title.`,l=>l.name.toLowerCase().includes(token));
   const families=Object.keys(pools).filter(k=>pools[k].length),dayIndex=Math.floor(Date.parse(day+"T00:00:00Z")/86400000),mod=(n,m)=>((n%m)+m)%m;
   const chosen=Array.from({length:Math.min(7,families.length)},(_,i)=>families[mod(dayIndex+i,families.length)]);
-  return chosen.map(family=>{const pool=pools[family],offset=family.split("").reduce((n,c)=>n+c.charCodeAt(0),0);return {...pool[mod(dayIndex+offset,pool.length)],family};});
+  return chosen.map(family=>{const pool=pools[family],offset=family.split("").reduce((n,c)=>n+c.charCodeAt(0),0);const revision=day==="2026-12-03"?1:0;return {...pool[mod(dayIndex+offset+revision,pool.length)],family};});
 }
 function recognitionModel(levels){
   // Curated recognition estimates, not measured download counts or player votes.
@@ -66,8 +66,9 @@ const root=document.getElementById("galactigillion"),el=id=>document.getElementB
 const rows=JSON.parse(el("gEmbeddedArchive").textContent).ranked;
 const RESET=3*60*60*1000,LIMIT=30000,KEY="galactigillion-daily-v1",currentDay=()=>new Date(Date.now()-RESET).toISOString().slice(0,10);
 let day=currentDay(),board=dailyBoard(rows,day),state;
-function fresh(){return {day,index:0,results:[],phase:"ready",deadline:0};}
-function restore(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.day===day&&Array.isArray(s.results)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=7&&["ready","question","review","finished"].includes(s.phase))return s;}catch{}return fresh();}
+function boardRevision(date){return date==="2026-12-03"?2:1;}
+function fresh(){return {day,revision:boardRevision(day),index:0,results:[],phase:"ready",deadline:0};}
+function restore(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.day===day&&(s.revision??1)===boardRevision(day)&&Array.isArray(s.results)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=7&&["ready","question","review","finished"].includes(s.phase))return s;}catch{}return fresh();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}}
 state=restore();
 function rescoreSaved(){
@@ -79,15 +80,34 @@ const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">"
 const total=()=>state.results.reduce((sum,r)=>sum+Number(r.points||0),0);
 function finishAnswer(result){if(state.phase!=="question")return;state.results.push(result);state.phase="review";state.deadline=0;save();render();}
 function startQuestion(){if(state.index>=7){state.phase="finished";save();render();return;}state.phase="question";state.deadline=Date.now()+LIMIT;save();render();if(!root.hidden)el("ggAnswer").focus({preventScroll:true});}
+function launchShip(points){
+  const score=Math.max(0,Math.min(100,Number(points)||0));
+  const scene=el("ggLaunchScene"),ship=el("ggShip");
+  if(!scene||!ship)return;
+  const tier=score===100?"Galactigillion":score>=85?"Deep cut":score>=65?"Rare":score>=40?"Explorer":score>=20?"Uncommon":score>0?"Common":"No launch";
+  const color=score===100?"#ff9ed3":score>=85?"#f5ca75":score>=65?"#c4a0ff":score>=40?"#6cc9ff":score>=20?"#79dfb3":"#b0c3d6";
+  scene.style.setProperty("--launch-color",color);
+  scene.style.setProperty("--launch-height",(4+score*.70)+"%");
+  scene.style.setProperty("--launch-duration",(score===0?0:1.45-score*.007)+"s");
+  scene.style.setProperty("--launch-power",String(.4+score*.012));
+  scene.dataset.launchTier=tier;
+  scene.dataset.launchActive=score>0?"true":"false";
+  el("ggLaunchAltitude").textContent=score+"% launch power";
+  el("ggLaunchTier").textContent=score===100?"GALACTIC BREAKTHROUGH":score>=85?"Deep space":score>=65?"Outer orbit":score>=40?"Upper atmosphere":score>=20?"Lift-off":score>0?"Low altitude":"Launch aborted";
+  ship.classList.remove("gg-ship-launch");
+  void ship.offsetWidth;
+  ship.classList.add("gg-ship-launch");
+}
+
 function render(){
  const phase=state.phase;el("ggIntro").hidden=phase!=="ready";el("ggPlay").hidden=phase!=="question";el("ggReview").hidden=phase!=="review";el("ggResults").hidden=phase!=="finished";
  el("ggDate").textContent=day+" UTC daily board";el("ggScore").textContent=total()+" / 700";
  el("ggProgress").innerHTML=Array.from({length:7},(_,i)=>`<span class="${i<state.results.length?"gg-done":i===state.index&&phase==="question"?"gg-current":""}">${i<state.results.length?state.results[i].points:i+1}</span>`).join("");
  if(phase==="question"){const q=board[state.index];if(!q){state.phase="finished";save();render();return;}el("ggRound").textContent="Question "+(state.index+1)+" of 7";el("ggPrompt").textContent=q.prompt;el("ggAnswer").value="";el("ggFeedback").textContent="";tick();}
- else if(phase==="review"){const r=state.results.at(-1);el("ggReviewTitle").textContent=r.points?r.tier:"No points";el("ggReviewPoints").textContent="+"+r.points;el("ggReviewAnswer").textContent=r.points?"Accepted: "+r.answer+" · "+r.points+" / 100 points":"Time expired or skipped.";el("ggNext").textContent=state.index===6?"See results":"Next question";}
+ else if(phase==="review"){const r=state.results.at(-1);el("ggReviewTitle").textContent=r.points?r.tier:"No points";el("ggReviewPoints").textContent="+"+r.points;el("ggReviewAnswer").textContent=r.points?"Accepted: "+r.answer+" · "+r.points+" / 100 points":"Time expired or skipped.";el("ggNext").textContent=state.index===6?"See results":"Next question";launchShip(r.points);}
  else if(phase==="finished"){el("ggFinal").textContent=total()+" / 700";renderExplorer();}
 }
-function tick(){const today=currentDay();if(today!==day){day=today;board=dailyBoard(rows,day);state=restore();rescoreSaved();explorerIndex=0;explorerPage=0;render();return;}
+function tick(){const today=currentDay();if(today!==day){day=today;board=dailyBoard(rows,day);state=restore();rescoreSaved();explorerIndex=0;explorerPage=0;el("ggExplorerSearch").value="";el("ggShare").textContent="Share result";el("ggShareText").hidden=true;render();return;}
  const next=Date.parse(day+"T00:00:00Z")+86400000+RESET,seconds=Math.max(0,Math.floor((next-Date.now())/1000));
  el("ggReset").textContent="Next board in "+[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
  if(state.phase!=="question")return;const left=Math.max(0,state.deadline-Date.now());el("ggSeconds").textContent=Math.ceil(left/1000)+"s";el("ggTimerFill").style.width=(left/LIMIT*100)+"%";if(left<=0)finishAnswer({answer:"",points:0,tier:"Missed"});
@@ -104,7 +124,10 @@ function explorerRows(question,query,order){
 function renderExplorer(){
   if(state.phase!=="finished")return;
   const q=board[explorerIndex];if(!q)return;
-  el("ggQuestionTabs").innerHTML=board.map((question,i)=>`<button type="button" data-gg-question="${i}" aria-pressed="${i===explorerIndex}" class="gg-question-tab"><span>Q${i+1}</span><b>${state.results[i]?.points||0}</b><small>/ 100</small></button>`).join("");
+  el("ggQuestionTabs").innerHTML=board.map((question,i)=>`<span class="gg-question-tab" aria-current="${i===explorerIndex?"step":"false"}"><span>Q${i+1}</span><b>${state.results[i]?.points||0}</b><small>/ 100</small></span>`).join("");
+  el("ggExplorerStep").textContent="Question "+(explorerIndex+1)+" of "+board.length;
+  el("ggExplorerAdvance").hidden=explorerIndex>=board.length-1;
+  el("ggExplorerAdvance").textContent="Review question "+(explorerIndex+2)+" →";
   el("ggExplorerPrompt").textContent=q.prompt;
   const result=state.results[explorerIndex];
   el("ggExplorerMine").textContent=result?.answer?"Your answer: "+result.answer+" · "+result.points+" pts":"You did not answer this question.";
@@ -118,7 +141,7 @@ function renderExplorer(){
   el("ggExplorerPage").textContent=(explorerPage+1)+" / "+pages;
   el("ggExplorerPrev").disabled=explorerPage===0;el("ggExplorerNext").disabled=explorerPage>=pages-1;
 }
-el("ggQuestionTabs").addEventListener("click",e=>{const b=e.target.closest("[data-gg-question]");if(!b||state.phase!=="finished")return;explorerIndex=Number(b.dataset.ggQuestion);explorerPage=0;el("ggExplorerSearch").value="";renderExplorer();});
+el("ggExplorerAdvance").addEventListener("click",()=>{if(state.phase!=="finished"||explorerIndex>=board.length-1)return;explorerIndex++;explorerPage=0;el("ggExplorerSearch").value="";renderExplorer();el("ggExplorerPrompt").scrollIntoView({block:"nearest",behavior:"auto"});});
 for(const [id,event] of [["ggExplorerSearch","input"],["ggExplorerSort","change"]])el(id).addEventListener(event,()=>{explorerPage=0;renderExplorer();});
 el("ggExplorerPrev").addEventListener("click",()=>{explorerPage--;renderExplorer();});
 el("ggExplorerNext").addEventListener("click",()=>{explorerPage++;renderExplorer();});
