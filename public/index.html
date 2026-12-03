@@ -932,6 +932,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 
 #gll .collection-refresh{position:relative;z-index:1;margin-top:12px;border-color:var(--line);border-radius:8px}#gll #gArchiveNotice.is-error{color:#ff9eaf}#gll #gArchiveNotice{padding:8px;border-left:2px solid var(--acc);background:var(--surface-card)}
 #gll .archive-live-info{margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-card);font-size:13px;overflow-wrap:anywhere}#gll .archive-live-info p{margin:6px 0;color:var(--mute)}#gll .archive-live-info a,#gll .archive-live-info small{display:block;margin-top:7px;color:var(--acc)}
+#gll .archive-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 26px;color:var(--mute);font-size:13px}#gll .archive-pagination button{min-width:95px}#gll .archive-pagination button:disabled{opacity:.4;cursor:not-allowed}#gll .gacha-quicklinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}#gll .gacha-quicklinks button{padding:8px 12px;border-radius:8px;background:var(--surface-card)}#gll #gPackCount,#gll #gRevealTitle,#gll #gTradePanel,#gll #gBinderTitle,#gll #gLeaderTitle{scroll-margin-top:calc(var(--topH,70px) + 16px)}#gll #gBinderMore{margin:18px auto 0;display:block;padding:9px 20px}
 </style>
 </head>
 <body>
@@ -981,6 +982,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       </section>
       <section data-v="gacha" id="gacha" hidden aria-labelledby="gacha-title">
         <header class="list-heading"><div><span class="eyebrow">Card collection</span><h2 id="gacha-title">Demon gacha</h2></div><p id="gPoolCount">Loading the full drop pool…</p></header>
+        <nav class="gacha-quicklinks" aria-label="Gacha sections"><button type="button" data-bulletin-jump="gPackCount">Pack vault</button><button type="button" data-bulletin-jump="gRevealTitle">Latest pulls</button><button type="button" data-bulletin-jump="gTradePanel">Trading</button><button type="button" data-bulletin-jump="gBinderTitle">Card binder</button><button type="button" data-bulletin-jump="gLeaderTitle">Leaderboard</button></nav>
         <div class="gacha-layout">
           <section class="panel gacha-machine" aria-label="Gacha machine">
             <p class="gacha-kicker">Pack vault</p>
@@ -1022,7 +1024,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
         </div>
         <section class="panel gacha-binder gacha-reveal" aria-labelledby="gRevealTitle"><div class="binder-heading"><div><p class="gacha-kicker">Pack opening</p><h3 class="h" id="gRevealTitle">Latest pulls</h3></div><span class="note">Highest points first &middot; duplicate cards grouped</span></div><div id="gPullSummary" class="pull-summary" role="status" hidden></div><div id="gPullResults" class="gacha-results" aria-live="polite"><p class="gacha-empty">Open a pack to reveal your cards.</p></div><button type="button" id="gPullMore" class="pull-more" aria-controls="gPullResults" aria-expanded="false" hidden>Show all cards</button></section>
         <details class="panel gacha-binder gacha-disclosure trade-panel" id="gTradePanel"><summary>Card trading</summary><p class="note trade-intro">Exchange one card for another player’s card. Offers expire after seven days. Cards remain in your binder until both players agree. Points follow the cards.</p><button type="button" class="pri" id="gTradeSignIn">Sign in to trade</button><div id="gTradeBody" hidden><div class="trade-form"><div class="trade-search"><label for="gTradeSearch">Find a player</label><div><input id="gTradeSearch" type="search" maxlength="32" placeholder="Player display name"><button type="button" id="gTradeFind">Search</button></div></div><div id="gTradePlayerResults" class="trade-player-results" aria-label="Matching players"></div></div><p class="note" id="gTradeStatus" role="status" aria-live="polite"></p><div class="trade-heading trade-list-title"><h3 class="h">Trade offers</h3><button type="button" id="gTradeRefresh">Refresh</button></div><div id="gTradeOffers" class="trade-offers"><p class="gacha-empty">No trade offers yet.</p></div></div></details>
-        <section class="panel gacha-binder" aria-labelledby="gBinderTitle"><div class="binder-heading"><div><p class="gacha-kicker">Saved to your account</p><h3 class="h" id="gBinderTitle">My card binder</h3><p class="note binder-intro">Your 10 highest-value cards are showcased here, sorted by points. Search to find any card you own. Select a card for its details.</p></div><span id="gBinderStatus" class="note">Sign in to see your cards.</span></div><div class="binder-tools"><input type="search" id="gBinderSearch" placeholder="Search your entire collection..." aria-label="Search your cards"><select id="gBinderVariant" aria-label="Card variant"><option value="all">All variants</option><option value="standard">Standard</option><option value="holo">Holo</option></select><span id="gBinderMatches" class="note" role="status"></span></div><div id="gInventory" class="gacha-inventory"></div><p id="gBinderNoMatches" class="gacha-empty" hidden>No cards match your filters.</p></section><details class="panel gacha-binder gacha-disclosure"><summary>Recent pulls</summary><div id="gRecentPulls" class="gacha-results compact"></div></details>
+        <section class="panel gacha-binder" aria-labelledby="gBinderTitle"><div class="binder-heading"><div><p class="gacha-kicker">Saved to your account</p><h3 class="h" id="gBinderTitle">My card binder</h3><p class="note binder-intro">Your 10 highest-value cards are showcased here, sorted by points. Search to find any card you own. Select a card for its details.</p></div><span id="gBinderStatus" class="note">Sign in to see your cards.</span></div><div class="binder-tools"><input type="search" id="gBinderSearch" placeholder="Search your entire collection..." aria-label="Search your cards"><select id="gBinderVariant" aria-label="Card variant"><option value="all">All variants</option><option value="standard">Standard</option><option value="holo">Holo</option></select><span id="gBinderMatches" class="note" role="status"></span></div><div id="gInventory" class="gacha-inventory"></div><p id="gBinderNoMatches" class="gacha-empty" hidden>No cards match your filters.</p><button type="button" id="gBinderMore" hidden>Show more cards</button></section><details class="panel gacha-binder gacha-disclosure"><summary>Recent pulls</summary><div id="gRecentPulls" class="gacha-results compact"></div></details>
       </section>
       <section data-v="galactigillion" id="galactigillion" hidden aria-labelledby="ggTitle">
         <div class="gg-shell">
@@ -1649,7 +1651,7 @@ function rankedPoints(position){
   setStatus(regular.length.toLocaleString()+" ranked levels. Main · 1–75 | Extended · 76–150 | Advanced · 151–300 | Unbounded · 301+.");
 }
 function slugifyLevel(value){return String(value).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-var ownedByKey=Object.create(null),clearedSet=new Set(),progressFilter="all",skillFilter="all";
+var ownedByKey=Object.create(null),clearedSet=new Set(),progressFilter="all",skillFilter="all",pageOffset=0;
 function indexAccount(){ownedByKey=Object.create(null);accountData.cards.forEach(function(card){ownedByKey[card.levelKey]=(ownedByKey[card.levelKey]||0)+(+card.copies||0)});clearedSet=new Set(accountData.clearedKeys)}
 function collectedCount(key){return ownedByKey[key]||0}
 function isCleared(key){return clearedSet.has(key)}
@@ -1661,13 +1663,15 @@ function renderRows(){
   L.forEach(function(l,i){
     var r=l.pos||0;
     if(zone!=="all"&&zoneOf(r)!==zone)return;
-    if(!matchesArchiveQuery(l,query))return;if(progressFilter==="cleared"&&!isCleared(l.key)||progressFilter==="uncleared"&&isCleared(l.key))return;if(skillFilter!=="all"&&!(l.skills||[]).includes(skillFilter))return;total++;if(n>=shown)return;n++;
+    if(!matchesArchiveQuery(l,query))return;if(progressFilter==="cleared"&&!isCleared(l.key)||progressFilter==="uncleared"&&isCleared(l.key))return;if(skillFilter!=="all"&&!(l.skills||[]).includes(skillFilter))return;total++;if(total<=pageOffset||n>=shown)return;n++;
     var label=l.top0?"TOP 0":"#"+r,odds=oddsFor(l),owned=collectedCount(l.key),meta=(l.top0?"Top 0 · ":"Ranked · ")+(odds?"1 in "+Math.round(1/odds.probability).toLocaleString()+" · ":"")+l.points.toLocaleString()+" pts";
     out+='<div class="level-entry"><button type="button" class="row z-'+zoneOf(r)+'" data-i="'+i+'"'+(i===sel?' aria-current="true"':'')+'><span class="rank'+(l.top0||r<=3?' hi':'')+'">'+label+'</span><span class="thumb" style="'+art(l.n)+'">'+img(l)+'</span><span><h3>'+esc(l.n)+'</h3><small>'+(l.by?'by '+esc(l.by):'')+(l.ver?(l.by?' · ':'')+'verified by '+esc(l.ver):'')+'</small><span class="level-meta">'+meta+(owned?' · <span class="owned-tag">'+owned+' card'+(owned===1?'':'s')+'</span>':'')+'</span>'+(l.len?'<span class="tag">'+esc(l.len)+'</span>':'')+'</span></button>'+progressButton(l)+(query?'<button type="button" class="go-to" data-open="'+i+'" aria-label="Go to '+label+' '+esc(l.n)+' in the full list">Go to <span aria-hidden="true">↗</span></button>':'')+'</div>';
   });
-  if(total>n)out+='<button type="button" class="pri" id="gMore" style="margin:8px 0 24px">Show more ('+(total-n).toLocaleString()+' left)</button>';$("#gRows").innerHTML=out||'<p class="empty">No levels match this filter.</p>';
+  if(pageOffset>=total&&pageOffset>0){pageOffset=Math.max(0,Math.floor((total-1)/shown)*shown);return renderRows()}
+  if(total>shown)out+='<div class="archive-pagination"><button type="button" id="gPreviousPage" '+(pageOffset===0?'disabled':'')+'>← Previous</button><span>Page '+(Math.floor(pageOffset/shown)+1)+' of '+Math.ceil(total/shown)+'</span><button type="button" class="pri" id="gMore" '+(pageOffset+n>=total?'disabled':'')+'>Next →</button></div>';
+  $("#gRows").innerHTML=out||'<p class="empty">No levels match this filter. Try a different search or reset filters.</p>';
   var rankedCount=rankedN;
-  setStatus(total.toLocaleString()+" matching "+(total===1?"level":"levels")+" · Showing "+n.toLocaleString()+" of "+rankedCount.toLocaleString()+" ranked demons"+(skillFilter!=="all"?" · skill tags available for a subset":"")+".");
+  setStatus(total.toLocaleString()+" matching "+(total===1?"level":"levels")+" · "+(n?(pageOffset+1).toLocaleString()+"–"+(pageOffset+n).toLocaleString()+" displayed":"No results")+" · "+rankedCount.toLocaleString()+" ranked demons total"+(skillFilter!=="all"?" · skill tags available for a subset":"")+".");
 }
 function renderDetail(){
  var l=L[sel],box=$("#gDetail");if(!l){box.innerHTML='<p class="empty">Select a level.</p>';return}
@@ -1753,13 +1757,13 @@ root.addEventListener("click",function(e){
   if(b.id==="gCheckLevelSource"){void checkLiveLevelSource();return}
   if(b.id==="gCopyLevelId"||b.id==="gShareLevel"){var level=L[sel];if(level)copyArchiveValue(b.id==="gCopyLevelId"?level.id:location.origin+"/#level-"+level.id);return}
   if(b.dataset.bulletinJump){var jumpTarget=document.getElementById(b.dataset.bulletinJump);if(jumpTarget)jumpTarget.scrollIntoView({block:"start",behavior:scrollBehavior()});return}
-  if(b.id==="gMore"){shown+=200;renderRows();return}
+  if(b.id==="gMore"||b.id==="gPreviousPage"){pageOffset=Math.max(0,pageOffset+(b.id==="gMore"?shown:-shown));renderRows();$("#gQ").scrollIntoView({block:"start",behavior:scrollBehavior()});return}
   if(b.id==="gBackToTop"){window.scrollTo({top:0,behavior:scrollBehavior()});return}
   if(b.dataset.featureRun){runBulletinFeature(b.dataset.featureRun);return}
   if(b.dataset.launch==="archive"){$('[data-t="list"]').click();var search=$("#gQ");search.focus({preventScroll:true});search.scrollIntoView({block:"center",behavior:scrollBehavior()});return}
   if(b.dataset.launch==="random"&&L.length){openLevel(Math.floor(Math.random()*L.length));return}
   if(b.classList.contains("row")){sel=+b.dataset.i;renderRows();renderDetail();root.classList.add("detail-open");if(window.innerWidth<=880)$("#gDetailClose")?.focus();return}
-  if(b.dataset.z){zone=b.dataset.z;shown=100;root.querySelectorAll("[data-z]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});renderRows();return}
+  if(b.dataset.z){zone=b.dataset.z;shown=100;pageOffset=0;root.querySelectorAll("[data-z]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});renderRows();return}
   if(b.dataset.t){
     showTab(b.dataset.t);
     if(["gacha","galactigillion"].includes(b.dataset.t)){if(location.pathname!=="/"+b.dataset.t)history.pushState(history.state,"","/"+b.dataset.t+location.search);}
@@ -1784,10 +1788,10 @@ root.addEventListener("click",function(e){
   if(b.id==="gVibeBtn"){renderVibes([vibeMode]);return}
   if(b.id==="gVibeFull"){renderVibes(Object.keys(VIBES));return}
 });
-$("#gQ").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();shown=100;renderRows()});
-$("#gProgressFilter").addEventListener("change",function(){progressFilter=this.value;shown=100;renderRows()});
-$("#gSkillFilter").addEventListener("change",function(){skillFilter=this.value;shown=100;renderRows()});
-function resetArchiveFilters(){query="";zone="all";progressFilter=skillFilter="all";shown=100;$("#gQ").value="";$("#gProgressFilter").value=$("#gSkillFilter").value="all";root.querySelectorAll("[data-z]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.z==="all")})}
+$("#gQ").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();shown=100;pageOffset=0;renderRows()});
+$("#gProgressFilter").addEventListener("change",function(){progressFilter=this.value;shown=100;pageOffset=0;renderRows()});
+$("#gSkillFilter").addEventListener("change",function(){skillFilter=this.value;shown=100;pageOffset=0;renderRows()});
+function resetArchiveFilters(){query="";zone="all";progressFilter=skillFilter="all";shown=100;pageOffset=0;$("#gQ").value="";$("#gProgressFilter").value=$("#gSkillFilter").value="all";root.querySelectorAll("[data-z]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.z==="all")})}
 async function checkLiveLevelSource(){
  var l=L[sel],button=$("#gCheckLevelSource"),box=$("#gLiveLevelInfo");
  if(!l||!button||!box)return;
@@ -1936,7 +1940,7 @@ function renderBulletin(){
   wx();showLog();setRollZone(rollZone);renderBulletinTools();
   $("#gPodium").innerHTML=L.filter(function(level){return !level.top0}).slice(0,3).map(function(l){var i=L.indexOf(l);return'<button type="button" data-open="'+i+'"><b>#'+l.pos+'</b><span>'+esc(l.n)+(l.ver?' · verified by '+esc(l.ver):'')+'</span></button>'}).join("")||'<p class="empty">No levels yet.</p>';
 }
-function openLevel(i,preserveHash){if(!L[i])return;sel=i;resetArchiveFilters();shown=Math.max(100,Math.ceil((i+1)/100)*100);if(preserveHash){showTab("list")}else{$('[data-t="list"]').click()}renderRows();renderDetail();root.classList.add("detail-open");var r=$('.row[aria-current="true"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:"start",behavior:scrollBehavior()})}}
+function openLevel(i,preserveHash){if(!L[i])return;sel=i;resetArchiveFilters();pageOffset=Math.floor(i/shown)*shown;if(preserveHash){showTab("list")}else{$('[data-t="list"]').click()}renderRows();renderDetail();root.classList.add("detail-open");var r=$('.row[aria-current="true"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:"start",behavior:scrollBehavior()})}}
 var archiveReady=loadEmbedded().then(function(){renderRows();renderDetail();renderBulletin();return L}).catch(function(){setStatus("The demon archive could not be loaded. Reload to try again.");renderRows();renderDetail();renderBulletin();return L});
 function cardThumb(key,name){var l=byKey[key],style=art(l?l.n:name),inner=l?img(l):'<span class="thumb-fallback"><b>'+esc(name||"Unknown level")+'</b><small>No video preview</small></span>';return l&&l.vid?'<a class="thumb" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer" aria-label="Watch the video for '+esc(l.n)+'" style="'+style+'">'+inner+'</a>':'<span class="thumb" aria-hidden="true" style="'+style+'">'+inner+'</span>'}
 window.GLLArchive={ready:archiveReady,getLevels:function(){return L},setAccountData:function(data){accountData=data||{cards:[],clearedKeys:[],totalPoints:0,totalPulls:0};indexAccount();renderRows();renderDetail()},setOdds:function(data){oddsByKey={};(data||[]).forEach(function(item){oddsByKey[item.key]=item});renderRows();renderDetail()},openLevel:openLevel,cardInfo:function(key){return byKey[key]||null},cardThumb:cardThumb};
