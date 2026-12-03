@@ -1,4 +1,5 @@
 import archive from "../public/data/demon-levels.json" with { type: "json" };
+import {dailyBoard, normalizeAnswer} from "./galactigillion.js";
 const topZero = [
   {
     "key": "top0:angelicide",
@@ -342,6 +343,40 @@ async function handleTrades(request,env,user,url){
   return json({error:"Trade route not found."},404);
 }
 
+
+async function handleGalactigillionCensus(request,env,user){
+  const body=await request.json().catch(()=>null);
+  const day=new Date(Date.now()-3*60*60*1000).toISOString().slice(0,10);
+  if(!body||body.day!==day||body.revision!==4||!Array.isArray(body.answers)||body.answers.length!==7)return json({error:"Only the current completed daily board can be contributed."},400);
+  const board=dailyBoard(archive.ranked,day);
+  if(board.length!==7)return json({error:"Daily board unavailable."},503);
+  const answers=[];
+  for(let i=0;i<7;i++){
+    const raw=body.answers[i];
+    if(raw===null||raw===""){answers.push(null);continue;}
+    if(typeof raw!=="string"||raw.length>120)return json({error:"Invalid census answer."},400);
+    const key=normalizeAnswer(raw),match=board[i].answers.find(a=>normalizeAnswer(a.name)===key);
+    if(!match)return json({error:"An answer does not belong to the current question."},400);
+    answers.push(normalizeAnswer(match.name));
+  }
+  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("galactigillion-census-v1:"+user.id));
+  const voter=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+  const db=env.DB;
+  await db.prepare(`CREATE TABLE IF NOT EXISTS gg_census_runs (
+    day TEXT NOT NULL, revision INTEGER NOT NULL, voter TEXT NOT NULL,
+    answers TEXT NOT NULL, PRIMARY KEY(day,revision,voter)
+  )`).run();
+  await db.prepare("INSERT INTO gg_census_runs(day,revision,voter,answers) VALUES (?,?,?,?) ON CONFLICT(day,revision,voter) DO NOTHING").bind(day,4,voter,JSON.stringify(answers)).run();
+  const total=await db.prepare("SELECT COUNT(*) AS n FROM gg_census_runs WHERE day=? AND revision=?").bind(day,4).first();
+  const participants=Number(total?.n||0);
+  if(participants<10)return json({participants,minimum:10,rounds:[]});
+  const {results}=await db.prepare(`SELECT CAST(a.key AS INTEGER) AS round,a.value AS answer,COUNT(*) AS n FROM gg_census_runs r,json_each(r.answers) a WHERE r.day=? AND r.revision=? AND a.type='text' GROUP BY a.key,a.value`).bind(day,4).all();
+  const rounds=Array.from({length:7},()=>({total:0,answers:[]}));
+  for(const r of results){const round=rounds[r.round];if(!round)continue;round.total+=Number(r.n);round.answers.push({key:r.answer,count:Number(r.n)});}
+  // Suppress small samples per round; no individual identifiers or raw responses are returned.
+  return json({participants,minimum:10,rounds:rounds.map(r=>r.total>=10?r:{total:r.total,answers:[]})});
+}
+
 async function handle(request,env) {
   const url=new URL(request.url), path=url.pathname, method=request.method;
   if(!path.startsWith('/api/')) {
@@ -366,6 +401,7 @@ async function handle(request,env) {
   }
   const user=await identity(request,env);
   if(!user) return json({error:'Sign in to use your saved collection.'},401);
+  if(method==='POST'&&path==='/api/galactigillion/census') return handleGalactigillionCensus(request,env,user);
   if(path==='/api/trades'||path.startsWith('/api/trades/')) return handleTrades(request,env,user,url);
   if(method==='GET' && path==='/api/collection') return mutate(env.DB,user,s=>json(view(s)));
   if(method==='POST' && path==='/api/gacha/draw') {
