@@ -525,6 +525,43 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 @media(max-width:600px){#gll #gacha .gacha-scoreboard>div{display:block;padding:9px}#gll #gacha .gacha-scoreboard small{font-size:8px}#gll #gacha .gacha-scoreboard b{margin-top:6px;font-size:17px}#gll #gacha .pack-vault{grid-template-columns:85px minmax(0,1fr)}#gll #gacha .pack-art{width:80px}#gll #gacha .gacha-results,#gll #gacha .gacha-inventory{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#gll #gacha .gacha-result-card b,#gll #gacha .inventory-card b{font-size:12px}}
 @media(max-width:340px){#gll #gacha .gacha-results,#gll #gacha .gacha-inventory{grid-template-columns:1fr}}
 
+
+/* Portrait trading-card binder */
+#gll #gacha .binder-intro{margin:8px 0 0;text-align:left;font-size:13px}
+#gll #gacha .gacha-inventory{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start}
+#gll #gacha .binder-trading-card{--card-accent:#aeb9cb;position:relative;display:flex;flex-direction:column;gap:9px;aspect-ratio:5/7;min-height:0;padding:11px;border:3px solid var(--card-accent);border-radius:14px;background:linear-gradient(155deg,color-mix(in srgb,var(--card-accent) 19%,var(--surface-raised)),var(--surface-card) 65%);box-shadow:0 5px 15px #0004;cursor:pointer;text-align:left;transition:transform .18s,box-shadow .18s;overflow:hidden}
+#gll #gacha .binder-trading-card:hover,#gll #gacha .binder-trading-card:focus-visible{transform:translateY(-4px);box-shadow:0 8px 24px color-mix(in srgb,var(--card-accent) 25%,transparent);outline:2px solid var(--card-accent);outline-offset:3px}
+#gll #gacha .binder-tier-uncommon{--card-accent:#7dd5a0}
+#gll #gacha .binder-tier-rare{--card-accent:#75d7ed}
+#gll #gacha .binder-tier-epic{--card-accent:#bb94fa}
+#gll #gacha .binder-tier-legendary{--card-accent:#f5ce78}
+#gll #gacha .binder-tier-mythic{--card-accent:#fc8dce}
+#gll #gacha .binder-trading-card.holo{border-color:transparent;background:linear-gradient(150deg,color-mix(in srgb,var(--card-accent) 22%,var(--surface-raised)),var(--surface-card)) padding-box,linear-gradient(135deg,#f7e7a2,#d59ff1,#8cdbef,#f7e7a2) border-box}
+#gll #gacha .binder-card-top{display:flex;justify-content:space-between;gap:5px;align-items:flex-start;min-height:30px}
+#gll #gacha .binder-card-name{font:700 clamp(12px,1.1vw,17px)/1.2 Oxanium,sans-serif;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#gll #gacha .binder-card-rank{font:700 11px Oxanium,sans-serif;color:var(--card-accent);white-space:nowrap}
+#gll #gacha .binder-trading-card .thumb{width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;border:1px solid var(--card-accent);flex:none}
+#gll #gacha .binder-card-tags{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#gll #gacha .binder-card-tags .rarity-pill{font-size:9px}
+#gll #gacha .binder-card-variant{font-size:11px;color:var(--card-accent)}
+#gll #gacha .binder-card-stats{display:grid;grid-template-columns:1.4fr 1fr;gap:5px;margin-top:auto;border-top:1px solid var(--line);padding-top:7px}
+#gll #gacha .binder-card-stats small{display:block;color:var(--mute);font-size:10px}
+#gll #gacha .binder-card-stats b{display:block;color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+#gll #gacha .binder-card-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px solid var(--line);padding-top:6px;font-size:10px;color:var(--mute)}
+#gll #gacha .binder-card-copies{color:var(--card-accent);font-weight:700;white-space:nowrap}
+#gll .binder-card-dialog{width:min(500px,calc(100vw - 28px));border-radius:16px}
+#gll .binder-card-dialog .thumb{width:100%;height:auto;aspect-ratio:16/9;margin:14px 0;border-radius:9px}
+#gll .binder-card-dialog h2{margin:0 30px 8px 0;overflow-wrap:anywhere}
+#gll .binder-detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+#gll .binder-detail-stats div{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-card)}
+#gll .binder-detail-stats dt{color:var(--mute);font-size:12px}
+#gll .binder-detail-stats dd{margin:4px 0 0;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+@media(max-width:1100px){#gll #gacha .gacha-inventory{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){#gll #gacha .gacha-inventory{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#gll #gacha .gacha-inventory{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#gll #gacha .binder-trading-card{padding:8px;gap:6px;aspect-ratio:auto;min-height:0}#gll #gacha .binder-card-stats b{font-size:11px}}
+@media(max-width:340px){#gll #gacha .gacha-inventory{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#gll #gacha .binder-trading-card{transition:none}#gll #gacha .binder-trading-card:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -611,7 +648,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
           </div>
         </div>
         <section class="panel gacha-binder gacha-reveal" aria-labelledby="gRevealTitle"><div class="binder-heading"><h3 class="h" id="gRevealTitle">Latest cards</h3><span class="note">Your most recent pack opening</span></div><div id="gPullResults" class="gacha-results" aria-live="polite"><p class="gacha-empty">Open a pack to reveal your cards.</p></div></section>
-        <section class="panel gacha-binder" aria-labelledby="gBinderTitle"><div class="binder-heading"><div><p class="gacha-kicker">Saved to your account</p><h3 class="h" id="gBinderTitle">My collection</h3></div><span id="gBinderStatus" class="note">Sign in to see your cards.</span></div><div class="binder-tools"><input type="search" id="gBinderSearch" placeholder="Search your cards..." aria-label="Search your cards"><select id="gBinderVariant" aria-label="Card variant"><option value="all">All variants</option><option value="standard">Standard</option><option value="holo">Holo</option></select><span id="gBinderMatches" class="note" role="status"></span></div><div id="gInventory" class="gacha-inventory"></div><p id="gBinderNoMatches" class="gacha-empty" hidden>No cards match your filters.</p></section><details class="panel gacha-binder gacha-disclosure"><summary>Recent pulls</summary><div id="gRecentPulls" class="gacha-results compact"></div></details>
+        <section class="panel gacha-binder" aria-labelledby="gBinderTitle"><div class="binder-heading"><div><p class="gacha-kicker">Saved to your account</p><h3 class="h" id="gBinderTitle">My card binder</h3><p class="note binder-intro">Your 10 rarest cards are showcased here. Search to find any card you own. Select a card for its details.</p></div><span id="gBinderStatus" class="note">Sign in to see your cards.</span></div><div class="binder-tools"><input type="search" id="gBinderSearch" placeholder="Search your entire collection..." aria-label="Search your cards"><select id="gBinderVariant" aria-label="Card variant"><option value="all">All variants</option><option value="standard">Standard</option><option value="holo">Holo</option></select><span id="gBinderMatches" class="note" role="status"></span></div><div id="gInventory" class="gacha-inventory"></div><p id="gBinderNoMatches" class="gacha-empty" hidden>No cards match your filters.</p></section><details class="panel gacha-binder gacha-disclosure"><summary>Recent pulls</summary><div id="gRecentPulls" class="gacha-results compact"></div></details>
       </section>
       <section data-v="bulletin" id="bulletin" hidden>
         <div class="panel">
@@ -1168,6 +1205,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       <aside id="gDetail" aria-live="polite"></aside>
     </div>
   </div>
+  <dialog id="gCardDialog" class="g-auth-dialog binder-card-dialog" aria-labelledby="gCardDetailTitle"><button type="button" class="g-auth-close" id="gCardClose" aria-label="Close card details">&times;</button><div id="gCardDetail"></div></dialog>
   <dialog id="gAuthDialog" class="g-auth-dialog" aria-labelledby="gAuthTitle">
     <button type="button" class="g-auth-close" data-close-auth aria-label="Close sign in">×</button>
     <p class="gacha-kicker">Pilot account</p><h2 class="h" id="gAuthTitle">Save your collection</h2>
@@ -1562,19 +1600,7 @@ window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(paint
 paint();
 })();
 </script>
-<script>
-(function(){
-  const search=document.getElementById('gBinderSearch'), variant=document.getElementById('gBinderVariant'), grid=document.getElementById('gInventory'), status=document.getElementById('gBinderMatches'), empty=document.getElementById('gBinderNoMatches');
-  if(!search||!variant||!grid||!status||!empty)return;
-  function filter(){
-    const q=search.value.trim().toLowerCase(),mode=variant.value,cards=Array.from(grid.querySelectorAll('.inventory-card'));let shown=0;
-    for(const card of cards){const holo=card.classList.contains('holo');const match=(!q||card.textContent.toLowerCase().includes(q))&&(mode==='all'||(mode==='holo'?holo:!holo));card.hidden=!match;if(match)shown++;}
-    empty.hidden=cards.length===0||shown>0;
-    status.textContent=cards.length?shown+' of '+cards.length+' card types':'';
-  }
-  search.addEventListener('input',filter);variant.addEventListener('change',filter);new MutationObserver(filter).observe(grid,{childList:true});filter();
-})();
-</script>
-<script type="module" src="/account.js"></script>
+
+<script type="module" src="/account.js?v=binder2"></script>
 </body>
 </html>
