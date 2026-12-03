@@ -146,14 +146,53 @@ function cardThumbMarkup(key, name, plain = false) {
 function drawCardMarkup(card) {
   const isHolo = Boolean(card.isHolo);
   const key = card.key ?? card.levelKey;
-  const label = card.top0 ? "Unranked" : positionLabel(card.position);
+  const label = card.top0 || Number(card.position) === 0 ? "Unranked" : positionLabel(card.position);
   const name = card.name ?? card.levelName ?? "Unknown demon";
-  const denominator = Number(card.cardOddsDenominator || card.oddsDenominator || 0);
-  const odds = denominator > 0 ? `1 in ${denominator.toLocaleString()} card odds` : "saved pull";
-  return `<article role="button" tabindex="0" data-card-detail="${escapeHtml(cardIdentity(card))}" aria-label="View ${escapeHtml(name)} card details" class="gacha-result-card${isHolo ? " holo" : ""}">
+  const denominator = Number(card.cardOddsDenominator || 0);
+  const odds = denominator > 0 ? `1 in ${denominator.toLocaleString()}` : "Unknown";
+  const count = Math.max(1, Number(card.pullCount) || 1);
+  const points = Number(card.points || 0);
+  return `<article role="button" tabindex="0" data-card-detail="${escapeHtml(cardIdentity(card))}" aria-label="View ${escapeHtml(name)} card details, ${count} pulled" class="gacha-result-card pull-tier-${rarityClass(card.rarity)}${isHolo ? " holo" : ""}">
+    <div class="pull-card-top"><small>${escapeHtml(label)} · ${isHolo ? "✦ Holo" : "Standard"}</small>${count>1?`<span class="pull-copy-badge">×${count.toLocaleString()}</span>`:""}</div>
     ${cardThumbMarkup(key, name, true)}
-    <div><small>${isHolo ? "Holo card" : "Demon card"} · ${label}</small>${rarityMarkup(card.rarity)}<b>${escapeHtml(name)}</b><span>${Number(card.points).toLocaleString()} points · ${odds}</span>${top0InfoMarkup(app?.cardInfo(key))}</div>
+    <div class="pull-card-body">${rarityMarkup(card.rarity)}<b class="pull-name">${escapeHtml(name)}</b><div class="pull-card-bottom"><div><small>Points each</small><strong>+${points.toLocaleString()}</strong></div><div><small>Drop odds</small><strong>${odds}</strong></div></div>${count>1?`<span class="pull-duplicate-total">${(points*count).toLocaleString()} points total</span>`:""}</div>
   </article>`;
+}
+
+function groupPulls(draws){
+  const groups=new Map();
+  for(const draw of draws){
+    const key=String(draw.levelKey??draw.key)+":"+Boolean(draw.isHolo);
+    const previous=groups.get(key);
+    if(previous)previous.pullCount++;
+    else groups.set(key,{...draw,pullCount:1});
+  }
+  return [...groups.values()].sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.cardOddsDenominator||0)-Number(a.cardOddsDenominator||0)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName??a.name).localeCompare(String(b.levelName??b.name)));
+}
+
+let latestPackCount = 0;
+let showAllPulls = false;
+function renderLatestPulls(){
+  const grid=document.getElementById("gPullResults"), summary=document.getElementById("gPullSummary"), more=document.getElementById("gPullMore");
+  const grouped=groupPulls(latestDraws);
+  if(!grouped.length){
+    grid.innerHTML='<p class="gacha-empty">Open a pack to reveal your cards.</p>';
+    if(summary)summary.hidden=true;
+    if(more)more.hidden=true;
+    return;
+  }
+  const points=latestDraws.reduce((sum,c)=>sum+Number(c.points||0),0);
+  const holos=latestDraws.filter(c=>c.isHolo).length;
+  if(summary){
+    summary.hidden=false;
+    summary.innerHTML=[["Packs opened",latestPackCount],["Cards pulled",latestDraws.length],["Holo cards",holos],["Points earned","+"+points.toLocaleString()]].map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join("");
+  }
+  grid.innerHTML=(showAllPulls?grouped:grouped.slice(0,15)).map(drawCardMarkup).join("");
+  if(more){
+    more.hidden=grouped.length<=15;
+    more.textContent=showAllPulls?"Show top 15":`Show all ${grouped.length} card types`;
+    more.setAttribute("aria-expanded",String(showAllPulls));
+  }
 }
 
 function selectBinderCards(cards, query, variant) {
@@ -316,7 +355,7 @@ function updateAuthView() {
 }
 
 async function syncUser(user) {
-  if(currentUser?.id !== user?.id){latestDraws=[];document.getElementById("gPullResults").innerHTML='<p class="gacha-empty">Open a pack to reveal your cards.</p>';document.getElementById("gCardDialog")?.close();}
+  if(currentUser?.id !== user?.id){latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();}
   currentUser = user ?? null;
   updateAuthView();
   await loadCollection();
@@ -388,7 +427,9 @@ async function pull(drawAll = false) {
   try {
     const result = await api("/api/gacha/draw", { method: "POST", body: JSON.stringify(drawAll ? { all: true } : { count: 1 }) });
     latestDraws = result.draws;
-    document.getElementById("gPullResults").innerHTML = latestDraws.map(drawCardMarkup).join("");
+    latestPackCount = Number(result.packsOpened) || 0;
+    showAllPulls = false;
+    renderLatestPulls();
     const awarded = result.draws.reduce((total, card) => total + Number(card.points), 0);
     const packs = Number(result.packsOpened) || 0;
     setMessage(message, `${packs} pack${packs === 1 ? "" : "s"} opened · ${result.draws.length} card${result.draws.length === 1 ? "" : "s"} saved · ${awarded.toLocaleString()} points added.`);
@@ -439,6 +480,7 @@ document.getElementById("gSignOut").addEventListener("click", async () => {
 });
 accountButton.addEventListener("click", openAuth);
 document.getElementById("gBinderSearch")?.addEventListener("input", renderBinder);
+document.getElementById("gPullMore")?.addEventListener("click",()=>{showAllPulls=!showAllPulls;renderLatestPulls();});
 document.getElementById("gBinderVariant")?.addEventListener("change", renderBinder);
 document.getElementById("gCardClose")?.addEventListener("click",()=>document.getElementById("gCardDialog").close());
 for(const id of ["gInventory","gPullResults","gRecentPulls"]){
