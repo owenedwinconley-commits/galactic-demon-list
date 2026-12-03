@@ -2086,8 +2086,8 @@ document.addEventListener("visibilitychange",apply);window.addEventListener("res
 </script>
 <script id="gOperationsScript">
 (function(){
-const $=id=>document.getElementById(id),raw=JSON.parse($("gEmbeddedArchive").textContent).ranked;
-const rows=raw.filter(r=>Number(r[0])>0).sort((a,b)=>Number(a[0])-Number(b[0])).map((r,i)=>({rank:Number(r[0]),name:String(r[1]||""),creator:String(r[2]||""),verifier:String(r[3]||""),id:String(r[4]||""),duration:Number(r[5])||0,video:String(r[6]||""),index:i}));
+const $=id=>document.getElementById(id),archive=JSON.parse($("gEmbeddedArchive").textContent),raw=archive.ranked;
+const rows=raw.filter(r=>Number(r[0])>0).sort((a,b)=>Number(a[0])-Number(b[0])).map((r,i)=>({rank:Number(r[0]),name:String(r[1]||""),creator:String(r[2]||archive.metadata?.[String(r[4])]?.creator||""),verifier:String(r[3]||""),id:String(r[4]||""),duration:Number(r[5])||0,video:String(r[6]||""),index:i}));
 const fmt=n=>Number(n).toLocaleString(),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const out=(key,html)=>{$("ops-"+key).innerHTML=html;};
 const button=(r,detail)=>`<button type="button" class="ops-row" data-open="${r.index}"><strong>#${r.rank}</strong><span>${esc(r.name)}</span><small>${esc(detail||"Open ↗")}</small></button>`;
