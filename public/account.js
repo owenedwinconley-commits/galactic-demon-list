@@ -308,29 +308,60 @@ const tradeEl=id=>document.getElementById(id);
 let tradeTargets=[], tradeTargetCards=[], tradeBusy=false, tradeSearchVersion=0;
 function tradeStatus(text,error=false){const el=tradeEl("gTradeStatus");if(el){el.textContent=text;el.classList.toggle("trade-error",error);}}
 function tradeCardLabel(c){return (c.levelName||c.name||"Unknown card")+" · "+(c.isHolo?"Holo":"Standard")+" · "+Number(c.points||0).toLocaleString()+" pts"+(c.copies?" · ×"+c.copies:"");}
-function fillTradeSelect(el,cards,placeholder){
-  if(!el)return;
-  const selected=el.value;
-  el.replaceChildren(new Option(placeholder,""));
-  for(const card of [...cards].sort((a,b)=>Number(b.points||0)-Number(a.points||0)))el.add(new Option(tradeCardLabel(card),card.tradeKey||cardIdentity(card)));
-  if([...el.options].some(o=>o.value===selected))el.value=selected;
+
+function tradePage(cards,query,variant,page,pageSize=12){
+  const q=String(query||"").toLowerCase().trim();
+  const matches=cards.filter(c=>{
+    if((variant==="holo"&&!c.isHolo)||(variant==="standard"&&c.isHolo))return false;
+    return [c.levelName??c.name,c.rarity,c.isHolo?"holo":"standard",`#${c.position}`].join(" ").toLowerCase().includes(q);
+  }).sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.cardOddsDenominator||0)-Number(a.cardOddsDenominator||0)||String(a.levelName??a.name).localeCompare(String(b.levelName??b.name)));
+  const pages=Math.max(1,Math.ceil(matches.length/pageSize)),current=Math.max(0,Math.min(pages-1,Number(page)||0));
+  return {cards:matches.slice(current*pageSize,(current+1)*pageSize),total:matches.length,pages,page:current};
 }
+let draft={player:"",give:"",want:"",pages:{give:0,want:0},loading:false};
+const keyForTrade=c=>c.tradeKey||cardIdentity(c);
+const tradeDialog=()=>tradeEl("gTradeDialog");
+const sidePrefix=side=>side==="give"?"gTradeGive":"gTradeWant";
+const sideCards=side=>side==="give"?(currentUser?collection.cards||[]:[]):tradeTargetCards;
+const selectedTradeCard=side=>sideCards(side).find(c=>keyForTrade(c)===draft[side]);
+function draftStatus(message,error=false){const el=tradeEl("gTradeDraftStatus");if(el){el.textContent=message;el.classList.toggle("trade-error",error);}}
+function tradeTile(card,side){
+  const key=keyForTrade(card),name=card.levelName??card.name??"Unknown demon",selected=draft[side]===key;
+  return `<button type="button" class="trade-tile trade-tier-${rarityClass(card.rarity)}${card.isHolo?" is-holo":""}${selected?" is-selected":""}" data-trade-side="${side}" data-trade-key="${escapeHtml(key)}" aria-pressed="${selected}" aria-label="Select ${escapeHtml(tradeCardLabel(card))}"><span class="trade-tile-top"><span>${escapeHtml(positionLabel(card.position))}</span><span>×${Number(card.copies||1).toLocaleString()}</span></span>${cardThumbMarkup(card.levelKey??card.key,name,true)}<span class="trade-tile-name">${escapeHtml(name)}</span><span class="trade-tile-tags">${rarityMarkup(card.rarity)}<span>${card.isHolo?"✦ Holo":"Standard"}</span></span><span class="trade-tile-points">${Number(card.points||0).toLocaleString()} pts</span></button>`;
+}
+function renderTradeSide(side){
+  const p=sidePrefix(side),grid=tradeEl(p+"Grid");if(!grid)return;
+  const result=tradePage(sideCards(side),tradeEl(p+"Search").value,tradeEl(p+"Filter").value,draft.pages[side]);
+  draft.pages[side]=result.page;
+  grid.innerHTML=side==="want"&&draft.loading?'<p class="trade-picker-empty">Loading their cards…</p>':result.cards.length?result.cards.map(c=>tradeTile(c,side)).join(""):'<p class="trade-picker-empty">No matching cards.</p>';
+  tradeEl(p+"Count").textContent=result.total.toLocaleString()+" card types";
+  tradeEl(p+"Page").textContent=(result.page+1)+" / "+result.pages;
+  tradeEl(p+"Prev").disabled=result.page===0;tradeEl(p+"Next").disabled=result.page>=result.pages-1;
+}
+function renderTradePreview(){
+  const give=selectedTradeCard("give"),want=selectedTradeCard("want");
+  for(const [side,card] of [["give",give],["want",want]]){
+    const el=tradeEl(sidePrefix(side)+"Preview");if(!el)continue;
+    el.innerHTML=card?`<div class="trade-preview-card">${cardThumbMarkup(card.levelKey??card.key,card.levelName??card.name,true)}<div><b>${escapeHtml(card.levelName??card.name)}</b><span>${card.isHolo?"✦ Holo":"Standard"} · ${escapeHtml(card.rarity||"Common")}</span><strong>${Number(card.points||0).toLocaleString()} pts</strong></div><button type="button" class="trade-clear" data-trade-clear="${side}" aria-label="Remove selected card">×</button></div>`:'<p class="trade-preview-empty">Select a card</p>';
+  }
+  const delta=Number(want?.points||0)-Number(give?.points||0),balance=tradeEl("gTradeDifference");
+  if(balance)balance.textContent=give&&want?"Your point change: "+(delta>0?"+":"")+delta.toLocaleString():"Select one card from each side";
+  const send=tradeEl("gTradeSend");
+  if(send)send.disabled=tradeBusy||!currentUser||draft.loading||!give||!want||draft.give===draft.want;
+}
+function renderTradePicker(){renderTradeSide("give");renderTradeSide("want");renderTradePreview();}
 function updateTradeForm(){
   if(!tradeEl("gTradeBody"))return;
-  tradeEl("gTradeBody").hidden=!currentUser;
-  tradeEl("gTradeSignIn").hidden=!!currentUser;
-  fillTradeSelect(tradeEl("gTradeGive"),currentUser?collection.cards||[]:[],"Choose your card");
-  tradeEl("gTradeSend").disabled=tradeBusy||!currentUser;
+  tradeEl("gTradeBody").hidden=!currentUser;tradeEl("gTradeSignIn").hidden=!!currentUser;
+  if(tradeDialog()?.open)renderTradePicker();
 }
 function resetTradeUI(){
-  tradeSearchVersion++;
-  tradeTargets=[];tradeTargetCards=[];
+  tradeSearchVersion++;tradeTargets=[];tradeTargetCards=[];
+  draft={player:"",give:"",want:"",pages:{give:0,want:0},loading:false};
   if(!tradeEl("gTradeBody"))return;
+  if(tradeDialog()?.open)tradeDialog().close();
   tradeEl("gTradePlayer").replaceChildren(new Option("Choose a player",""));
-  fillTradeSelect(tradeEl("gTradeWant"),[],"Choose their card");
-  tradeEl("gTradeOffers").replaceChildren();
-  tradeEl("gTradeSearch").value="";
-  tradeStatus("");
+  tradeEl("gTradeOffers").replaceChildren();tradeEl("gTradeSearch").value="";tradeStatus("");
 }
 async function findTradePlayers(){
   const query=tradeEl("gTradeSearch").value.trim(),version=++tradeSearchVersion,owner=currentUser?.id;
@@ -341,22 +372,24 @@ async function findTradePlayers(){
     if(version!==tradeSearchVersion||owner!==currentUser?.id)return;
     tradeTargets=data.players||[];
     tradeEl("gTradePlayer").replaceChildren(new Option("Choose a player",""),...tradeTargets.map(p=>new Option(p.name,p.id)));
-    tradeTargetCards=[];fillTradeSelect(tradeEl("gTradeWant"),[],"Choose their card");
-    tradeStatus(tradeTargets.length?"Select a player to view their collection.":"No matching players with cards.");
+    tradeTargetCards=[];tradeStatus(tradeTargets.length?"Select a player to open the trade window.":"No matching players with cards.");
   }catch(error){if(version===tradeSearchVersion)tradeStatus(error.message,true);}
 }
 async function selectTradePlayer(){
-  const id=tradeEl("gTradePlayer").value,version=++tradeSearchVersion,owner=currentUser?.id;
-  tradeTargetCards=[];fillTradeSelect(tradeEl("gTradeWant"),[],"Choose their card");
-  if(!id)return;
-  tradeStatus("Loading collection…");
+  const id=tradeEl("gTradePlayer").value,version=++tradeSearchVersion,owner=currentUser?.id,dialog=tradeDialog();
+  if(!id||!owner||!dialog)return;
+  tradeTargetCards=[];draft={player:id,give:"",want:"",pages:{give:0,want:0},loading:true};
+  const name=tradeTargets.find(p=>p.id===id)?.name||"Player";
+  tradeEl("gTradeDialogTitle").textContent="Trade with "+name;tradeEl("gTradePartnerName").textContent=name+"'s cards";
+  for(const side of ["give","want"]){const p=sidePrefix(side);tradeEl(p+"Search").value="";tradeEl(p+"Filter").value="all";}
+  draftStatus("Loading their collection…");
+  if(!dialog.open)dialog.showModal();renderTradePicker();
   try{
     const data=await api("/api/trades/cards?player="+encodeURIComponent(id));
-    if(version!==tradeSearchVersion||owner!==currentUser?.id||tradeEl("gTradePlayer").value!==id)return;
-    tradeTargetCards=data.cards||[];
-    fillTradeSelect(tradeEl("gTradeWant"),tradeTargetCards,"Choose their card");
-    tradeStatus(tradeTargetCards.length?"Choose one card from each collection.":"This player has no available cards.");
-  }catch(error){if(version===tradeSearchVersion)tradeStatus(error.message,true);}
+    if(version!==tradeSearchVersion||owner!==currentUser?.id||draft.player!==id||!dialog.open)return;
+    tradeTargetCards=data.cards||[];draft.loading=false;
+    draftStatus(tradeTargetCards.length?"Select one card from each collection.":"This player has no available cards.");renderTradePicker();
+  }catch(error){if(version===tradeSearchVersion&&dialog.open){draft.loading=false;draftStatus(error.message,true);renderTradePicker();}}
 }
 async function loadTrades(){
   const owner=currentUser?.id,box=tradeEl("gTradeOffers");
@@ -373,18 +406,16 @@ async function loadTrades(){
   }catch(error){if(owner===currentUser?.id)tradeStatus(error.message,true);}
 }
 async function sendTrade(){
-  if(tradeBusy||!currentUser)return;
-  const recipient=tradeEl("gTradePlayer").value,offered=tradeEl("gTradeGive").value,requested=tradeEl("gTradeWant").value;
-  if(!recipient||!offered||!requested){tradeStatus("Select a player and both cards.",true);return;}
-  if(offered===requested){tradeStatus("Choose two different card variants.",true);return;}
-  const owner=currentUser.id;
-  tradeBusy=true;updateTradeForm();
+  if(tradeBusy||!currentUser||!tradeDialog()?.open)return;
+  const recipient=draft.player,offered=draft.give,requested=draft.want;
+  if(!recipient||!selectedTradeCard("give")||!selectedTradeCard("want")){draftStatus("Select a player and both cards.",true);return;}
+  if(offered===requested){draftStatus("Choose two different card variants.",true);return;}
+  const owner=currentUser.id;tradeBusy=true;renderTradePreview();
   try{
     await api("/api/trades",{method:"POST",body:JSON.stringify({recipient,offered,requested})});
     if(owner!==currentUser?.id)return;
-    tradeStatus("Offer sent. Your cards stay yours until the other player accepts.");
-    await loadTrades();
-  }catch(error){if(owner===currentUser?.id)tradeStatus(error.message,true);}
+    tradeDialog().close();tradeStatus("Offer sent. Your cards stay yours until the other player accepts.");await loadTrades();
+  }catch(error){if(owner===currentUser?.id)draftStatus(error.message,true);}
   finally{tradeBusy=false;updateTradeForm();}
 }
 async function actOnTrade(event){
@@ -398,7 +429,7 @@ async function actOnTrade(event){
     if(owner!==currentUser?.id)return;
     tradeStatus(action==="accept"?"Trade completed! Your binder and points have been updated.":action==="decline"?"Offer declined.":"Offer cancelled.");
     await Promise.all([loadTrades(),loadCollection(),loadLeaderboard()]);
-    if(tradeEl("gTradePlayer").value)await selectTradePlayer();
+    if(tradeDialog()?.open)await selectTradePlayer();
   }catch(error){if(owner===currentUser?.id){tradeStatus(error.message,true);await loadTrades();}}
   finally{tradeBusy=false;button.disabled=false;updateTradeForm();}
 }
@@ -588,6 +619,24 @@ tradeEl("gTradeSignIn")?.addEventListener("click",openAuth);
 tradeEl("gTradeFind")?.addEventListener("click",findTradePlayers);
 tradeEl("gTradeSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findTradePlayers();}});
 tradeEl("gTradePlayer")?.addEventListener("change",selectTradePlayer);
+tradeEl("gTradeOpen")?.addEventListener("click",selectTradePlayer);
+tradeEl("gTradeClose")?.addEventListener("click",()=>{if(!tradeBusy)tradeDialog()?.close();});
+tradeDialog()?.addEventListener("cancel",event=>{if(tradeBusy)event.preventDefault();});
+tradeDialog()?.addEventListener("close",()=>{tradeSearchVersion++;draft.player="";draft.give="";draft.want="";tradeTargetCards=[];});
+for(const side of ["give","want"]){
+  const p=sidePrefix(side);
+  for(const [suffix,event] of [["Search","input"],["Filter","change"]])tradeEl(p+suffix)?.addEventListener(event,()=>{draft.pages[side]=0;renderTradeSide(side);});
+  tradeEl(p+"Prev")?.addEventListener("click",()=>{draft.pages[side]--;renderTradeSide(side);});
+  tradeEl(p+"Next")?.addEventListener("click",()=>{draft.pages[side]++;renderTradeSide(side);});
+  tradeEl(p+"Grid")?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-trade-key]");if(!button||tradeBusy)return;
+    const key=button.dataset.tradeKey;if(!sideCards(side).some(card=>keyForTrade(card)===key))return;
+    draft[side]=draft[side]===key?"":key;renderTradeSide(side);renderTradePreview();
+    const same=!!(draft.give&&draft.want&&draft.give===draft.want);
+    draftStatus(same?"Choose two different card variants.":"",same);
+  });
+}
+tradeEl("gTradePreview")?.addEventListener("click",event=>{const button=event.target.closest("[data-trade-clear]");if(!button||tradeBusy)return;const side=button.dataset.tradeClear;if(side!=="give"&&side!=="want")return;draft[side]="";renderTradeSide(side);renderTradePreview();draftStatus("");});
 tradeEl("gTradeSend")?.addEventListener("click",sendTrade);
 tradeEl("gTradeRefresh")?.addEventListener("click",()=>{void Promise.all([loadTrades(),loadCollection(),loadLeaderboard()]);});
 tradeEl("gTradeOffers")?.addEventListener("click",actOnTrade);
