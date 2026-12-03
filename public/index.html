@@ -824,6 +824,16 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 @media(prefers-reduced-motion:reduce){#gll .gg-ship-launch{animation:none;bottom:var(--launch-height)}}
 @media(max-width:600px){#gll .gg-ship{width:48px;height:60px}#gll .gg-launch-label b{font-size:10px}#gll .gg-launch-label span{font-size:9px}}
 
+#gll .gg-census{margin:22px auto 0;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised);text-align:left}
+#gll .gg-census h3{margin:0;font:700 16px Oxanium,sans-serif;color:var(--ink)}
+#gll .gg-census p{font-size:12px;margin:8px 0;line-height:1.5}
+#gll .gg-census button{padding:8px 12px;border-radius:7px}
+#gll .gg-census-cell{font-variant-numeric:tabular-nums;font-size:12px}
+#gll .gg-census-cell small{display:block;color:var(--mute);font-size:10px}
+#gll .gg-explorer-table:has(#ggCensusColumn:not([hidden])) th:first-child{width:40%}
+#gll .gg-explorer-table:has(#ggCensusColumn:not([hidden])) th:nth-child(2){width:15%}
+#gll .gg-explorer-table:has(#ggCensusColumn:not([hidden])) th:nth-child(3){width:25%}
+#gll .gg-explorer-table:has(#ggCensusColumn:not([hidden])) th:last-child{width:20%}
 </style>
 </head>
 <body>
@@ -921,7 +931,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
           <section id="ggIntro" class="gg-stage"><div class="gg-orbit" aria-hidden="true"><span>✦</span></div><p class="gacha-kicker">One daily run</p><h2>How rare can you go?</h2><p>Answer seven broad Geometry Dash questions using our ranked demon archive. Familiar answers earn points, and every question has one exceptionally obscure 100-point answer. You have 30 seconds per question.</p><div class="gg-tier-list"><span>10–19 · Common</span><span>20–39 · Uncommon</span><span>40–64 · Explorer</span><span>65–84 · Rare</span><span>85–99 · Deep cut</span><span>100 · Galactigillion</span></div><button type="button" class="pri gg-main-button" id="ggStart" disabled>Loading daily challenge…</button><p class="note" id="ggLoadStatus" role="status" aria-live="polite"></p><p class="note">New questions at 03:00 UTC daily. Rarity is estimated from rank, classic-level recognition, creator and verifier familiarity, level ID and the available answer pool. Scores incorporate verified GDHistory download totals where available, plus recognition estimates. They are not measured answer frequencies. Each board has distinct 100-point answers. Your daily progress is stored in this browser.</p></section>
           <section id="ggPlay" class="gg-stage" hidden><div class="gg-round-row"><span id="ggRound">Question 1 of 7</span><b id="ggSeconds">30s</b></div><div class="gg-timer"><span id="ggTimerFill"></span></div><h2 id="ggPrompt">Loading question…</h2><form id="ggForm" class="gg-answer-form"><label for="ggAnswer" class="gg-answer-label">Your answer</label><div><input id="ggAnswer" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Type a demon name..." required><button type="submit" class="pri">Submit</button></div></form><p class="gg-feedback" id="ggFeedback" role="status" aria-live="polite"></p><button type="button" id="ggSkip" class="gg-skip">Skip question</button></section>
           <section id="ggReview" class="gg-stage gg-review" hidden><p class="gacha-kicker">Answer result</p><div class="gg-launch-scene" id="ggLaunchScene" data-launch-active="false" aria-hidden="true"><div class="gg-launch-stars"></div><div class="gg-launch-planet"></div><div class="gg-launch-track"><span></span><span></span><span></span></div><div class="gg-launch-label"><b id="ggLaunchTier">Lift-off</b><span id="ggLaunchAltitude">0% launch power</span></div><div id="ggShip" class="gg-ship"><svg viewBox="0 0 84 104" class="gg-ship-art" xmlns="http://www.w3.org/2000/svg"><path d="M42 5C26 24 24 45 25 68L15 84l16-5h22l16 5-10-16C60 45 58 24 42 5Z" fill="#dce9f8" stroke="#a6b9cf" stroke-width="2"/><path d="M42 5C26 24 24 45 25 68h17Z" fill="#91a4be"/><path d="M42 5 53 27H31Z" fill="#8b65d8"/><circle cx="42" cy="43" r="11" fill="#161c40" stroke="#9ce5ff" stroke-width="3"/><path d="m30 78 12 8 12-8-5-9H35Z" fill="#66758b"/><path class="gg-ship-flame" d="M34 84 42 102 50 84 42 89Z" fill="#ffd787"/></svg><div class="gg-thruster"></div></div><div class="gg-launch-pad"></div></div><strong id="ggReviewPoints">+0</strong><h2 id="ggReviewTitle">Result</h2><p id="ggReviewAnswer"></p><button type="button" class="pri gg-main-button" id="ggNext">Next question</button></section>
-          <section id="ggResults" class="gg-stage gg-results" hidden><p class="gacha-kicker">Daily run complete</p><h2>Final score</h2><strong id="ggFinal">0 / 700</strong><p>Come back tomorrow for a different board.</p><button type="button" class="pri gg-main-button" id="ggShare">Share result</button><pre id="ggShareText" hidden></pre><div id="ggBreakdown" class="gg-breakdown"><div class="gg-explorer-heading"><h3>Answer explorer</h3><p>Review the answers in order, starting with question 1.</p></div><div class="gg-question-tabs" id="ggQuestionTabs" aria-label="Question review progress"></div><div class="gg-explorer-panel"><p class="gacha-kicker" id="ggExplorerStep">Question 1 of 7</p><h3 id="ggExplorerPrompt"></h3><p id="ggExplorerMine" class="gg-mine"></p><p id="ggExplorerStats" class="gg-explorer-stats"></p><div class="gg-explorer-tools"><input id="ggExplorerSearch" type="search" placeholder="Search answers or #rank…" aria-label="Search accepted answers"><select id="ggExplorerSort" aria-label="Sort accepted answers"><option value="rare">Rarest first</option><option value="common">Most common first</option><option value="rank">Demon rank</option><option value="name">Alphabetical</option></select></div><div class="gg-explorer-table-wrap"><table class="gg-explorer-table"><thead><tr><th scope="col">Accepted answer</th><th scope="col">Rank</th><th scope="col">Points</th></tr></thead><tbody id="ggExplorerRows"></tbody></table></div><div class="gg-explorer-footer"><span id="ggExplorerCount"></span><div><button type="button" id="ggExplorerPrev">Previous page</button><span id="ggExplorerPage">1 / 1</span><button type="button" id="ggExplorerNext">Next page</button></div></div><div class="gg-review-advance"><button type="button" class="pri" id="ggExplorerAdvance">Review question 2 →</button></div></div></div></section>
+          <section id="ggResults" class="gg-stage gg-results" hidden><p class="gacha-kicker">Daily run complete</p><h2>Final score</h2><strong id="ggFinal">0 / 700</strong><p>Come back tomorrow for a different board.</p><button type="button" class="pri gg-main-button" id="ggShare">Share result</button><pre id="ggShareText" hidden></pre><div class="gg-census"><h3>Community rarity census</h3><p>Help us understand which answers players really choose. Sign in and optionally contribute your seven answers. One submission per account each day; only aggregate counts are displayed once enough players participate.</p><button type="button" id="ggCensusSend">Contribute my answers</button><p id="ggCensusStatus" role="status" aria-live="polite"></p></div><div id="ggBreakdown" class="gg-breakdown"><div class="gg-explorer-heading"><h3>Answer explorer</h3><p>Review the answers in order, starting with question 1.</p></div><div class="gg-question-tabs" id="ggQuestionTabs" aria-label="Question review progress"></div><div class="gg-explorer-panel"><p class="gacha-kicker" id="ggExplorerStep">Question 1 of 7</p><h3 id="ggExplorerPrompt"></h3><p id="ggExplorerMine" class="gg-mine"></p><p id="ggExplorerStats" class="gg-explorer-stats"></p><div class="gg-explorer-tools"><input id="ggExplorerSearch" type="search" placeholder="Search answers or #rank…" aria-label="Search accepted answers"><select id="ggExplorerSort" aria-label="Sort accepted answers"><option value="rare">Rarest first</option><option value="common">Most common first</option><option value="rank">Demon rank</option><option value="name">Alphabetical</option></select></div><div class="gg-explorer-table-wrap"><table class="gg-explorer-table"><thead><tr><th scope="col">Accepted answer</th><th scope="col">Rank</th><th scope="col">Points</th><th scope="col" id="ggCensusColumn" hidden>Players</th></tr></thead><tbody id="ggExplorerRows"></tbody></table></div><div class="gg-explorer-footer"><span id="ggExplorerCount"></span><div><button type="button" id="ggExplorerPrev">Previous page</button><span id="ggExplorerPage">1 / 1</span><button type="button" id="ggExplorerNext">Next page</button></div></div><div class="gg-review-advance"><button type="button" class="pri" id="ggExplorerAdvance">Review question 2 →</button></div></div></div></section>
           <p class="gg-credit">An original Galactic Demon List daily challenge, inspired by <a href="https://dashllion.com/" target="_blank" rel="noopener noreferrer">Dashllion</a> by miLt. Independent and not affiliated with the original game.</p>
         </div>
       </section>
@@ -2077,13 +2087,13 @@ function render(){
  else if(phase==="review"){const r=state.results.at(-1);el("ggReviewTitle").textContent=r.points?r.tier:"No points";el("ggReviewPoints").textContent="+"+r.points;el("ggReviewAnswer").textContent=r.points?"Accepted: "+r.answer+" · "+r.points+" / 100 points":"Time expired or skipped.";el("ggNext").textContent=state.index===6?"See results":"Next question";launchShip(r.points);}
  else if(phase==="finished"){el("ggFinal").textContent=total()+" / 700";renderExplorer();}
 }
-function tick(){const today=currentDay();if(today!==day){day=today;board=dailyBoard(rows,day);state=restore();rescoreSaved();explorerIndex=0;explorerPage=0;el("ggExplorerSearch").value="";el("ggShare").textContent="Share result";el("ggShareText").hidden=true;render();return;}
+function tick(){const today=currentDay();if(today!==day){day=today;board=dailyBoard(rows,day);state=restore();rescoreSaved();explorerIndex=0;explorerPage=0;censusData=null;el("ggCensusStatus").textContent="";el("ggExplorerSearch").value="";el("ggShare").textContent="Share result";el("ggShareText").hidden=true;render();return;}
  const next=Date.parse(day+"T00:00:00Z")+86400000+RESET,seconds=Math.max(0,Math.floor((next-Date.now())/1000));
  el("ggReset").textContent="Next board in "+[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
  if(state.phase!=="question")return;const left=Math.max(0,state.deadline-Date.now());el("ggSeconds").textContent=Math.ceil(left/1000)+"s";el("ggTimerFill").style.width=(left/LIMIT*100)+"%";if(left<=0)finishAnswer({answer:"",points:0,tier:"Missed"});
 }
 
-let explorerIndex=0,explorerPage=0;
+let explorerIndex=0,explorerPage=0,censusData=null,censusPending=false;
 const EXPLORER_PAGE_SIZE=18;
 function explorerRows(question,query,order){
   const q=normalizeAnswer(query),rankQuery=String(query).trim().match(/^#(\d+)$/);
@@ -2091,6 +2101,7 @@ function explorerRows(question,query,order){
   const cmp=order==="common"?(a,b)=>a.points-b.points||a.rank-b.rank:order==="rank"?(a,b)=>a.rank-b.rank:order==="name"?(a,b)=>a.answer.localeCompare(b.answer):(a,b)=>b.points-a.points||b.recognition-a.recognition||a.rank-b.rank;
   return rows.sort(cmp);
 }
+function censusCell(row){const round=censusData?.rounds?.[explorerIndex];if(!round||round.total<10)return "";const count=round.answers.find(a=>a.key===normalizeAnswer(row.answer))?.count||0;return `<td class="gg-census-cell">${count} <small>(${Math.round(count/round.total*100)}%)</small></td>`;}
 function renderExplorer(){
   if(state.phase!=="finished")return;
   const q=board[explorerIndex];if(!q)return;
@@ -2100,13 +2111,15 @@ function renderExplorer(){
   el("ggExplorerAdvance").textContent="Review question "+(explorerIndex+2)+" →";
   el("ggExplorerPrompt").textContent=q.prompt;
   const result=state.results[explorerIndex];
+  const showCensus=(censusData?.rounds?.[explorerIndex]?.total||0)>=10;
+  el("ggCensusColumn").hidden=!showCensus;
   el("ggExplorerMine").textContent=result?.answer?"Your answer: "+result.answer+" · "+result.points+" pts":"You did not answer this question.";
   const all=[...scorePool(q.answers).values()],max=Math.max(...all.map(r=>r.points));
   el("ggExplorerStats").textContent=all.length.toLocaleString()+" valid answers · Highest available score: "+max;
   const matching=explorerRows(q,el("ggExplorerSearch").value,el("ggExplorerSort").value);
   const pages=Math.max(1,Math.ceil(matching.length/EXPLORER_PAGE_SIZE));explorerPage=Math.max(0,Math.min(pages-1,explorerPage));
   const visible=matching.slice(explorerPage*EXPLORER_PAGE_SIZE,(explorerPage+1)*EXPLORER_PAGE_SIZE);
-  el("ggExplorerRows").innerHTML=visible.length?visible.map(r=>`<tr class="${normalizeAnswer(result?.answer)===normalizeAnswer(r.answer)?"gg-own-answer":""}"><td><b>${escape(r.answer)}</b>${normalizeAnswer(result?.answer)===normalizeAnswer(r.answer)?'<small class="gg-own-tag">Your answer</small>':""}</td><td>#${r.rank.toLocaleString()}</td><td><span class="gg-score-chip" data-tier="${escape(r.tier)}">${r.points}</span><small class="gg-row-tier">${escape(r.tier)}</small></td></tr>`).join(""):'<tr><td colspan="3" class="gg-no-answers">No matching answers.</td></tr>';
+  el("ggExplorerRows").innerHTML=visible.length?visible.map(r=>`<tr class="${normalizeAnswer(result?.answer)===normalizeAnswer(r.answer)?"gg-own-answer":""}"><td><b>${escape(r.answer)}</b>${normalizeAnswer(result?.answer)===normalizeAnswer(r.answer)?'<small class="gg-own-tag">Your answer</small>':""}</td><td>#${r.rank.toLocaleString()}</td><td><span class="gg-score-chip" data-tier="${escape(r.tier)}">${r.points}</span><small class="gg-row-tier">${escape(r.tier)}</small></td>${censusCell(r)}</tr>`).join(""):`<tr><td colspan="${showCensus?4:3}" class="gg-no-answers">No matching answers.</td></tr>`;
   el("ggExplorerCount").textContent=matching.length?`${explorerPage*EXPLORER_PAGE_SIZE+1}–${Math.min(matching.length,(explorerPage+1)*EXPLORER_PAGE_SIZE)} of ${matching.length.toLocaleString()} answers`:"0 answers";
   el("ggExplorerPage").textContent=(explorerPage+1)+" / "+pages;
   el("ggExplorerPrev").disabled=explorerPage===0;el("ggExplorerNext").disabled=explorerPage>=pages-1;
@@ -2115,6 +2128,25 @@ el("ggExplorerAdvance").addEventListener("click",()=>{if(state.phase!=="finished
 for(const [id,event] of [["ggExplorerSearch","input"],["ggExplorerSort","change"]])el(id).addEventListener(event,()=>{explorerPage=0;renderExplorer();});
 el("ggExplorerPrev").addEventListener("click",()=>{explorerPage--;renderExplorer();});
 el("ggExplorerNext").addEventListener("click",()=>{explorerPage++;renderExplorer();});
+
+
+el("ggCensusSend").addEventListener("click",async()=>{
+  if(state.phase!=="finished"||censusPending)return;
+  censusPending=true;const boardDay=day,button=el("ggCensusSend"),status=el("ggCensusStatus");button.disabled=true;
+  try{
+    const auth=await import("/auth.js"),token=await auth.accessToken();
+    if(!token){status.textContent="Sign in using the account button, then contribute your answers.";return;}
+    status.textContent="Submitting your answers…";
+    const response=await fetch("/api/galactigillion/census",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({day:boardDay,revision:boardRevision(boardDay),answers:state.results.map(r=>r.answer||null)})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"Census is not available yet.");
+    if(boardDay!==day)return;
+    censusData=data;
+    status.textContent=data.participants+" player"+(data.participants===1?"":"s")+" contributed. "+(data.participants<10?"At least 10 are needed to display statistics.":"See community answer frequencies below when at least 10 valid answers were submitted for a question.");
+    button.textContent="Refresh census";renderExplorer();
+  }catch(error){status.textContent=error.message||"Unable to submit census.";}
+  finally{censusPending=false;button.disabled=false;}
+});
 
 el("ggStart").addEventListener("click",()=>{if(state.phase==="ready"&&board.length===7)startQuestion();});
 el("ggForm").addEventListener("submit",e=>{e.preventDefault();if(state.phase!=="question")return;if(Date.now()>=state.deadline){tick();return;}const input=el("ggAnswer").value.trim();if(!normalizeAnswer(input)){el("ggFeedback").textContent="Type an answer first.";return;}const result=rarityScore(board[state.index].answers,input);if(!result){el("ggFeedback").textContent="Not recognized for this prompt. Try another answer.";return;}finishAnswer(result);});
