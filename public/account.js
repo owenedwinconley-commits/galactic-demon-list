@@ -252,7 +252,7 @@ function showCardDetails(id) {
   const description = isSpecial
     ? name + " is a special unranked collectible in the Grandpa Demon collection. It does not occupy a position on the ranked list."
     : name + " is ranked #" + card.position + " on The Galactic Demon List" + (info?.by ? ", created by " + info.by : "") + (info?.ver ? " and verified by " + info.ver : "") + ".";
-  const rows = [["Rarity",rarity],["Variant",card.isHolo?"Holo":"Standard"],["Rank",isSpecial?"Unranked":positionLabel(card.position)],["Drop odds per card",odds>0?"≈ 1 in "+odds.toLocaleString():"Unknown"],["Drop chance",odds>0?(100/odds).toPrecision(4)+"% (approx.)":"Unknown"],["Points per pull",Number(card.points||0).toLocaleString()],["Copies owned",Number(saved?.copies??card.copies??1).toLocaleString()],["Creator",info?.by||"Not listed"],["Verifier",info?.ver||"Not listed"],["Level ID",info?.id||"Not listed"],["Length",info?.len||"Not listed"]];
+  const rows = [["Rarity",rarity],["Variant",card.isHolo?"Holo · 10× points":"Standard"],["Rank",isSpecial?"Unranked":positionLabel(card.position)],["Drop odds per card",odds>0?"≈ 1 in "+odds.toLocaleString():"Unknown"],["Drop chance",odds>0?(100/odds).toPrecision(4)+"% (approx.)":"Unknown"],["Points per pull",Number(card.points||0).toLocaleString()],["Copies owned",Number(saved?.copies??card.copies??1).toLocaleString()],["Creator",info?.by||"Not listed"],["Verifier",info?.ver||"Not listed"],["Level ID",info?.id||"Not listed"],["Length",info?.len||"Not listed"]];
   target.innerHTML = `<p class="gacha-kicker">Card details</p><h2 class="h" id="gCardDetailTitle">${escapeHtml(name)}</h2>${rarityMarkup(rarity)} ${card.isHolo ? '<span class="note">✦ Holo edition</span>' : ""}${cardThumbMarkup(key,name)}<p class="note">${escapeHtml(description)}</p><dl class="binder-detail-stats">${rows.map(([label,value])=>`<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>`;
   if(!dialog.open)dialog.showModal();
 }
@@ -269,6 +269,7 @@ function renderCollection() {
   renderPackWallet();
 
   renderBinder();
+  updateTradeForm();
 
   const recent = collection.recentPulls ?? [];
   document.getElementById("gRecentPulls").innerHTML = recent.length
@@ -283,7 +284,7 @@ function applyOdds(data) {
   const rankedCount = Number(data.rankedCount).toLocaleString();
   const totalCount = data.levels.length.toLocaleString();
   document.getElementById("gPoolCount").textContent = `${rankedCount} ranked · ${totalCount} levels · ${(data.levels.length * 2).toLocaleString()} card variants`;
-  document.getElementById("gOddsTotal").textContent = `Ranked pool ${((data.rankedProbability || 0) * 100).toFixed(4)}% · Grandpa Demon pool ${((data.top0Probability || 0) * 100).toFixed(4)}% · Holo: 10% per card.`;
+  document.getElementById("gOddsTotal").textContent = `Ranked pool ${((data.rankedProbability || 0) * 100).toFixed(4)}% · Grandpa Demon pool ${((data.top0Probability || 0) * 100).toFixed(4)}% · Holo: 10% per card · 10× points.`;
 }
 
 async function api(path, options = {}) {
@@ -300,6 +301,106 @@ async function api(path, options = {}) {
     throw error;
   }
   return body;
+}
+
+
+const tradeEl=id=>document.getElementById(id);
+let tradeTargets=[], tradeTargetCards=[], tradeBusy=false, tradeSearchVersion=0;
+function tradeStatus(text,error=false){const el=tradeEl("gTradeStatus");if(el){el.textContent=text;el.classList.toggle("trade-error",error);}}
+function tradeCardLabel(c){return (c.levelName||c.name||"Unknown card")+" · "+(c.isHolo?"Holo":"Standard")+" · "+Number(c.points||0).toLocaleString()+" pts"+(c.copies?" · ×"+c.copies:"");}
+function fillTradeSelect(el,cards,placeholder){
+  if(!el)return;
+  const selected=el.value;
+  el.replaceChildren(new Option(placeholder,""));
+  for(const card of [...cards].sort((a,b)=>Number(b.points||0)-Number(a.points||0)))el.add(new Option(tradeCardLabel(card),card.tradeKey||cardIdentity(card)));
+  if([...el.options].some(o=>o.value===selected))el.value=selected;
+}
+function updateTradeForm(){
+  if(!tradeEl("gTradeBody"))return;
+  tradeEl("gTradeBody").hidden=!currentUser;
+  tradeEl("gTradeSignIn").hidden=!!currentUser;
+  fillTradeSelect(tradeEl("gTradeGive"),currentUser?collection.cards||[]:[],"Choose your card");
+  tradeEl("gTradeSend").disabled=tradeBusy||!currentUser;
+}
+function resetTradeUI(){
+  tradeSearchVersion++;
+  tradeTargets=[];tradeTargetCards=[];
+  if(!tradeEl("gTradeBody"))return;
+  tradeEl("gTradePlayer").replaceChildren(new Option("Choose a player",""));
+  fillTradeSelect(tradeEl("gTradeWant"),[],"Choose their card");
+  tradeEl("gTradeOffers").replaceChildren();
+  tradeEl("gTradeSearch").value="";
+  tradeStatus("");
+}
+async function findTradePlayers(){
+  const query=tradeEl("gTradeSearch").value.trim(),version=++tradeSearchVersion,owner=currentUser?.id;
+  if(!query||!owner){tradeStatus("Enter a player's display name.");return;}
+  tradeStatus("Searching…");
+  try{
+    const data=await api("/api/trades/players?q="+encodeURIComponent(query));
+    if(version!==tradeSearchVersion||owner!==currentUser?.id)return;
+    tradeTargets=data.players||[];
+    tradeEl("gTradePlayer").replaceChildren(new Option("Choose a player",""),...tradeTargets.map(p=>new Option(p.name,p.id)));
+    tradeTargetCards=[];fillTradeSelect(tradeEl("gTradeWant"),[],"Choose their card");
+    tradeStatus(tradeTargets.length?"Select a player to view their collection.":"No matching players with cards.");
+  }catch(error){if(version===tradeSearchVersion)tradeStatus(error.message,true);}
+}
+async function selectTradePlayer(){
+  const id=tradeEl("gTradePlayer").value,version=++tradeSearchVersion,owner=currentUser?.id;
+  tradeTargetCards=[];fillTradeSelect(tradeEl("gTradeWant"),[],"Choose their card");
+  if(!id)return;
+  tradeStatus("Loading collection…");
+  try{
+    const data=await api("/api/trades/cards?player="+encodeURIComponent(id));
+    if(version!==tradeSearchVersion||owner!==currentUser?.id||tradeEl("gTradePlayer").value!==id)return;
+    tradeTargetCards=data.cards||[];
+    fillTradeSelect(tradeEl("gTradeWant"),tradeTargetCards,"Choose their card");
+    tradeStatus(tradeTargetCards.length?"Choose one card from each collection.":"This player has no available cards.");
+  }catch(error){if(version===tradeSearchVersion)tradeStatus(error.message,true);}
+}
+async function loadTrades(){
+  const owner=currentUser?.id,box=tradeEl("gTradeOffers");
+  if(!owner||!box)return;
+  try{
+    const data=await api("/api/trades");
+    if(owner!==currentUser?.id)return;
+    const trades=data.trades||[];
+    box.innerHTML=trades.length?trades.map(t=>{
+      const incoming=t.direction==="incoming", pending=t.status==="pending";
+      const give=incoming?t.requested:t.offered,receive=incoming?t.offered:t.requested;
+      return `<article class="trade-offer"><div class="trade-heading"><b>${escapeHtml(t.player)}</b><span>${incoming?"Incoming":"Outgoing"} · ${escapeHtml(t.status)}</span></div><div class="trade-swap"><div><small>You give</small><b>${escapeHtml(give?tradeCardLabel(give):"Unavailable card")}</b></div><div><small>You receive</small><b>${escapeHtml(receive?tradeCardLabel(receive):"Unavailable card")}</b></div></div>${pending?`<div class="trade-actions">${incoming?`<button type="button" class="pri" data-trade-action="accept" data-trade-id="${escapeHtml(t.id)}">Accept</button><button type="button" data-trade-action="decline" data-trade-id="${escapeHtml(t.id)}">Decline</button>`:`<button type="button" data-trade-action="cancel" data-trade-id="${escapeHtml(t.id)}">Cancel offer</button>`}</div>`:""}</article>`;
+    }).join(""):'<p class="gacha-empty">No trade offers yet.</p>';
+  }catch(error){if(owner===currentUser?.id)tradeStatus(error.message,true);}
+}
+async function sendTrade(){
+  if(tradeBusy||!currentUser)return;
+  const recipient=tradeEl("gTradePlayer").value,offered=tradeEl("gTradeGive").value,requested=tradeEl("gTradeWant").value;
+  if(!recipient||!offered||!requested){tradeStatus("Select a player and both cards.",true);return;}
+  if(offered===requested){tradeStatus("Choose two different card variants.",true);return;}
+  const owner=currentUser.id;
+  tradeBusy=true;updateTradeForm();
+  try{
+    await api("/api/trades",{method:"POST",body:JSON.stringify({recipient,offered,requested})});
+    if(owner!==currentUser?.id)return;
+    tradeStatus("Offer sent. Your cards stay yours until the other player accepts.");
+    await loadTrades();
+  }catch(error){if(owner===currentUser?.id)tradeStatus(error.message,true);}
+  finally{tradeBusy=false;updateTradeForm();}
+}
+async function actOnTrade(event){
+  const button=event.target.closest("[data-trade-action]");
+  if(!button||tradeBusy||!currentUser)return;
+  const action=button.dataset.tradeAction,owner=currentUser.id;
+  if(action==="accept"&&!window.confirm("Accept this exchange? Both cards will be transferred immediately."))return;
+  tradeBusy=true;button.disabled=true;updateTradeForm();
+  try{
+    await api("/api/trades/"+encodeURIComponent(button.dataset.tradeId),{method:"POST",body:JSON.stringify({action})});
+    if(owner!==currentUser?.id)return;
+    tradeStatus(action==="accept"?"Trade completed! Your binder and points have been updated.":action==="decline"?"Offer declined.":"Offer cancelled.");
+    await Promise.all([loadTrades(),loadCollection(),loadLeaderboard()]);
+    if(tradeEl("gTradePlayer").value)await selectTradePlayer();
+  }catch(error){if(owner===currentUser?.id){tradeStatus(error.message,true);await loadTrades();}}
+  finally{tradeBusy=false;button.disabled=false;updateTradeForm();}
 }
 
 const leaderboardList = document.getElementById("gLeaderboard");
@@ -357,10 +458,12 @@ function updateAuthView() {
 }
 
 async function syncUser(user) {
-  if(currentUser?.id !== user?.id){latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();}
+  if(currentUser?.id !== user?.id){resetTradeUI();latestDraws=[];latestPackCount=0;showAllPulls=false;renderLatestPulls();document.getElementById("gCardDialog")?.close();}
   currentUser = user ?? null;
   updateAuthView();
   await loadCollection();
+  updateTradeForm();
+  if(currentUser&&tradeEl("gTradePanel")?.open)void loadTrades();
   setMessage(document.getElementById("gGachaMessage"), currentUser
     ? "Packs, cards, and progress are saved to your account."
     : "Sign in to store packs, save cards, and track cleared levels.");
@@ -481,6 +584,14 @@ document.getElementById("gSignOut").addEventListener("click", async () => {
   finally { setBusy(false); updateAuthView(); }
 });
 accountButton.addEventListener("click", openAuth);
+tradeEl("gTradeSignIn")?.addEventListener("click",openAuth);
+tradeEl("gTradeFind")?.addEventListener("click",findTradePlayers);
+tradeEl("gTradeSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findTradePlayers();}});
+tradeEl("gTradePlayer")?.addEventListener("change",selectTradePlayer);
+tradeEl("gTradeSend")?.addEventListener("click",sendTrade);
+tradeEl("gTradeRefresh")?.addEventListener("click",()=>{void Promise.all([loadTrades(),loadCollection(),loadLeaderboard()]);});
+tradeEl("gTradeOffers")?.addEventListener("click",actOnTrade);
+tradeEl("gTradePanel")?.addEventListener("toggle",()=>{if(tradeEl("gTradePanel").open&&currentUser){void loadTrades();updateTradeForm();}});
 document.getElementById("gBinderSearch")?.addEventListener("input", renderBinder);
 document.getElementById("gPullMore")?.addEventListener("click",()=>{showAllPulls=!showAllPulls;renderLatestPulls();});
 document.getElementById("gBinderVariant")?.addEventListener("change", renderBinder);
