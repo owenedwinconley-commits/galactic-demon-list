@@ -19,10 +19,12 @@ assert.equal(new Set(markupIds).size,markupIds.length,"Duplicate element ID");
 for(const m of html.matchAll(/<script(?: id="[^"]+")?>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 
 const inline=html.match(/<script id="ggInlineGame">([\s\S]*?)<\/script>/)[1];
-assert.match(inline,/import\("\/galactigillion\.js\?v=shared-core1"\)/);
+assert.match(inline,/import\("\/galactigillion\.js\?v=shared-core2"\)/);
 const client=await import("../public/galactigillion.js");
 const server=await import("../src/galactigillion.js");
 assert.equal(client.dailyBoard,server.dailyBoard,"Client and Worker must use identical scoring code");
+assert.equal(client.boardRevision("2026-12-07"),6,"Existing board revision changed");
+assert.equal(client.boardRevision("2026-12-08"),7,"New board revision missing");
 const serverScorePool=client.scorePool;
 const winners=new Set();
 for(let i=3;i<38;i++){
@@ -37,11 +39,15 @@ for(let i=3;i<38;i++){
     assert.ok([...client.scorePool(q.answers).values()].every(r=>[10,30,60,85,100].includes(r.points)),"Unexpected rarity score: "+day);
     assert.deepEqual([...client.scorePool(q.answers).values()].map(r=>[r.answer,r.points]),[...serverScorePool(backend[j].answers).values()].map(r=>[r.answer,r.points]),"Client/server scores mismatch");
     roundWinners.push(correct[0].answer);
-    if(i<=7)winners.add(correct[0].answer);
+    if(i<=14)winners.add(correct[0].answer);
+    if(i>=8&&i<=14){
+      const scores=[...client.scorePool(q.answers).values()];
+      assert.ok(scores.length>=12&&scores.some(r=>r.points===10),"No accessible answer: "+day);
+    }
   }
   assert.equal(new Set(roundWinners).size,7,"Repeated jackpot: "+day);
 }
-assert.equal(winners.size,35,"Repeated curated jackpot");
+assert.equal(winners.size,84,"Repeated curated jackpot");
 const worker=fs.readFileSync("src/worker.js","utf8");
 const dataCode=worker.slice(worker.indexOf("const topZero ="),worker.indexOf("function json("));
 const {full:odds,compact}=new Function("archive",dataCode+"\nreturn {full:JSON.parse(oddsBody),compact:JSON.parse(compactOddsBody)};")(archive);

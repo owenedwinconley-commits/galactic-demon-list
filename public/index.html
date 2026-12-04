@@ -2358,7 +2358,7 @@ window.addEventListener("gll:tab",startWhenVisible);startWhenVisible();
 <script id="ggInlineGame">
 (function(){
 async function init(){try {
-const {dailyBoard,normalizeAnswer,boardRevision,scorePool,rarityScore}=await import("/galactigillion.js?v=shared-core1");
+const {dailyBoard,normalizeAnswer,boardRevision,scorePool,rarityScore}=await import("/galactigillion.js?v=shared-core2");
 const root=document.getElementById("galactigillion"),el=id=>document.getElementById(id);
 const rows=window.GLLArchive.getRawArchive().ranked;
 const RESET=3*60*60*1000,LIMIT=30000,KEY="galactigillion-daily-v1",currentDay=()=>new Date(Date.now()-RESET).toISOString().slice(0,10);
