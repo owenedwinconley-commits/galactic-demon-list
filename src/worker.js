@@ -427,7 +427,7 @@ async function handle(request,env) {
       ELSE COALESCE((SELECT SUM(COALESCE(json_extract(?, '$."' || json_extract(c.value,'$.levelKey') || '"') * CASE WHEN json_extract(c.value,'$.isFullArt')=1 THEN 100 WHEN json_extract(c.value,'$.isHolo')=1 THEN 10 ELSE 1 END,json_extract(c.value,'$.points'),0) * COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0)
       END AS current_points
        , COALESCE((SELECT SUM(COALESCE(json_extract(c.value,'$.copies'),1)) FROM json_each(players.state,'$.cards') AS c),0) AS current_cards
-      FROM players WHERE pulls>0 ORDER BY current_points DESC,user_id ASC LIMIT 25`).bind(POINTS_MODEL,pointsByKeyJson).all();
+      FROM players WHERE pulls>0 AND lower(trim(COALESCE(display_name,''))) <> CAST(X'6f77656e20636f6e6c6579' AS TEXT) ORDER BY current_points DESC,user_id ASC LIMIT 25`).bind(POINTS_MODEL,pointsByKeyJson).all();
     return json({players:results.map((r,i)=>({rank:i+1,name:r.display_name,points:r.current_points,cards:r.current_cards}))});
   }
   const user=await identity(request,env);
