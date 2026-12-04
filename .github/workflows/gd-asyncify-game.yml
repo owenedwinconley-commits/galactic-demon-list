@@ -52,14 +52,8 @@ jobs:
           setup = """<script>
           window.__CDN_BASE = location.origin + '/';
           window.nativeFetch = window.fetch.bind(window);
-          let dataPromise;
-          window.__loadMergedData = () => dataPromise ||= fetch('/gd_web.data').then(r => {
-            if (!r.ok) throw Error('Local game data HTTP ' + r.status);
-            return r.blob();
-          }).then(blob => {
-            if (window.forceDataDone) window.forceDataDone();
-            return blob;
-          });
+          // The engine loader fetches all 16 chunks itself. Do not prefetch another copy.
+          window.__loadMergedData = () => Promise.resolve();
           window.__loadMergedWasm = async () => {
             const r = await fetch('/gd_web.wasm');
             if (!r.ok) throw Error('Local WASM HTTP ' + r.status);
@@ -71,12 +65,31 @@ jobs:
           s = s.replace("if (p.endsWith('.data')) return p;", "if (p.endsWith('.data')) return '/' + p;")
           p.write_text(s)
           PY
-          rm -f /tmp/gd-test/original.wasm /tmp/gd-test/original.js
+          python <<'PY'
+          from pathlib import Path
+          import hashlib
+          root = Path('/tmp/gd-test')
+          source = root / 'gd_web.data'
+          size = source.stat().st_size
+          assert size == 314500859, size
+          chunk_size = (size + 15) // 16
+          digest = hashlib.sha256()
+          with source.open('rb') as f:
+              for i in range(1, 17):
+                  data = f.read(chunk_size)
+                  assert data, i
+                  (root / f'gd_web.data.part{i}').write_bytes(data)
+                  digest.update(data)
+              assert not f.read(1)
+          assert digest.hexdigest() == '97046fc16efe6b5c5acbcfbb75886d0164ea11612cdffc8809f121ffb3866536'
+          print('Verified all 16 game-data chunks, preserving every original byte.')
+          PY
+          rm -f /tmp/gd-test/original.wasm /tmp/gd-test/original.js /tmp/gd-test/gd_web.data
       - name: Test full game with JSPI explicitly disabled
         run: |
           python -m http.server 8765 --bind 127.0.0.1 --directory /tmp/gd-test >/tmp/gd-http.log 2>&1 &
           server=$!
-          trap 'kill "$server" || true' EXIT
+          trap 'tail -n 60 /tmp/gd-http.log; kill "$server" || true' EXIT
           cd /tmp/gd-test-tools
           node --input-type=module <<'JS'
           import {chromium} from 'playwright';
@@ -84,7 +97,13 @@ jobs:
           try {
             const page = await browser.newPage({viewport:{width:1280,height:720}});
             const failures = [];
-            page.on('pageerror', e => {failures.push(String(e)); console.log('PAGE ERROR',String(e));});
+            let rejectFatal;
+            const fatal = new Promise((_, reject) => { rejectFatal = reject; });
+            fatal.catch(() => {});
+            page.on('pageerror', e => {failures.push(String(e)); console.log('PAGE ERROR',String(e)); rejectFatal(e);});
+            page.on('response', res => {
+              if (res.status() >= 400 && /gd_web\.(data\.part\d+|wasm|js)(\?|$)/.test(res.url())) rejectFatal(Error('Game asset HTTP ' + res.status() + ': ' + res.url()));
+            });
             page.on('console', msg => { if (['error','warning'].includes(msg.type()) || /gd_boot|worker|frames|wasm|abort/i.test(msg.text())) console.log('BROWSER',msg.type(),msg.text().slice(0,400)); });
             // All external requests blocked; test only the downloaded, verified files.
             await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8765/') ? route.continue() : route.abort());
@@ -94,15 +113,15 @@ jobs:
             await page.goto('http://127.0.0.1:8765/?debug&noauto',{waitUntil:'domcontentloaded'});
             await page.evaluate(() => {if (typeof WebAssembly.Suspending !== 'undefined' || typeof WebAssembly.promising !== 'undefined') throw Error('JSPI must be disabled'); gdStart();});
             try {
-              await page.waitForFunction(() => {
+              await Promise.race([fatal, page.waitForFunction(() => {
                 try { return !!window.__gdRuntimeReady && Module._gd_frames_get() >= 10; } catch { return false; }
-              }, null, {timeout:180000});
+              }, null, {timeout:180000})]);
               const before = await page.evaluate(() => Module._gd_frames_get());
               await page.waitForFunction(before => Module._gd_frames_get() > before + 10,before,{timeout:15000});
               if (failures.length) throw Error('Page errors: ' + failures.join('; '));
               console.log('Full game frame counter advances with JSPI disabled.');
             } catch(e) {
-              console.log('Startup diagnostics:', await page.evaluate(() => ({ready:!!window.__gdRuntimeReady,overlay:document.getElementById('errOverlay')?.textContent,frames:(()=>{try{return Module._gd_frames_get()}catch{return null}})(),body:document.body.innerText.slice(-2500)})));
+              console.log('Startup diagnostics:', await page.evaluate(() => ({ready:!!window.__gdRuntimeReady,overlay:document.getElementById('errOverlay')?.textContent,frames:(()=>{try{return window.__gdRuntimeReady ? Module._gd_frames_get() : null}catch{return null}})(),body:document.body.innerText.slice(-2500)})));
               throw e;
             }
           } finally { await browser.close(); }
