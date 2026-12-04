@@ -928,7 +928,14 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll .thumb-fallback small{font-size:10px}
 #gll .grid.one{max-width:1450px}
 #gll[data-active-tab="bulletin"] .grid.one{max-width:1350px}
-#gll[data-active-tab="galactigillion"] .ticker{display:none}
+#gll[data-active-tab="galactigillion"] .ticker,#gll[data-active-tab="play"] .ticker{display:none}
+#gll #gPlayPort{width:100%;max-width:1120px;min-width:0;margin:auto;display:grid;gap:12px}
+#gll .play-port-frame{width:100%;aspect-ratio:16/9;min-height:320px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#070b11;box-shadow:0 8px 32px #0005}
+#gll .play-port-frame iframe{display:block;width:100%;height:100%;border:0;background:#070b11}
+#gll .play-port-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#gll .play-port-actions a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+#gll #gPlayPort .note{margin:0}
+@media(max-width:650px){#gll .play-port-frame{min-height:300px;border-radius:9px}}
 @media(max-width:880px){
 #gll #gDetail{display:none;position:fixed;bottom:0;left:0;right:0;top:auto;max-height:75dvh;z-index:15;border-radius:17px 17px 0 0;padding:18px;box-shadow:0 -12px 70px #0009;overflow:auto}
 #gll.detail-open #gDetail:not([hidden]){display:block}
@@ -1120,6 +1127,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       <button data-t="list" aria-pressed="true">Levels</button>
       <button data-t="gacha" aria-pressed="false">Gacha</button>
       <button data-t="galactigillion" aria-pressed="false">Galactigillion</button>
+      <button type="button" data-t="play" aria-pressed="false">Play GD</button>
       <button data-t="bulletin" aria-pressed="false">Bulletin</button>
       <button data-t="credits" aria-pressed="false">Credits</button>
       </nav>
@@ -1210,6 +1218,13 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
           <section id="ggResults" class="gg-stage gg-results" hidden><p class="gacha-kicker">Daily run complete</p><h2>Final score</h2><strong id="ggFinal">0 / 700</strong><p>Come back tomorrow for a different board.</p><button type="button" class="pri gg-main-button" id="ggShare">Share result</button><pre id="ggShareText" hidden></pre><div class="gg-census"><h3>Community rarity census</h3><p>Help us understand which answers players really choose. Sign in and optionally contribute your seven answers. One submission per account each day; only aggregate counts are displayed once enough players participate.</p><button type="button" id="ggCensusSend">Contribute my answers</button><p id="ggCensusStatus" role="status" aria-live="polite"></p></div><div id="ggBreakdown" class="gg-breakdown"><div class="gg-explorer-heading"><h3>Answer explorer</h3><p>Review the answers in order, starting with question 1.</p></div><div class="gg-question-tabs" id="ggQuestionTabs" aria-label="Question review progress"></div><div class="gg-explorer-panel"><p class="gacha-kicker" id="ggExplorerStep">Question 1 of 7</p><h3 id="ggExplorerPrompt"></h3><p id="ggExplorerMine" class="gg-mine"></p><p id="ggExplorerStats" class="gg-explorer-stats"></p><div class="gg-explorer-tools"><input id="ggExplorerSearch" type="search" placeholder="Search answers or #rank…" aria-label="Search accepted answers"><select id="ggExplorerSort" aria-label="Sort accepted answers"><option value="rare">Rarest first</option><option value="common">Most common first</option><option value="rank">Demon rank</option><option value="name">Alphabetical</option></select></div><div class="gg-explorer-table-wrap"><table class="gg-explorer-table"><thead><tr><th scope="col">Accepted answer</th><th scope="col">Rank</th><th scope="col">Points</th><th scope="col" id="ggCensusColumn" hidden>Players</th></tr></thead><tbody id="ggExplorerRows"></tbody></table></div><div class="gg-explorer-footer"><span id="ggExplorerCount"></span><div><button type="button" id="ggExplorerPrev">Previous page</button><span id="ggExplorerPage">1 / 1</span><button type="button" id="ggExplorerNext">Next page</button></div></div><div class="gg-review-advance"><button type="button" class="pri" id="ggExplorerAdvance">Review question 2 →</button></div></div></div></section>
           <p class="gg-credit">An original Galactic Demon List daily challenge, inspired by <a href="https://dashllion.com/" target="_blank" rel="noopener noreferrer">Dashllion</a> by miLt. Independent and not affiliated with the original game.</p>
         </div>
+      </section>
+      <section data-v="play" id="gPlayPort" hidden aria-labelledby="gPlayPortTitle">
+        <header class="list-heading"><div><span class="eyebrow">Galactic arcade / Webport</span><h2 id="gPlayPortTitle">Geometry Dash</h2></div><p>Browser edition</p></header>
+        <div class="play-port-frame" id="gPlayFrameBox"><iframe id="gPlayFrame" title="Geometry Dash webport hosted by Lollipop on itch.io" data-src="https://theblehlollipop.itch.io/geometry-dash-webport" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <div class="play-port-actions"><button type="button" id="gPlayFullscreen">Fullscreen</button><a href="https://theblehlollipop.itch.io/geometry-dash-webport" target="_blank" rel="noopener noreferrer">Open original game on itch.io ↗</a></div>
+        <p class="note" id="gPlayStatus" role="status">Select Run game in the player. If your browser blocks the embed, use the original game link. Save or quit in-game before switching tabs; leaving Play GD unloads the player.</p>
+        <p class="note">Geometry Dash by RobTop Games. Unofficial webport based on Bog’s work, hosted by Lollipop on itch.io. Independent of the Galactic Demon List.</p>
       </section>
       <section data-v="bulletin" id="bulletin" hidden>
         <div class="panel">
@@ -1882,6 +1897,9 @@ function showTab(tab){
   $("#gDetail").hidden=tab!=="list";$("#gGrid").className=tab==="list"?"grid":"grid one";
   if(tab==="list"&&archiveDirty&&dataLoaded){renderRows();renderDetail()}
   if(tab==="bulletin")ensureBulletin();
+  var gameFrame=$("#gPlayFrame");
+  if(tab==="play"){if(!gameFrame.hasAttribute("src"))gameFrame.setAttribute("src",gameFrame.dataset.src);}
+  else if(gameFrame.hasAttribute("src"))gameFrame.removeAttribute("src");
   window.dispatchEvent(new Event("gll:tab"));
 }
 if(location.pathname.replace(/\/+$/,"")==="/gacha")showTab("gacha");
@@ -1926,14 +1944,21 @@ function followBulletinLink(){
   }
   else if(/^#level-\d+$/.test(location.hash)){var id=location.hash.slice(7);archiveReady.then(function(){var i=L.findIndex(function(l){return l.id===id});if(i>=0)openLevel(i,true)})}
   else if(location.hash==="#credits")showTab("credits");
+  else if(location.hash==="#play")showTab("play");
   else if(!$("#bulletin").hidden){showTab("list")}
 }
 window.addEventListener("popstate",function(){
-  if(isBulletinHash()||location.hash==="#credits"||/^#level-\d+$/.test(location.hash)){followBulletinLink();return}
+  if(isBulletinHash()||location.hash==="#credits"||location.hash==="#play"||/^#level-\d+$/.test(location.hash)){followBulletinLink();return}
   showTab(location.pathname.replace(/\/+$/,"")==="/galactigillion"?"galactigillion":location.pathname.replace(/\/+$/,"")==="/gacha"?"gacha":"list");
 });
 root.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
+  if(b.id==="gPlayFullscreen"){
+    var frame=$("#gPlayFrame"),status=$("#gPlayStatus");
+    if(frame.requestFullscreen){frame.requestFullscreen().catch(function(){status.textContent="Fullscreen is unavailable in this browser. Use the original itch.io link to play fullscreen.";});}
+    else if(frame.webkitRequestFullscreen){try{frame.webkitRequestFullscreen();}catch(e){status.textContent="Fullscreen is unavailable. Open the original game on itch.io.";}}
+    else status.textContent="Fullscreen is unavailable. Open the original game on itch.io.";
+    return}
   if(b.id==="gDetailClose"){root.classList.remove("detail-open");$('.row[aria-current="true"]')?.focus({preventScroll:true});return}
   if(b.id==="gResetFilters"){resetArchiveFilters();renderRows();return}
   if(b.id==="gCheckLevelSource"){void checkLiveLevelSource();return}
@@ -1952,6 +1977,7 @@ root.addEventListener("click",function(e){
     else if(["/gacha","/gacha/","/galactigillion","/galactigillion/","/login","/signup"].includes(location.pathname))history.pushState(history.state,"","/"+location.search);
     if(b.dataset.t==="bulletin"&&!isBulletinHash()){location.hash=$("#gBulletinTwitter").hidden?($("#gBulletinFuture").hidden?"bulletin":"bulletin-future"):"bulletin-twitter"}
     else if(b.dataset.t==="credits"){history.pushState(history.state,"",location.pathname+location.search+"#credits")}
+    else if(b.dataset.t==="play"){if(location.hash!=="#play")history.pushState(history.state,"",location.pathname+location.search+"#play")}
     else if(b.dataset.t!=="bulletin"&&location.hash){history.pushState(history.state,"",location.pathname+location.search)}
     if(b.dataset.t!=="list")window.scrollTo({top:0,behavior:"auto"});
     return}
