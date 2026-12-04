@@ -1,0 +1,114 @@
+name: Experimental GD full-engine startup
+on:
+  push:
+    branches: ['experiments/gd-asyncify']
+    paths: ['.github/workflows/gd-asyncify-game.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download and verify test inputs
+        run: |
+          mkdir -p /tmp/gd-test
+          cd /tmp/gd-test
+          base=https://media.githubusercontent.com/media/kitbodega/gd-webport-archive/main
+          curl -fL --retry 2 "$base/gd_web.wasm" -o original.wasm
+          curl -fL --retry 2 "$base/gd_web.js" -o original.js
+          curl -fL --retry 2 "$base/gd_web.data" -o gd_web.data
+          curl -fL --retry 2 https://raw.githubusercontent.com/kitbodega/gd-webport-archive/main/index.html -o index.html
+          echo '1f653f35a7fae2a5806fb17a75fc0c72a9704d7d88cd90be57f4845b82f23d0d  original.wasm' | sha256sum -c -
+          echo '97046fc16efe6b5c5acbcfbb75886d0164ea11612cdffc8809f121ffb3866536  gd_web.data' | sha256sum -c -
+      - name: Install Binaryen and browser test tooling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo WebAssembly/binaryen --pattern '*x86_64-linux.tar.gz'
+          tar -xzf ./*x86_64-linux.tar.gz
+          tool="$(find "$PWD" -type f -path '*/bin/wasm-opt' -print -quit)"
+          test -x "$tool"
+          dirname "$tool" >> "$GITHUB_PATH"
+          mkdir -p /tmp/gd-test-tools
+          cd /tmp/gd-test-tools
+          npm install --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Convert actual game and prepare local test page
+        run: |
+          wasm-opt /tmp/gd-test/original.wasm --all-features --disable-compact-imports -O1 --asyncify --pass-arg=asyncify-imports@env.emscripten_sleep,env.__asyncjs__gd_js_yield_frame,env.invoke_iii,env.invoke_vii,env.invoke_jii,env.invoke_vjj,env.invoke_vij,env.invoke_vi,env.invoke_viiii -o /tmp/gd-test/gd_web.wasm
+          node experiments/gd-asyncify/patch-loader.mjs /tmp/gd-test/original.js /tmp/gd-test/gd_web.js
+          node --check /tmp/gd-test/gd_web.js
+          python <<'PY'
+          from pathlib import Path
+          p = Path('/tmp/gd-test/index.html')
+          s = p.read_text()
+          a = s.index('<script>', s.index('</title>'))
+          b = s.index('<script>\nwindow.__framed', a)
+          setup = """<script>
+          window.__CDN_BASE = location.origin + '/';
+          window.nativeFetch = window.fetch.bind(window);
+          window.__loadMergedData = () => Promise.resolve();
+          window.__loadMergedWasm = async () => {
+            const r = await fetch('/gd_web.wasm');
+            if (!r.ok) throw Error('Local WASM HTTP ' + r.status);
+            return new Uint8Array(await r.arrayBuffer());
+          };
+          </script>
+          """
+          s = s[:a] + setup + s[b:]
+          s = s.replace("if (p.endsWith('.data')) return p;", "if (p.endsWith('.data')) return '/' + p;")
+          p.write_text(s)
+          PY
+          cd /tmp/gd-test
+          split -b 19656304 -d -a 2 gd_web.data data-piece-
+          python <<'PY'
+          from pathlib import Path
+          files = sorted(Path('.').glob('data-piece-*'))
+          assert len(files) == 16, len(files)
+          for i, f in enumerate(files, 1):
+              f.rename(f'gd_web.data.part{i}')
+          PY
+          rm -f original.wasm original.js gd_web.data
+      - name: Test full game with JSPI explicitly disabled
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory /tmp/gd-test >/tmp/gd-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          cd /tmp/gd-test-tools
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser = await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try {
+            const page = await browser.newPage({viewport:{width:1280,height:720}});
+            const failures = [];
+            page.on('pageerror', e => {failures.push(String(e)); console.log('PAGE ERROR',String(e));});
+            page.on('console', msg => { if (['error','warning'].includes(msg.type()) || /gd_boot|worker|frames|wasm|abort/i.test(msg.text())) console.log('BROWSER',msg.type(),msg.text().slice(0,400)); });
+            // All external requests blocked; test only the downloaded, verified files.
+            await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8765/') ? route.continue() : route.abort());
+            await page.addInitScript(() => {
+              for (const name of ['Suspending','promising']) Object.defineProperty(WebAssembly,name,{value:undefined,configurable:true});
+            });
+            await page.goto('http://127.0.0.1:8765/?debug&noauto',{waitUntil:'domcontentloaded'});
+            await page.evaluate(() => {if (typeof WebAssembly.Suspending !== 'undefined' || typeof WebAssembly.promising !== 'undefined') throw Error('JSPI must be disabled'); gdStart();});
+            try {
+              await page.waitForFunction(() => {
+                try { return !!window.__gdRuntimeReady && Module._gd_frames_get() >= 10; } catch { return false; }
+              }, null, {timeout:180000});
+              const before = await page.evaluate(() => Module._gd_frames_get());
+              await page.waitForFunction(before => Module._gd_frames_get() > before + 10,before,{timeout:15000});
+              if (failures.length) throw Error('Page errors: ' + failures.join('; '));
+              console.log('Full game frame counter advances with JSPI disabled.');
+            } catch(e) {
+              console.log('Startup diagnostics:', await page.evaluate(() => ({ready:!!window.__gdRuntimeReady,overlay:document.getElementById('errOverlay')?.textContent,frames:(()=>{try{return Module._gd_frames_get()}catch{return null}})(),body:document.body.innerText.slice(-2500)})));
+              throw e;
+            }
+          } finally { await browser.close(); }
+          JS
+      - name: Clean up proprietary test inputs
+        if: always()
+        run: rm -rf /tmp/gd-test /tmp/gd-test-tools /tmp/gd-http.log
