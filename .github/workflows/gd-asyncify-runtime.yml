@@ -1,0 +1,38 @@
+name: Experimental GD Asyncify runtime tests
+on:
+  push:
+    branches: ['experiments/gd-asyncify']
+    paths:
+      - '.github/workflows/gd-asyncify-runtime.yml'
+      - 'experiments/gd-asyncify/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Binaryen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo WebAssembly/binaryen --pattern '*x86_64-linux.tar.gz'
+          tar -xzf ./*x86_64-linux.tar.gz
+          tool="$(find "$PWD" -type f -path '*/bin/wasm-opt' -print -quit)"
+          test -x "$tool"
+          dirname "$tool" >> "$GITHUB_PATH"
+      - name: Test suspension and resumption on small engine
+        run: |
+          wasm-as experiments/gd-asyncify/fixture.wat -o fixture.wasm
+          wasm-opt fixture.wasm --asyncify --pass-arg=asyncify-imports@env.sleep -o fixture-async.wasm
+          node experiments/gd-asyncify/test-bridge.mjs fixture-async.wasm
+      - name: Verify and patch archived loader
+        run: |
+          curl --fail --location --retry 2 --output original-loader.js https://media.githubusercontent.com/media/kitbodega/gd-webport-archive/main/gd_web.js
+          node experiments/gd-asyncify/patch-loader.mjs original-loader.js candidate-loader.js
+          node --check candidate-loader.js
+      - name: Clean temporary files
+        if: always()
+        run: rm -f original-loader.js candidate-loader.js fixture.wasm fixture-async.wasm
