@@ -1,0 +1,15 @@
+import fs from "node:fs";
+import {createHash} from "node:crypto";
+const [input, output] = process.argv.slice(2);
+if (!input || !output) throw Error("Usage: node patch-loader.mjs original.js output.js");
+const original = fs.readFileSync(input, "utf8");
+const sha = createHash("sha256").update(original).digest("hex");
+if (sha !== "152c3bec0517dd341c64a4471e5f9fb6834c95c00ce3cc6b30d1412fecbc70ac") throw Error("Unexpected original loader checksum: " + sha);
+const start = original.indexOf("var Asyncify = {");
+const end = original.indexOf("var getCFunc", start);
+if (start < 0 || end < 0 || !original.slice(start,end).includes("WebAssembly.promising")) throw Error("Unexpected JSPI runtime");
+const runtime = fs.readFileSync(new URL("./asyncify-bridge.js", import.meta.url), "utf8");
+let result = original.slice(0,start) + runtime + "\nvar Asyncify = createAsyncifyBridge();\n\n" + original.slice(end);
+if (/WebAssembly\.(Suspending|promising)/.test(result)) throw Error("JSPI calls remain");
+fs.writeFileSync(output, result);
+console.log("Experimental loader generated; concurrent worker entries remain unsupported.");
