@@ -1808,8 +1808,9 @@ var L=[],sel=0,zone="all",query="",dataLoaded=false,rankedN=0,T0=[],byKey=Object
 function scrollBehavior(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
 function setStatus(t){var el=$("#gDataStatus");if(el)el.textContent=t}
 function formatDuration(seconds){if(seconds==null||String(seconds).trim()==="")return"";var n=Number(seconds);return Number.isFinite(n)&&n>0?Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0"):"Exact time unverified"}
+var rawArchive;
 async function loadEmbedded(){
-  var archive=JSON.parse(document.getElementById("gEmbeddedArchive").textContent),ranked=archive.ranked||[],topZero=archive.topZero||[],maxRank=ranked.reduce(function(max,row){return Math.max(max,+row[0]||0)},0);
+  var archive=rawArchive=JSON.parse(document.getElementById("gEmbeddedArchive").textContent),ranked=archive.ranked||[],topZero=archive.topZero||[];
   var zero=topZero.map(function(item){return{key:item.key,pos:0,n:item.name,by:item.creator||"",ver:item.verifier||"",id:String(item.id||""),len:formatDuration(item.length??""),vid:String(item.vid||""),status:item.status||"",details:[],top0:true,points:item.points,denominator:item.denominator}});
 function rankedPoints(position){
   const rank=Math.max(1,Number(position)||1);
@@ -1831,13 +1832,14 @@ function collectedCount(key){return ownedByKey[key]||0}
 function isCleared(key){return clearedSet.has(key)}
 function oddsFor(level){return oddsByKey[level.key]||null}
 function progressButton(level){var cleared=isCleared(level.key);return '<button type="button" class="g-progress-button" data-progress-key="'+esc(level.key)+'" aria-pressed="'+cleared+'" aria-label="'+(cleared?"Unmark":"Mark")+' '+esc(level.n)+' '+(cleared?"cleared":"as cleared")+'">'+(cleared?"Cleared":"Mark cleared")+'</button>'}
-function matchesArchiveQuery(l,q){if(!q)return true;var rank=q.match(/^#\s*(\d+)$/);if(rank)return l.pos===Number(rank[1]);if(/^\d{6,}$/.test(q))return l.id===q;return q.split(/\s+/).every(function(word){return l.s.includes(word)})}
+function archiveQueryMatcher(q){if(!q)return ()=>true;var rank=q.match(/^#\s*(\d+)$/);if(rank){var n=Number(rank[1]);return l=>l.pos===n}if(/^\d{6,}$/.test(q))return l=>l.id===q;var words=q.split(/\s+/);return l=>words.every(word=>l.s.includes(word))}
 function renderRows(){
-  var out="",n=0,total=0;
+  if($('[data-v="list"]').hidden){archiveDirty=true;return}archiveDirty=false;
+  var out="",n=0,total=0,matchQuery=archiveQueryMatcher(query);
   L.forEach(function(l,i){
     var r=l.pos||0;
     if(zone!=="all"&&zoneOf(r)!==zone)return;
-    if(!matchesArchiveQuery(l,query))return;if(progressFilter==="cleared"&&!isCleared(l.key)||progressFilter==="uncleared"&&isCleared(l.key))return;if(skillFilter!=="all"&&!(l.skills||[]).includes(skillFilter))return;total++;if(total<=pageOffset||n>=shown)return;n++;
+    if(!matchQuery(l))return;if(progressFilter==="cleared"&&!isCleared(l.key)||progressFilter==="uncleared"&&isCleared(l.key))return;if(skillFilter!=="all"&&!(l.skills||[]).includes(skillFilter))return;total++;if(total<=pageOffset||n>=shown)return;n++;
     var label=l.top0?"TOP 0":"#"+r,odds=oddsFor(l),owned=collectedCount(l.key),meta=(l.top0?"Top 0 · ":"Ranked · ")+(odds?"1 in "+Math.round(1/odds.probability).toLocaleString()+" · ":"")+l.points.toLocaleString()+" pts";
     out+='<div class="level-entry"><button type="button" class="row z-'+zoneOf(r)+'" data-i="'+i+'"'+(i===sel?' aria-current="true"':'')+'><span class="rank'+(l.top0||r<=3?' hi':'')+'">'+label+'</span><span class="thumb" style="'+art(l.n)+'">'+img(l)+'</span><span><h3>'+esc(l.n)+'</h3><small>'+(l.by?'by '+esc(l.by):'')+(l.ver?(l.by?' · ':'')+'verified by '+esc(l.ver):'')+'</small><span class="level-meta">'+meta+(owned?' · <span class="owned-tag">'+owned+' card'+(owned===1?'':'s')+'</span>':'')+'</span>'+(l.len?'<span class="tag">'+esc(l.len)+'</span>':'')+'</span></button>'+progressButton(l)+(query?'<button type="button" class="go-to" data-open="'+i+'" aria-label="Go to '+label+' '+esc(l.n)+' in the full list">Go to <span aria-hidden="true">↗</span></button>':'')+'</div>';
   });
@@ -1848,6 +1850,7 @@ function renderRows(){
   setStatus(total.toLocaleString()+" matching "+(total===1?"level":"levels")+" · "+(n?(pageOffset+1).toLocaleString()+"–"+(pageOffset+n).toLocaleString()+" displayed":"No results")+" · "+rankedCount.toLocaleString()+" ranked demons total"+(skillFilter!=="all"?" · skill tags available for a subset":"")+".");
 }
 function renderDetail(){
+ if($('[data-v="list"]').hidden){archiveDirty=true;return}
  var l=L[sel],box=$("#gDetail");if(!l){box.innerHTML='<p class="empty">Select a level.</p>';return}
  box.scrollTop=0;
  var details=l.details.map(function(d){return '<dt>'+esc(d[0])+'</dt><dd>'+esc(d[1])+'</dd>'}).join(""),odds=oddsFor(l),label=l.top0?"TOP 0":"#"+l.pos,owned=collectedCount(l.key),m=l.metadata||{};
@@ -1870,11 +1873,16 @@ function setRollZone(next){rollZone=next;root.querySelectorAll("[data-roll-zone]
 function spinRoulette(next){var division=next||rollZone,pool=[];L.forEach(function(level,index){if(division==="all"||zoneOf(level.pos)===division)pool.push(index)});var fresh=pool.filter(function(index){return recentRolls.indexOf(index)===-1});if(fresh.length)pool=fresh;if(!pool.length){$("#gRollOut").textContent="No levels are available in that division yet. Try another sector.";return}var index=pool[Math.floor(Math.random()*pool.length)],level=L[index];recentRolls.push(index);if(recentRolls.length>5)recentRolls.shift();var label=zoneOf(level.pos),title=label.charAt(0).toUpperCase()+label.slice(1);$("#gRollOut").innerHTML='<article class="roulette-card"><div class="thumb" style="'+art(level.n)+'">'+img(level)+'</div><div><small>'+title+' division · recent picks skipped</small><h4>#'+level.pos+' '+esc(level.n)+'</h4><p>'+(level.by?'by '+esc(level.by):'Creator unknown')+(level.ver?' · verified by '+esc(level.ver):'')+'</p><button type="button" class="pri" data-open="'+index+'">Open level</button></div></article>'}
 (function(){var h=SL.map(function(s){return"<span>"+esc(s)+"</span>"}).join("");$("#gTrack").innerHTML=h+h})();
 
+var archiveDirty=true,bulletinReady=false;
+function ensureBulletin(){if(dataLoaded&&!bulletinReady){renderBulletin();bulletinReady=true;}}
 function showTab(tab){
   root.classList.toggle("is-gacha",tab!=="list");root.dataset.activeTab=tab;if(tab!=="list")root.classList.remove("detail-open");
   root.querySelectorAll("[data-t]").forEach(function(button){button.setAttribute("aria-pressed",button.dataset.t===tab)});
   root.querySelectorAll("[data-v]").forEach(function(section){section.hidden=section.dataset.v!==tab});
   $("#gDetail").hidden=tab!=="list";$("#gGrid").className=tab==="list"?"grid":"grid one";
+  if(tab==="list"&&archiveDirty&&dataLoaded){renderRows();renderDetail()}
+  if(tab==="bulletin")ensureBulletin();
+  window.dispatchEvent(new Event("gll:tab"));
 }
 if(location.pathname.replace(/\/+$/,"")==="/gacha")showTab("gacha");
 if(location.pathname.replace(/\/+$/,"")==="/galactigillion")showTab("galactigillion");
@@ -1936,7 +1944,7 @@ root.addEventListener("click",function(e){
   if(b.dataset.featureRun){runBulletinFeature(b.dataset.featureRun);return}
   if(b.dataset.launch==="archive"){$('[data-t="list"]').click();var search=$("#gQ");search.focus({preventScroll:true});search.scrollIntoView({block:"center",behavior:scrollBehavior()});return}
   if(b.dataset.launch==="random"&&L.length){openLevel(Math.floor(Math.random()*L.length));return}
-  if(b.classList.contains("row")){sel=+b.dataset.i;renderRows();renderDetail();root.classList.add("detail-open");if(window.innerWidth<=880)$("#gDetailClose")?.focus();return}
+  if(b.classList.contains("row")){sel=+b.dataset.i;$('.row[aria-current="true"]')?.removeAttribute("aria-current");b.setAttribute("aria-current","true");renderDetail();root.classList.add("detail-open");if(window.innerWidth<=880)$("#gDetailClose")?.focus();return}
   if(b.dataset.z){zone=b.dataset.z;shown=100;pageOffset=0;root.querySelectorAll("[data-z]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});renderRows();return}
   if(b.dataset.t){
     showTab(b.dataset.t);
@@ -2115,9 +2123,9 @@ function renderBulletin(){
   $("#gPodium").innerHTML=L.filter(function(level){return !level.top0}).slice(0,3).map(function(l){var i=L.indexOf(l);return'<button type="button" data-open="'+i+'"><b>#'+l.pos+'</b><span>'+esc(l.n)+(l.ver?' · verified by '+esc(l.ver):'')+'</span></button>'}).join("")||'<p class="empty">No levels yet.</p>';
 }
 function openLevel(i,preserveHash){if(!L[i])return;sel=i;resetArchiveFilters();pageOffset=Math.floor(i/shown)*shown;if(preserveHash){showTab("list")}else{$('[data-t="list"]').click()}renderRows();renderDetail();root.classList.add("detail-open");var r=$('.row[aria-current="true"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:"start",behavior:scrollBehavior()})}}
-var archiveReady=loadEmbedded().then(function(){renderRows();renderDetail();renderBulletin();return L}).catch(function(){setStatus("The demon archive could not be loaded. Reload to try again.");renderRows();renderDetail();renderBulletin();return L});
+var archiveReady=loadEmbedded().then(function(){renderRows();renderDetail();if(!$("#bulletin").hidden)ensureBulletin();return L}).catch(function(){renderRows();renderDetail();setStatus("The demon archive could not be loaded. Reload to try again.");return L});
 function cardThumb(key,name){var l=byKey[key],style=art(l?l.n:name),inner=l?img(l):'<span class="thumb-fallback"><b>'+esc(name||"Unknown level")+'</b><small>No video preview</small></span>';return l&&l.vid?'<a class="thumb" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer" aria-label="Watch the video for '+esc(l.n)+'" style="'+style+'">'+inner+'</a>':'<span class="thumb" aria-hidden="true" style="'+style+'">'+inner+'</span>'}
-window.GLLArchive={ready:archiveReady,getLevels:function(){return L},setAccountData:function(data){accountData=data||{cards:[],clearedKeys:[],totalPoints:0,totalPulls:0};indexAccount();renderRows();renderDetail()},setOdds:function(data){oddsByKey={};(data||[]).forEach(function(item){oddsByKey[item.key]=item});renderRows();renderDetail()},openLevel:openLevel,cardInfo:function(key){return byKey[key]||null},cardThumb:cardThumb};
+window.GLLArchive={ready:archiveReady,getLevels:function(){return L},getRawArchive:function(){return rawArchive},setAccountData:function(data){accountData=data||{cards:[],clearedKeys:[],totalPoints:0,totalPulls:0};indexAccount();renderRows();renderDetail()},setOdds:function(data){oddsByKey={};(data||[]).forEach(function(item){oddsByKey[item.key]=item});renderRows();renderDetail()},openLevel:openLevel,cardInfo:function(key){return byKey[key]||null},cardThumb:cardThumb};
 (function(){var t=$(".top");function setTop(){root.style.setProperty("--topH",t.offsetHeight+"px")}setTop();if(window.ResizeObserver)new ResizeObserver(setTop).observe(t);else window.addEventListener("resize",setTop)})();
 window.addEventListener("hashchange",followBulletinLink);followBulletinLink();
 
@@ -2133,7 +2141,7 @@ var c=$("#gStars"),x=c.getContext("2d"),fc=$("#gFx"),fz=fc.getContext("2d"),W=0,
 function rnd(){seed=(seed+0x6D2B79F5)|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function gauss(){return(rnd()+rnd()+rnd()+rnd()-2)/2}
 function paint(){
-  var d=Math.min(window.devicePixelRatio||1,2),i,k,t,a,r,hh,palette=galaxyThemes[root.dataset.theme]||galaxyThemes.default;hs=palette.bursts;
+  var d=Math.min(window.devicePixelRatio||1,window.innerWidth<=880?1.25:2),i,k,t,a,r,hh,palette=galaxyThemes[root.dataset.theme]||galaxyThemes.default;hs=palette.bursts;
   W=window.innerWidth;H=window.innerHeight;if(!W||!H)return;
   c.width=fc.width=Math.round(W*d);c.height=fc.height=Math.round(H*d);
   x.setTransform(d,0,0,d,0,0);fz.setTransform(d,0,0,d,0,0);seed=20261129;
@@ -2256,12 +2264,13 @@ function apply(){
 }
 toggle.addEventListener("click",()=>{enabled=!enabled;try{localStorage.setItem("gFleetFX",enabled?"on":"off");}catch{}apply();});
 motion.addEventListener?.("change",e=>{if(e.matches){enabled=false;apply();}});
-document.addEventListener("visibilitychange",apply);window.addEventListener("resize",()=>{resize();apply();});resize();apply();
+document.addEventListener("visibilitychange",apply);let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resize();apply();},150);});resize();apply();
 })();
 </script>
 <script id="gOperationsScript">
 (function(){
-const $=id=>document.getElementById(id),archive=JSON.parse($("gEmbeddedArchive").textContent),raw=archive.ranked;
+function init(){
+const $=id=>document.getElementById(id),archive=window.GLLArchive.getRawArchive(),raw=archive.ranked;
 const rows=raw.filter(r=>Number(r[0])>0).sort((a,b)=>Number(a[0])-Number(b[0])).map((r,i)=>({rank:Number(r[0]),name:String(r[1]||""),creator:String(r[2]||archive.metadata?.[String(r[4])]?.creator||""),verifier:String(r[3]||""),id:String(r[4]||""),duration:Number(r[5])||0,video:String(r[6]||""),index:i}));
 const fmt=n=>Number(n).toLocaleString(),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const out=(key,html)=>{$("ops-"+key).innerHTML=html;};
@@ -2298,181 +2307,19 @@ function shipProfile(){const h=Number($("opsHull").value),e=Number($("opsEngine"
 for(const id of ["opsHull","opsEngine","opsMission"])$(id).addEventListener("change",shipProfile);shipProfile();
 const dispatches=["We found a level older than our ship. The archive says to keep both.","The rescue crew saved a corrupted replay and a very tired pilot.","Our first contact was a creator asking us to credit the song.","The new warp core has exactly two settings: practice and panic.","The observatory named a constellation after a forgotten demon. Look up.","The fleet voted to keep the old checkpoint room. Some things should never change.","The last transmission was a completion screen. The whole bridge cheered.","A deep-space courier delivered a single message: one more attempt."];
 let tx=day%dispatches.length;function transmit(){$("opsTransmission").innerHTML='<div class="ops-transmission"><small>FICTIONAL SIGNAL / '+String(2050+tx*17)+'</small><p>'+esc(dispatches[tx])+'</p></div>';}$("opsNewTransmission").addEventListener("click",()=>{tx=(tx+1)%dispatches.length;transmit();});transmit();
+}
+const panel=document.getElementById("bulletin");
+function startWhenVisible(){if(panel.hidden)return;window.removeEventListener("gll:tab",startWhenVisible);init();}
+window.addEventListener("gll:tab",startWhenVisible);startWhenVisible();
 })();
 </script>
-<script type="module" src="/account.js?v=crafting2"></script>
+<script type="module" src="/account.js?v=performance1"></script>
 <script id="ggInlineGame">
 (function(){
-try {
-
-function normalizeAnswer(s){return String(s??"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");}
-function buildQuestionPools(rows){
-  const levels=rows.filter(r=>Number(r[0])>0&&normalizeAnswer(r[1])).map(r=>({rank:Number(r[0]),name:String(r[1]),creator:String(r[2]||""),verifier:String(r[3]||""),seconds:Number(r[5])||0,id:Number(r[4])||0}));
-  legacyRecognitionModel(levels);
-  for(const l of levels)l.poolRecognition=l.recognition;
-  recognitionModel(levels);
-  const pools={rank:[],initial:[],ending:[],word:[],theme:[],structure:[],duration:[],creator:[],verifier:[],connection:[]};
-  function add(family,prompt,filter){
-    const matches=new Map();
-    for(const l of levels.filter(filter).sort((a,b)=>a.rank-b.rank)){
-      const key=normalizeAnswer(l.name);if(!matches.has(key))matches.set(key,l);
-    }
-    const answers=[...matches.values()];
-    if(answers.length<12)return;
-    const familiar=answers.filter(l=>l.poolRecognition>=.55).length;
-    const obscure=answers.reduce((n,l)=>Math.min(n,l.poolRecognition),1);
-    if(familiar>=2&&obscure<=.30&&answers.some(l=>l.poolRecognition>=.70))pools[family].push({prompt,answers,family});
-  }
-  for(const n of [300,500,750,1000,1500])add("rank",`Name any demon in the top ${n} of our list.`,l=>l.rank<=n);
-  for(const n of [50,100,150,250,500,750,1000])add("rank",`Name a ranked demon outside the top ${n}.`,l=>l.rank>n);
-  for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){
-    add("initial",`Name a ranked demon beginning with ${c}.`,l=>l.name.trim().toUpperCase().startsWith(c));
-    add("ending",`Name a ranked demon ending with ${c}.`,l=>l.name.trim().toUpperCase().endsWith(c));
-  }
-  for(const word of ["blood","wave","space","hell","fire","dark","light","night","black","red","blue","time","world","death","the","fall","end","sky","dream","void","storm","silent","moon","sun","star","club","step","sonic","cat","demon","extreme"]){
-    add("word",`Name a ranked demon with "${word}" anywhere in its name.`,l=>l.name.toLowerCase().includes(word));
-  }
-  const themes=[
-    ["blood, death or hell",["blood","death","hell"]],
-    ["space, star, moon or sun",["space","star","moon","sun"]],
-    ["fire, flame or heat",["fire","flame","heat"]],
-    ["water, wave or ocean",["water","wave","ocean"]],
-    ["dark, night or shadow",["dark","night","shadow"]],
-    ["light, bright or glow",["light","bright","glow"]],
-    ["red, blue, black or white",["red","blue","black","white"]],
-    ["dream, sleep or nightmare",["dream","sleep","nightmare"]],
-    ["sky, cloud or air",["sky","cloud","air"]],
-    ["world, earth or planet",["world","earth","planet"]],
-    ["time, clock or hour",["time","clock","hour"]],
-    ["fall, up or down",["fall","up","down"]],
-    ["storm, wind or rain",["storm","wind","rain"]],
-    ["sonic, sound or music",["sonic","sound","music"]]
-  ];
-  for(const [label,words] of themes)add("theme",`Name a ranked demon whose name contains any of these: ${label}.`,l=>words.some(w=>l.name.toLowerCase().includes(w)));
-  add("structure","Name a ranked demon with a one-word name.",l=>l.name.trim().split(/\s+/).length===1);
-  add("structure","Name a ranked demon with two or more words in its name.",l=>l.name.trim().split(/\s+/).length>=2);
-  add("structure","Name a ranked demon with a number in its name.",l=>/\d/.test(l.name));
-  add("structure","Name a ranked demon with no numbers in its name.",l=>!/\d/.test(l.name));
-  add("structure","Name a ranked demon with a name of seven letters or fewer (ignore spaces and punctuation).",l=>Array.from(normalizeAnswer(l.name)).length<=7&&!/\d/.test(l.name));
-  add("structure","Name a ranked demon with a name of at least ten letters (ignore spaces and punctuation).",l=>Array.from(normalizeAnswer(l.name)).length>=10&&!/\d/.test(l.name));
-  add("structure","Name a ranked demon with the same first and last letter.",l=>{const n=normalizeAnswer(l.name);return n.length>1&&/^\p{L}$/u.test(n[0])&&n[0]===n.at(-1);});
-  for(const [lo,hi,label] of [[1,119,"under two minutes"],[120,Infinity,"at least two minutes"],[1,89,"under 90 seconds"],[90,Infinity,"at least 90 seconds"],[60,180,"between one and three minutes"],[1,179,"under three minutes"],[180,Infinity,"at least three minutes"],[60,119,"between one minute and 1:59"],[120,239,"between two minutes and 3:59"]]){
-    add("duration",`Name a ranked demon with a listed length ${label}.`,l=>l.seconds>=lo&&l.seconds<=hi);
-  }
-  const creatorNames=l=>l.creator.split(/\s*(?:,|&|;|\band\b)\s*/i).map(s=>s.trim()).filter(s=>s&&!/^more$/i.test(s));
-  const names=new Map();
-  for(const l of levels)for(const name of creatorNames(l))if(name.length<=35)names.set(name.toLowerCase(),name);
-  for(const name of [...names.values()].sort())add("creator",`Name a ranked demon with ${name} listed as a creator or co-creator.`,l=>creatorNames(l).some(n=>n.toLowerCase()===name.toLowerCase()));
-  const verifiers=[...new Set(levels.map(l=>l.verifier.trim()).filter(Boolean))].sort();
-  for(const name of verifiers)add("verifier",`Name a ranked demon with ${name} as its listed verifier.`,l=>l.verifier.toLowerCase()===name.toLowerCase());
-  for(const famous of levels.filter(l=>l.poolRecognition>=.85&&l.verifier)){
-    add("connection",`Name a different ranked demon with the same listed verifier as ${famous.name}.`,l=>normalizeAnswer(l.name)!==normalizeAnswer(famous.name)&&l.verifier.toLowerCase()===famous.verifier.toLowerCase());
-  }
-  return pools;
-}
-function selectDailyQuestions(pools,day){
-  const dayIndex=Math.floor(Date.parse(day+"T00:00:00Z")/86400000);
-  const mod=(n,m)=>((n%m)+m)%m;
-  const groups=[["rank"],["initial","ending"],["word","theme"],["structure"],["duration"],["creator","verifier","connection"]];
-  const taken=new Set(),questions=[];
-  function take(family,slot){
-    const pool=pools[family];if(!pool?.length||taken.has(family))return;
-    const offset=family.split("").reduce((n,c)=>n+c.charCodeAt(0),0);
-    questions.push(pool[mod(dayIndex+offset+slot*3,pool.length)]);taken.add(family);
-  }
-  for(let i=0;i<groups.length;i++){
-    const group=groups[i].filter(k=>pools[k].length);if(group.length)take(group[mod(dayIndex+i,group.length)],i);
-  }
-  const remaining=Object.keys(pools).filter(k=>pools[k].length&&!taken.has(k));
-  for(let i=0;questions.length<7&&i<remaining.length;i++)take(remaining[mod(dayIndex+i,remaining.length)],6+i);
-  return questions;
-}
-const CURATED_BOARDS={"2026-12-03":["Name any demon in the top 500 of our list.","Name a ranked demon beginning with M.","Name a ranked demon whose name contains any of these: blood, death or hell.","Name a ranked demon with a name of seven letters or fewer (ignore spaces and punctuation).","Name a ranked demon with a listed length at least 90 seconds.","Name a ranked demon with Technical as its listed verifier.","Name a ranked demon whose name contains any of these: sky, cloud or air."],"2026-12-04":["Name a ranked demon outside the top 100.","Name a ranked demon beginning with S.","Name a ranked demon whose name contains any of these: space, star, moon or sun.","Name a ranked demon with a one-word name.","Name a ranked demon with a listed length under 90 seconds.","Name a ranked demon with Zeronium as its listed verifier.","Name a ranked demon ending with D."],"2026-12-05":["Name any demon in the top 1000 of our list.","Name a ranked demon beginning with A.","Name a ranked demon with \"hell\" anywhere in its name.","Name a ranked demon with two or more words in its name.","Name a ranked demon with a listed length at least three minutes.","Name a ranked demon ending with N.","Name a ranked demon whose name contains any of these: water, wave or ocean."],"2026-12-06":["Name a ranked demon outside the top 250.","Name a ranked demon beginning with C.","Name a ranked demon whose name contains any of these: fire, flame or heat.","Name a ranked demon with a name of seven letters or fewer (ignore spaces and punctuation).","Name a ranked demon with a listed length between one and three minutes.","Name a ranked demon with LordVadercraft as its listed verifier.","Name a ranked demon ending with R."],"2026-12-07":["Name any demon in the top 1500 of our list.","Name a ranked demon beginning with T.","Name a ranked demon with \"end\" anywhere in its name.","Name a ranked demon with the same first and last letter.","Name a ranked demon with a listed length between two minutes and 3:59.","Name a ranked demon ending with Y.","Name a ranked demon whose name contains any of these: dark, night or shadow."]};
-const KNOWN_DOWNLOADS={"3979721":87371733,"19759411":29555234,"20329544":1798333,"22259203":1354849,"23262780":33083174,"25449475":1997432,"26681070":51762927,"27379546":1411292,"27580467":2076826,"27690100":55885821,"27904579":1428523,"28220417":40201457,"30219145":24699518,"32969607":1461522,"36107975":1983779,"42584142":64113219,"46763581":1443299,"48175126":1901893,"56703691":1454263,"59075347":16671475,"66291197":1443206,"68600127":1405370,"72315402":1367021,"80177488":1340165,"84325817":1951527,"86084399":22017307,"86407629":35267096,"109780665":1546596,"119544028":1856375,"126242564":1961454,"146066774":2447191};
-const RECOGNIZABLE_NAMES=new Set(["Tung Tung Sahurcles","Back On Track","Gangnam Style","BRAINROT","Jesse Pinkman","Gustavo Fring","the super hotdog","my worst level","BROOKLYNBLOODPOP","FISH FISH GODMODE","ZOOOOOOOOOOOOOOOOOOM","POINTIERCRATE","Sakupen Joy","Acu","Bloodbath","Cataclysm"].map(normalizeAnswer));
-const questionWinners=new WeakMap();
-function assignUniqueWinner(q,used){
- const candidates=q.answers.slice().sort((a,b)=>a.recognition-b.recognition||b.rank-a.rank||a.name.localeCompare(b.name));
- const eligiblePool=candidates.filter(a=>a.recognition<.50&&!RECOGNIZABLE_NAMES.has(normalizeAnswer(a.name))&&!used.has(normalizeAnswer(a.name)));
- const eligible=eligiblePool.find(a=>a.aredlRecords!==null&&a.recognition<.30)||eligiblePool[0];
- if(!eligible)throw new Error("No distinct rare answer for "+q.prompt);
- const key=normalizeAnswer(eligible.name);used.add(key);questionWinners.set(q.answers,key);return q;
-}
-function dailyBoard(rows,day){
- const pools=buildQuestionPools(rows),byPrompt=new Map(Object.values(pools).flat().map(q=>[q.prompt,q]));
- if(CURATED_BOARDS[day]){
-   const used=new Set();let selected=[];
-   for(const date of Object.keys(CURATED_BOARDS).sort()){
-     const questions=CURATED_BOARDS[date].map(prompt=>{const q=byPrompt.get(prompt);if(!q)throw new Error("Curated prompt missing: "+prompt);return assignUniqueWinner(q,used);});
-     if(date===day){selected=questions;break;}
-   }
-   return selected;
- }
- const used=new Set();return selectDailyQuestions(pools,day).map(q=>assignUniqueWinner(q,used));
-}
-function legacyRecognitionModel(levels){
-  // Curated recognition estimates, not measured download counts or player votes.
-  const iconic=new Set(["Bloodbath","Cataclysm","Acu","Sonic Wave","Bloodlust","Slaughterhouse","Tidal Wave","LIMBO","Silent Clubstep","Sakupen Circles","Tartarus","Acheron","Avernus","Zodiac","Yatagarasu","Congregation","Ice Carbon Diablo X","Nine Circles"].map(normalizeAnswer));
-  const familiar=new Set(["The Golden","Kenos","Firework","Kyouki","Crimson Planet","Artificial Ascent","Digital Descent","Black Blizzard","Falling Up","Killbot","Requiem","Sakupen Hell","Phobos","Erebus","Freedom08","Cognition","The Yandere","The Ultimate Phase","Deception Dive","Bausha Vortex"].map(normalizeAnswer));
-  const frequencies={creator:new Map(),verifier:new Map()};
-  for(const l of levels)for(const field of ["creator","verifier"]){const name=normalizeAnswer(l[field]);if(name)frequencies[field].set(name,(frequencies[field].get(name)||0)+1);}
-  for(const l of levels){
-    const key=normalizeAnswer(l.name);
-    const rankSignal=Math.exp(-(Math.max(1,l.rank)-1)/420);
-    const creatorSignal=Math.min(1,Math.log1p(frequencies.creator.get(normalizeAnswer(l.creator))||0)/Math.log(31));
-    const verifierSignal=Math.min(1,Math.log1p(frequencies.verifier.get(normalizeAnswer(l.verifier))||0)/Math.log(61));
-    const ageSignal=l.id>0?Math.max(0,1-Math.min(1,l.id/150000000)):0;
-    const titleSignal=Math.max(0,1-(Array.from(key).length/14));
-    const estimated=.68*rankSignal+.08*creatorSignal+.10*verifierSignal+.09*ageSignal+.05*titleSignal;
-    const downloads=KNOWN_DOWNLOADS[String(l.id)]||0;
-    // Verified download totals are recognition signals, not answer frequency.
-    const downloadSignal=downloads?Math.min(.98,.35+.16*Math.log10(Math.max(1,downloads/10000))):0;
-    const memeFloor=RECOGNIZABLE_NAMES.has(key)||/sahur|skibidi|brainrot/.test(key)?.80:0;
-    l.recognition=Math.min(.99,Math.max(estimated,iconic.has(key)?.96:familiar.has(key)?.77:0,downloadSignal,memeFloor));
-  }
-}
-// AREDL ordinary accepted records (excludes verification). Snapshot: 2026-12-03T19:15:01.807Z.
- // Top-list coverage from https://github.com/potatdesigns/demonlist/blob/cache/data/records-index.json
- // joined by internal UUID to exact Geometry Dash ID; direct checks: https://aredl.net/list/<GD ID>.
- // Missing data is unknown, never assumed to be zero.
-const AREDL_RECORD_COUNTS={"3979721":11943,"4125776":39,"10565740":9649,"24301797":1056,"25241513":431,"26681070":1581,"27690100":216,"34057654":1912,"39832454":167,"42584142":929,"48991380":2,"49072489":19,"49896559":28,"51657783":115,"52374843":601,"55624478":173,"56703691":211,"59075347":462,"60978746":500,"61079355":13665,"62419473":399,"62419475":361,"62419638":595,"62551239":1015,"62912799":3,"63045458":98,"64051003":46,"66291197":312,"68668045":235,"69685815":181,"71025973":423,"71885708":20,"72315402":88,"73214186":12,"73667628":66,"75206202":144,"75286957":256,"75870303":5,"76543324":153,"76962930":96,"79665466":117,"79771070":169,"81011195":66,"81139702":62,"82249742":55,"82544060":44,"83244159":10,"83421663":19,"85133223":141,"86018142":67,"86084399":146,"86407629":7,"87071894":62,"87072454":290,"87665224":52,"88203501":337,"88442157":103,"89187968":103,"89414220":74,"89496627":17,"90057148":66,"90390075":199,"90477539":137,"91351939":22,"92844445":18,"93091893":68,"93267614":22,"93339534":31,"93340783":13,"93917076":12,"93917362":110,"94359172":77,"94858072":47,"94969889":31,"95031870":49,"95049815":75,"95176417":51,"95719795":16,"95851008":24,"95998005":40,"96083028":94,"96314787":23,"97086864":22,"99703915":9,"99800205":24,"103925676":17,"104232191":9,"104672501":33,"105593215":79,"105748155":20,"107238250":36,"107741051":76,"107805281":8,"108708033":33,"109439644":39,"109780665":6,"109947627":55,"110500920":92,"110534288":1,"110705712":16,"110815379":15,"110816181":3,"110991117":72,"112242564":27,"112313819":17,"113045735":4,"113220284":107,"113256247":44,"113322063":11,"113364415":90,"113443235":19,"113599729":22,"113959291":5,"114281093":46,"114283297":18,"114990369":53,"114999625":15,"115077305":36,"115380769":29,"115860808":10,"116174063":10,"117692518":3,"118515795":18,"119544028":1,"119550490":1,"119689515":11,"120012581":11,"120060187":8,"120255728":120,"120289520":23,"120617540":82,"122941596":5,"123467310":34,"123674931":2,"125317359":11,"125788781":13,"126242564":3,"126571887":7,"127023313":6,"127323087":1,"127997391":5,"128093374":13,"129235528":9,"130327668":11,"131497860":13,"131599104":17,"132751236":2,"133175713":2,"133591114":50,"134541844":6,"134942736":4,"135148907":0,"135547923":49,"135661111":1,"136135870":87,"136396693":3,"136981369":39,"137334994":6,"137757402":16,"138704906":7,"138781722":2,"139508889":0,"141052363":0,"142896409":0,"143523624":12,"143718114":12,"143757358":0,"144012996":2,"144560194":0,"144988390":1,"145709435":0,"146066774":1168,"148183384":1,"148598469":0,"149992717":0};
-const GG_REVISION=6;
-function boardRevision(date){return date>="2026-12-03"?GG_REVISION:3;}
-function recognitionModel(levels){
-  const famous=new Set(["Artemis 13","GRIEF","Society","Amethyst","Thinking Space II","Flamewall","Tidal Wave","LIMBO","Silent Clubstep","Slaughterhouse","Sakupen Circles","Tartarus","Acheron","Avernus","Bloodbath","Cataclysm","Acu","Sonic Wave","Bloodlust","Zodiac","Yatagarasu","Congregation","Nine Circles","Ice Carbon Diablo X","The Golden","Kenos","Firework","Kyouki","Black Blizzard","Falling Up","Artificial Ascent","Digital Descent","Killbot","Requiem","Sakupen Hell","Phobos","Erebus","Freedom08","Tung Tung Sahurcles","xo","New Record","The Yandere","Every End","Nullscapes","Abyss of Darkness","Arcturus","KOCMOC","The Yangire","Sonic Wave Infinity","HyperSonic","Windy Landscape","Dark Odyssey","Leyak"].map(normalizeAnswer));
-  const known=new Set(["Cognition","The Ultimate Phase","Deception Dive","Crimson Planet","Bausha Vortex","Prismatic Haze","Allegiance","The Lost Existence","Red World","Red World Rebirth","Niwa","Misty Mountains","Retention","Heartbeat","Freedom19","Freedom16","Rust","Cold Sweat","Renevant","Nhelv","Ocular Miracle","Athanatos","Napalm"].map(normalizeAnswer));
-  for(const l of levels){
-    const key=normalizeAnswer(l.name),id=String(l.id),n=Object.hasOwn(AREDL_RECORD_COUNTS,id)?AREDL_RECORD_COUNTS[id]:null;
-    l.aredlRecords=n;
-    const rankVisibility=.97*Math.exp(-(l.rank-1)/230);
-    const expected=12+1100*Math.pow((l.rank-1)/Math.max(1,levels.length-1),2.6);
-    // Raw record totals and unusually high completion rates for the difficulty are distinct signals.
-    // Unknown completion counts use a conservative recognition prior, not an invented count.
-    const volume=n===null?.33+.22*l.poolRecognition+(l.rank<900?.06:0):Math.min(.94,.09+.15*Math.log10(1+n));
-    const relative=n===null?0:Math.min(.24,.12*Math.log2(1+n/expected));
-    const recordsVisibility=Math.min(.96,volume+relative);
-    const recognitionFloor=famous.has(key)||RECOGNIZABLE_NAMES.has(key)||/sahur|skibidi|brainrot/.test(key)?.94:known.has(key)?.65:0;
-    l.recognition=Math.min(.99,Math.max(rankVisibility,recordsVisibility,recognitionFloor));
-    // The middle and lower list are not famous merely because a handful of elite players cleared a level.
-    if(n!==null&&n<100&&l.rank>450&&!recognitionFloor)l.recognition=Math.min(l.recognition,.36);
-  }
-}
-const rarityCache=new WeakMap();
-function rarityTier(points){return points===100?"Galactigillion":points===85?"Deep cut":points===60?"Rare":points===30?"Uncommon":points===10?"Common":"Missed";}
-function scorePool(answers){
-  if(rarityCache.has(answers))return rarityCache.get(answers);
-  const sorted=[...answers].sort((a,b)=>b.recognition-a.recognition||a.rank-b.rank),lookup=new Map();
-  for(let i=0;i<sorted.length;i++){
-    const a=sorted[i];
-    const isWinner=questionWinners.get(answers)===normalizeAnswer(a.name);
-    const points=isWinner?100:a.recognition>=.82?10:a.recognition>=.55?30:a.recognition>=.38?60:85;
-    lookup.set(normalizeAnswer(a.name),{answer:a.name,points,tier:rarityTier(points),rank:a.rank,recognition:a.recognition});
-  }
-  rarityCache.set(answers,lookup);return lookup;
-}
-function rarityScore(answers,answer){return scorePool(answers).get(normalizeAnswer(answer))||null;}
+async function init(){try {
+const {dailyBoard,normalizeAnswer,boardRevision,scorePool,rarityScore}=await import("/galactigillion.js?v=shared-core1");
 const root=document.getElementById("galactigillion"),el=id=>document.getElementById(id);
-const rows=JSON.parse(el("gEmbeddedArchive").textContent).ranked;
+const rows=window.GLLArchive.getRawArchive().ranked;
 const RESET=3*60*60*1000,LIMIT=30000,KEY="galactigillion-daily-v1",currentDay=()=>new Date(Date.now()-RESET).toISOString().slice(0,10);
 let day=currentDay(),board=dailyBoard(rows,day),state;
 
@@ -2517,9 +2364,9 @@ function render(){
  else if(phase==="review"){const r=state.results.at(-1);el("ggReviewTitle").textContent=r.points?r.tier:"No points";el("ggReviewPoints").textContent="+"+r.points;el("ggReviewAnswer").textContent=r.points?"Accepted: "+r.answer+" · "+r.points+" / 100 points":"Time expired or skipped.";el("ggNext").textContent=state.index===6?"See results":"Next question";launchShip(r.points);}
  else if(phase==="finished"){el("ggFinal").textContent=total()+" / 700";renderExplorer();}
 }
-function tick(){const today=currentDay();if(today!==day){day=today;board=dailyBoard(rows,day);state=restore();rescoreSaved();explorerIndex=0;explorerPage=0;censusData=null;el("ggCensusStatus").textContent="";el("ggExplorerSearch").value="";el("ggShare").textContent="Share result";el("ggShareText").hidden=true;render();return;}
+function tick(){if((root.hidden||document.hidden)&&state.phase!=="question")return;const today=currentDay();if(today!==day){day=today;board=dailyBoard(rows,day);state=restore();rescoreSaved();explorerIndex=0;explorerPage=0;censusData=null;el("ggCensusStatus").textContent="";el("ggExplorerSearch").value="";el("ggShare").textContent="Share result";el("ggShareText").hidden=true;render();return;}
  const next=Date.parse(day+"T00:00:00Z")+86400000+RESET,seconds=Math.max(0,Math.floor((next-Date.now())/1000));
- el("ggReset").textContent="Next board in "+[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
+ const countdown="Next board in "+[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,"0")).join(":");if(el("ggReset").textContent!==countdown)el("ggReset").textContent=countdown;
  if(state.phase!=="question")return;const left=Math.max(0,state.deadline-Date.now());el("ggSeconds").textContent=Math.ceil(left/1000)+"s";el("ggTimerFill").style.width=(left/LIMIT*100)+"%";if(left<=0)finishAnswer({answer:"",points:0,tier:"Missed"});
 }
 
@@ -2603,6 +2450,9 @@ el("ggStart").disabled=board.length!==7;
 el("ggStart").textContent=board.length===7?"Begin daily run":"Daily board unavailable";
 el("ggLoadStatus").textContent=board.length===7?"":"The daily board could not be prepared. Refresh to try again.";
 setInterval(tick,250);
+window.addEventListener("gll:tab",()=>{if(!root.hidden){tick();void checkGalactigillionVersion();}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});
+tick();void checkGalactigillionVersion();
 
 } catch(error) {
   console.error("Galactigillion startup failed",error);
@@ -2611,6 +2461,11 @@ setInterval(tick,250);
   if(start){start.disabled=true;start.textContent="Unable to start";}
   if(status)status.textContent="The daily game could not load. Refresh the page to try again.";
 }
+}
+const gamePanel=document.getElementById("galactigillion");
+let started=false;
+function startWhenVisible(){if(started||gamePanel.hidden)return;started=true;window.removeEventListener("gll:tab",startWhenVisible);void init();}
+window.addEventListener("gll:tab",startWhenVisible);startWhenVisible();
 })();
 </script>
 </body>

@@ -208,11 +208,12 @@ function getBinderPageSize(grid) {
 function selectBinderCards(cards, query, variant, limit=binderPageSize+binderLimit) {
   const points=c=>Math.max(0,Number(c.points)||0);
   const odds=c=>Math.max(0,Number(c.cardOddsDenominator)||0);
-  const q=query.trim().toLowerCase();
+  const q=query.trim().toLowerCase(),words=q?q.split(/\s+/):[];
   const filtered=cards.filter(c=>{
     if(variant!=="all"&&variant!==variantOf(c))return false;
+    if(!words.length)return true;
     const haystack=[c.levelName,c.rarity,variantOf(c).replace("-"," "),`#${c.position}`,c.position].join(" ").toLowerCase();
-    return q.split(/\s+/).every(word=>haystack.includes(word));
+    return words.every(word=>haystack.includes(word));
   }).sort((a,b)=>points(b)-points(a)||odds(b)-odds(a)||Number(a.position)-Number(b.position)||Number(b.isHolo)-Number(a.isHolo)||String(a.levelName).localeCompare(String(b.levelName)));
   return {cards:filtered.slice(0,limit),matches:filtered.length,searching:!!q};
 }
@@ -332,10 +333,10 @@ function renderCrafting(){
   craftEl("gCraftSignIn").hidden=!!currentUser;craftEl("gCraftBody").hidden=!currentUser;
   select.innerHTML=choices.length?choices.map(card=>'<option value="'+escapeHtml(card.levelKey)+'">'+escapeHtml(card.levelName)+' · ×'+Number(card.copies).toLocaleString()+'</option>').join(""):'<option value="">No eligible cards</option>';
   if(choices.some(card=>card.levelKey===previous))select.value=previous;
-  craftEl("gCraftCount").textContent=choices.length+" eligible card types";renderCraftPreview();
+  craftEl("gCraftCount").textContent=choices.length+" eligible card types";renderCraftPreview(choices);
 }
-function renderCraftPreview(){
-  const from=craftEl("gCraftRecipe").value,card=craftChoices().find(c=>c.levelKey===craftEl("gCraftLevel").value),button=craftEl("gCraftSubmit"),preview=craftEl("gCraftPreview");
+function renderCraftPreview(choices){
+  const from=craftEl("gCraftRecipe").value,card=(Array.isArray(choices)?choices:craftChoices()).find(c=>c.levelKey===craftEl("gCraftLevel").value),button=craftEl("gCraftSubmit"),preview=craftEl("gCraftPreview");
   button.disabled=craftBusy||!currentUser||!card;button.textContent=from==="holo"?"Craft Full Art":"Craft Holo";
   if(!card){preview.innerHTML='<p class="note">Collect three matching '+(from==="holo"?"Holo":"Standard")+' cards to unlock this recipe.</p>';return;}
   const output={...card,copies:1,isHolo:from==="standard",isFullArt:from==="holo",points:Number(card.points)*10,cardOddsDenominator:from==="holo"?0:Math.round(Number(card.cardOddsDenominator)*9)};
@@ -768,10 +769,16 @@ await Promise.all([
       await syncUser(null);
     }
   })(),
-  loadLeaderboard(),
   showSettings(),
 ]);
 
+let initialLeaderboardLoaded=false;
+function visibleGacha(){
+  if(document.getElementById("gacha").hidden)return;
+  if(!initialLeaderboardLoaded){initialLeaderboardLoaded=true;void loadLeaderboard();}
+  renderPackWallet();
+}
+window.addEventListener("gll:tab",visibleGacha);visibleGacha();
 setInterval(() => {
   if (!currentUser || document.hidden) return;
   const nextPackAt = Date.parse(collection.nextPackAt || "");
@@ -781,6 +788,6 @@ setInterval(() => {
     void loadCollection().finally(() => { packRefreshPending = false; });
     return;
   }
-  renderPackWallet();
+  if(!document.getElementById("gacha").hidden)renderPackWallet();
 }, 1000);
 

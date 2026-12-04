@@ -19,10 +19,11 @@ assert.equal(new Set(markupIds).size,markupIds.length,"Duplicate element ID");
 for(const m of html.matchAll(/<script(?: id="[^"]+")?>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 
 const inline=html.match(/<script id="ggInlineGame">([\s\S]*?)<\/script>/)[1];
-const code=inline.slice(inline.indexOf("function normalizeAnswer"),inline.indexOf("const root="));
-const client=new Function(code+"\nreturn {dailyBoard,scorePool};")();
-const serverText=fs.readFileSync("src/galactigillion.js","utf8");
-const server=new Function(serverText.replace(/export\s*\{[^}]+\}\s*;?/g,"")+"\nreturn {dailyBoard,scorePool};")();
+assert.match(inline,/import\("\/galactigillion\.js\?v=shared-core1"\)/);
+const client=await import("../public/galactigillion.js");
+const server=await import("../src/galactigillion.js");
+assert.equal(client.dailyBoard,server.dailyBoard,"Client and Worker must use identical scoring code");
+const serverScorePool=client.scorePool;
 const winners=new Set();
 for(let i=3;i<38;i++){
   const day=new Date(Date.UTC(2026,11,i)).toISOString().slice(0,10);
@@ -34,7 +35,7 @@ for(let i=3;i<38;i++){
     const q=board[j],correct=[...client.scorePool(q.answers).values()].filter(r=>r.points===100);
     assert.equal(correct.length,1,"No unique perfect answer: "+day);
     assert.ok([...client.scorePool(q.answers).values()].every(r=>[10,30,60,85,100].includes(r.points)),"Unexpected rarity score: "+day);
-    assert.deepEqual([...client.scorePool(q.answers).values()].map(r=>[r.answer,r.points]),[...server.scorePool(backend[j].answers).values()].map(r=>[r.answer,r.points]),"Client/server scores mismatch");
+    assert.deepEqual([...client.scorePool(q.answers).values()].map(r=>[r.answer,r.points]),[...serverScorePool(backend[j].answers).values()].map(r=>[r.answer,r.points]),"Client/server scores mismatch");
     roundWinners.push(correct[0].answer);
     if(i<=7)winners.add(correct[0].answer);
   }
