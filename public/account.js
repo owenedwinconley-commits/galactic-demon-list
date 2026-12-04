@@ -757,7 +757,9 @@ await app?.ready;
 await Promise.all([
   (async () => {
     try {
-      applyOdds(await api("/api/gacha/odds"));
+      const response=await fetch("/api/gacha/odds?compact=1",{credentials:"omit"});
+      if(!response.ok)throw Error("Card odds unavailable");
+      applyOdds(await response.json());
     } catch {
       document.getElementById("gOddsTotal").textContent = "The card odds are still loading.";
     }

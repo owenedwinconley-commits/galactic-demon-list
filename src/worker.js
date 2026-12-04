@@ -99,7 +99,7 @@ const oddsLevels = allLevels.map((level) => ({
   probability: level.probability,
   oddsDenominator: level.oddsDenominator,
 }));
-const oddsBody = JSON.stringify({
+const oddsData = {
   levels: oddsLevels,
   rankedCount: rankedLevels.length,
   top0Probability: topZeroMass,
@@ -109,7 +109,9 @@ const oddsBody = JSON.stringify({
   fullArtProbability:0,
   fullArtMultiplier:100,
   crafting:{standardToHolo:3,holoToFullArt:3},
-});
+};
+const oddsBody=JSON.stringify(oddsData);
+const compactOddsBody=JSON.stringify({...oddsData,levels:oddsLevels.map(({key,probability})=>({key,probability}))});
 const oddsHeaders = {
   "Content-Type": "application/json",
   "Cache-Control": "public, max-age=300",
@@ -417,7 +419,7 @@ async function handle(request,env) {
   if(method==='GET' && path==='/api/galactigillion/version'){const day=new Date(Date.now()-3*60*60*1000).toISOString().slice(0,10);return json({day,revision:boardRevision(day)});}
   if(method==='GET' && path==='/api/config') return json(settings(env));
   if(method==='GET' && path==='/api/level-source') return handleLevelSource(url);
-  if(method==='GET' && path==='/api/gacha/odds') return new Response(oddsBody,{headers:oddsHeaders});
+  if(method==='GET' && path==='/api/gacha/odds') return new Response(url.searchParams.get('compact')==='1'?compactOddsBody:oddsBody,{headers:oddsHeaders});
   if(!env.DB) return json({error:'Game database is not configured yet.'},503);
   if(method==='GET' && path==='/api/leaderboard') {
     const {results}=await env.DB.prepare(`SELECT display_name, pulls,

@@ -44,7 +44,8 @@ for(let i=3;i<38;i++){
 assert.equal(winners.size,35,"Repeated curated jackpot");
 const worker=fs.readFileSync("src/worker.js","utf8");
 const dataCode=worker.slice(worker.indexOf("const topZero ="),worker.indexOf("function json("));
-const odds=new Function("archive",dataCode+"\nreturn JSON.parse(oddsBody);")(archive);
+const {full:odds,compact}=new Function("archive",dataCode+"\nreturn {full:JSON.parse(oddsBody),compact:JSON.parse(compactOddsBody)};")(archive);
+assert.deepEqual(compact,{...odds,levels:odds.levels.map(({key,probability})=>({key,probability}))});
 assert.equal(odds.levels.length,archive.ranked.length+archive.topZero.length);
 assert.ok(Math.abs(odds.probabilityTotal-1)<1e-9);
 for(const [id,points] of [["top0:angelicide",20000],["top0:aeternus",125000],["top0:heliopolis",140000],["top0:tsunami",50000]]){
