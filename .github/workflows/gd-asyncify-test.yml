@@ -9,7 +9,7 @@ permissions:
 jobs:
   conversion:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Retrieve and verify original engine
         run: |
@@ -28,7 +28,7 @@ jobs:
         run: |
           wasm-opt --version
           wasm-opt --help | grep -i compact || true
-          wasm-opt gd_web.wasm --all-features --disable-compact-imports --asyncify --pass-arg=asyncify-imports@env.emscripten_sleep,env.__asyncjs__gd_js_yield_frame,env.invoke_iii,env.invoke_vii,env.invoke_jii,env.invoke_vjj,env.invoke_vij,env.invoke_vi,env.invoke_viiii -o gd_asyncify.wasm
+          wasm-opt gd_web.wasm --all-features --disable-compact-imports -O1 --asyncify --pass-arg=asyncify-imports@env.emscripten_sleep,env.__asyncjs__gd_js_yield_frame,env.invoke_iii,env.invoke_vii,env.invoke_jii,env.invoke_vjj,env.invoke_vij,env.invoke_vi,env.invoke_viiii -o gd_asyncify.wasm
           ls -lh gd_web.wasm gd_asyncify.wasm
       - name: Validate converted engine
         run: |
@@ -37,6 +37,7 @@ jobs:
           const original = new WebAssembly.Module(fs.readFileSync('gd_web.wasm'));
           const mod = new WebAssembly.Module(fs.readFileSync('gd_asyncify.wasm'));
           console.log('Original and converted modules compile.');
+          console.log('Converted size: ' + fs.statSync('gd_asyncify.wasm').size + ' bytes');
           const names = new Set(WebAssembly.Module.exports(mod).map(x => x.name));
           for (const name of [...WebAssembly.Module.exports(original).map(x => x.name), 'asyncify_start_unwind','asyncify_stop_unwind','asyncify_start_rewind','asyncify_stop_rewind']) {
             if (!names.has(name)) throw Error('Missing export: ' + name);
