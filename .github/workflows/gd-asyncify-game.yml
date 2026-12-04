@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   startup:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,14 @@ jobs:
           setup = """<script>
           window.__CDN_BASE = location.origin + '/';
           window.nativeFetch = window.fetch.bind(window);
-          window.__loadMergedData = () => Promise.resolve();
+          let dataPromise;
+          window.__loadMergedData = () => dataPromise ||= fetch('/gd_web.data').then(r => {
+            if (!r.ok) throw Error('Local game data HTTP ' + r.status);
+            return r.blob();
+          }).then(blob => {
+            if (window.forceDataDone) window.forceDataDone();
+            return blob;
+          });
           window.__loadMergedWasm = async () => {
             const r = await fetch('/gd_web.wasm');
             if (!r.ok) throw Error('Local WASM HTTP ' + r.status);
@@ -64,16 +71,7 @@ jobs:
           s = s.replace("if (p.endsWith('.data')) return p;", "if (p.endsWith('.data')) return '/' + p;")
           p.write_text(s)
           PY
-          cd /tmp/gd-test
-          split -b 19656304 -d -a 2 gd_web.data data-piece-
-          python <<'PY'
-          from pathlib import Path
-          files = sorted(Path('.').glob('data-piece-*'))
-          assert len(files) == 16, len(files)
-          for i, f in enumerate(files, 1):
-              f.rename(f'gd_web.data.part{i}')
-          PY
-          rm -f original.wasm original.js gd_web.data
+          rm -f /tmp/gd-test/original.wasm /tmp/gd-test/original.js
       - name: Test full game with JSPI explicitly disabled
         run: |
           python -m http.server 8765 --bind 127.0.0.1 --directory /tmp/gd-test >/tmp/gd-http.log 2>&1 &
