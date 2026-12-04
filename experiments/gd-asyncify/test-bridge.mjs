@@ -1,0 +1,17 @@
+import fs from "node:fs";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+const source = fs.readFileSync(new URL("./asyncify-bridge.js", import.meta.url), "utf8");
+const create = vm.runInThisContext(source + "\ncreateAsyncifyBridge");
+const runtime = create();
+let count = 0;
+const imports = {env:{sleep(value) { return runtime.handleSleep(ok => { count++; setTimeout(() => ok(value), 1); }); }}};
+const {instance} = await WebAssembly.instantiate(fs.readFileSync(process.argv[2]), imports);
+const api = runtime.instrumentWasmExports(instance.exports);
+const task = api.gd_boot(12);
+await assert.rejects(api.gd_boot(1), /Concurrent/);
+assert.equal(await task,42);
+assert.equal(count,2);
+assert.equal(await api.gd_boot(2),32);
+assert.equal(count,4);
+console.log("Two suspensions, replay, repeated call and overlap rejection passed.");
