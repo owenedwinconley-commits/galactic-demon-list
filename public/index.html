@@ -932,6 +932,9 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll #gPlayPort{width:100%;max-width:1120px;min-width:0;margin:auto;display:grid;gap:12px}
 #gll .play-port-frame{width:100%;aspect-ratio:16/9;min-height:320px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#070b11;box-shadow:0 8px 32px #0005}
 #gll .play-port-frame iframe{display:block;width:100%;height:100%;border:0;background:#070b11}
+#gll .play-port-placeholder{height:100%;min-height:inherit;display:grid;place-content:center;text-align:center;gap:10px;padding:24px;color:var(--mute)}
+#gll .play-port-placeholder strong{color:var(--ink);font:700 19px Oxanium,sans-serif}
+#gll .play-port-placeholder a{color:var(--acc)}
 #gll .play-port-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #gll .play-port-actions a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 #gll #gPlayPort .note{margin:0}
@@ -1221,9 +1224,9 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       </section>
       <section data-v="play" id="gPlayPort" hidden aria-labelledby="gPlayPortTitle">
         <header class="list-heading"><div><span class="eyebrow">Galactic arcade / Webport</span><h2 id="gPlayPortTitle">Geometry Dash</h2></div><p>Browser edition</p></header>
-        <div class="play-port-frame" id="gPlayFrameBox"><iframe id="gPlayFrame" title="Geometry Dash webport hosted by Lollipop on itch.io" data-src="https://theblehlollipop.itch.io/geometry-dash-webport" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-        <div class="play-port-actions"><button type="button" id="gPlayFullscreen">Fullscreen</button><a href="https://theblehlollipop.itch.io/geometry-dash-webport" target="_blank" rel="noopener noreferrer">Open original game on itch.io ↗</a></div>
-        <p class="note" id="gPlayStatus" role="status">Select Run game in the player. If your browser blocks the embed, use the original game link. Save or quit in-game before switching tabs; leaving Play GD unloads the player.</p>
+        <div class="play-port-frame" id="gPlayFrameBox"><div class="play-port-placeholder" id="gPlayPlaceholder"><strong>Galactic arcade</strong><span id="gPlayAvailability" role="status">Checking local game files…</span><a href="https://theblehlollipop.itch.io/geometry-dash-webport" target="_blank" rel="noopener noreferrer">Play the original webport ↗</a></div><iframe id="gPlayFrame" hidden title="Locally hosted Geometry Dash webport" data-src="/gd-webport/index.html" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+        <div class="play-port-actions"><button type="button" id="gPlayFullscreen" hidden>Fullscreen</button><a href="https://theblehlollipop.itch.io/geometry-dash-webport" target="_blank" rel="noopener noreferrer">Open original game on itch.io ↗</a></div>
+        <p class="note" id="gPlayStatus" role="status">The arcade loads game files from this website, not an itch.io embed. Save or quit in-game before switching tabs; leaving Play GD unloads the player.</p>
         <p class="note">Geometry Dash by RobTop Games. Unofficial webport based on Bog’s work, hosted by Lollipop on itch.io. Independent of the Galactic Demon List.</p>
       </section>
       <section data-v="bulletin" id="bulletin" hidden>
@@ -1888,7 +1891,26 @@ function setRollZone(next){rollZone=next;root.querySelectorAll("[data-roll-zone]
 function spinRoulette(next){var division=next||rollZone,pool=[];L.forEach(function(level,index){if(division==="all"||zoneOf(level.pos)===division)pool.push(index)});var fresh=pool.filter(function(index){return recentRolls.indexOf(index)===-1});if(fresh.length)pool=fresh;if(!pool.length){$("#gRollOut").textContent="No levels are available in that division yet. Try another sector.";return}var index=pool[Math.floor(Math.random()*pool.length)],level=L[index];recentRolls.push(index);if(recentRolls.length>5)recentRolls.shift();var label=zoneOf(level.pos),title=label.charAt(0).toUpperCase()+label.slice(1);$("#gRollOut").innerHTML='<article class="roulette-card"><div class="thumb" style="'+art(level.n)+'">'+img(level)+'</div><div><small>'+title+' division · recent picks skipped</small><h4>#'+level.pos+' '+esc(level.n)+'</h4><p>'+(level.by?'by '+esc(level.by):'Creator unknown')+(level.ver?' · verified by '+esc(level.ver):'')+'</p><button type="button" class="pri" data-open="'+index+'">Open level</button></div></article>'}
 (function(){var h=SL.map(function(s){return"<span>"+esc(s)+"</span>"}).join("");$("#gTrack").innerHTML=h+h})();
 
-var archiveDirty=true,bulletinReady=false;
+var archiveDirty=true,bulletinReady=false,playRequest=0,playChecking=false;
+async function checkLocalGame(){
+  var frame=$("#gPlayFrame"),placeholder=$("#gPlayPlaceholder"),availability=$("#gPlayAvailability"),fullscreen=$("#gPlayFullscreen");
+  if(frame.hasAttribute("src")||playChecking)return;
+  var request=++playRequest;playChecking=true;
+  availability.textContent="Checking local game files…";
+  try{
+    var response=await fetch(frame.dataset.src,{method:"HEAD",cache:"no-store",redirect:"error"});
+    if(request!==playRequest||root.dataset.activeTab!=="play")return;
+    if(!response.ok||!/^text\/html(?:;|$)/i.test(response.headers.get("content-type")||""))throw Error("Local game unavailable");
+    frame.setAttribute("src",frame.dataset.src);frame.hidden=false;placeholder.hidden=true;fullscreen.hidden=false;
+  }catch(e){
+    if(request===playRequest&&root.dataset.activeTab==="play")availability.textContent="The local webport files have not been installed yet. Use the original game link for now.";
+  }finally{if(request===playRequest)playChecking=false;}
+}
+function stopLocalGame(){
+  ++playRequest;playChecking=false;
+  var frame=$("#gPlayFrame");
+  frame.removeAttribute("src");frame.hidden=true;$("#gPlayPlaceholder").hidden=false;$("#gPlayFullscreen").hidden=true;
+}
 function ensureBulletin(){if(dataLoaded&&!bulletinReady){renderBulletin();bulletinReady=true;}}
 function showTab(tab){
   root.classList.toggle("is-gacha",tab!=="list");root.dataset.activeTab=tab;if(tab!=="list")root.classList.remove("detail-open");
@@ -1897,9 +1919,8 @@ function showTab(tab){
   $("#gDetail").hidden=tab!=="list";$("#gGrid").className=tab==="list"?"grid":"grid one";
   if(tab==="list"&&archiveDirty&&dataLoaded){renderRows();renderDetail()}
   if(tab==="bulletin")ensureBulletin();
-  var gameFrame=$("#gPlayFrame");
-  if(tab==="play"){if(!gameFrame.hasAttribute("src"))gameFrame.setAttribute("src",gameFrame.dataset.src);}
-  else if(gameFrame.hasAttribute("src"))gameFrame.removeAttribute("src");
+  if(tab==="play")void checkLocalGame();
+  else stopLocalGame();
   window.dispatchEvent(new Event("gll:tab"));
 }
 if(location.pathname.replace(/\/+$/,"")==="/gacha")showTab("gacha");
