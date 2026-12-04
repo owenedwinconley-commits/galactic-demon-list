@@ -218,7 +218,7 @@ function selectBinderCards(cards, query, variant, limit=binderPageSize+binderLim
 }
 
 function variantOf(card){return card?.isFullArt?"full-art":card?.isHolo?"holo":"standard";}
-function variantLabel(card){return card.isFullArt?"✧ Full Art":variantLabel(card);}
+function variantLabel(card){return card?.isFullArt?"✧ Full Art":card?.isHolo?"Holo":"Standard";}
 function variantClass(card){return card.isFullArt?" full-art":card.isHolo?" holo":"";}
 function cardIdentity(card){return String(card.levelKey??card.key)+":"+(card.isFullArt?"full-art":String(Boolean(card.isHolo)));}
 let latestDraws = [];
