@@ -1,0 +1,46 @@
+name: Experimental GD Asyncify conversion
+on:
+  push:
+    branches: ['experiments/gd-asyncify']
+    paths: ['.github/workflows/gd-asyncify-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conversion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Retrieve and verify original engine
+        run: |
+          curl --fail --location --retry 2 --output gd_web.wasm https://media.githubusercontent.com/media/kitbodega/gd-webport-archive/main/gd_web.wasm
+          echo '1f653f35a7fae2a5806fb17a75fc0c72a9704d7d88cd90be57f4845b82f23d0d  gd_web.wasm' | sha256sum -c -
+      - name: Install Binaryen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo WebAssembly/binaryen --pattern '*x86_64-linux.tar.gz'
+          tar -xzf ./*x86_64-linux.tar.gz
+          tool="$(find "$PWD" -type f -path '*/bin/wasm-opt' -print -quit)"
+          test -x "$tool"
+          dirname "$tool" >> "$GITHUB_PATH"
+      - name: Transform engine
+        run: |
+          wasm-opt --version
+          wasm-opt gd_web.wasm --all-features --asyncify --pass-arg=asyncify-imports@env.emscripten_sleep,env.__asyncjs__gd_js_yield_frame,env.invoke_iii,env.invoke_vii,env.invoke_jii,env.invoke_vjj,env.invoke_vij,env.invoke_vi,env.invoke_viiii -o gd_asyncify.wasm
+          ls -lh gd_web.wasm gd_asyncify.wasm
+      - name: Validate converted engine
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const mod = new WebAssembly.Module(fs.readFileSync('gd_asyncify.wasm'));
+          const names = new Set(WebAssembly.Module.exports(mod).map(x => x.name));
+          for (const name of ['asyncify_start_unwind','asyncify_stop_unwind','asyncify_start_rewind','asyncify_stop_rewind','gd_boot','gd_worker_entry']) {
+            if (!names.has(name)) throw Error('Missing export: ' + name);
+          }
+          console.log('Converted module compiles and exposes Asyncify functions.');
+          console.log('This is a static validation only, not a gameplay test.');
+          JS
+      - name: Remove temporary game binaries
+        if: always()
+        run: rm -f gd_web.wasm gd_asyncify.wasm
