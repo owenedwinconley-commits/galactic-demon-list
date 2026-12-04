@@ -1,0 +1,10 @@
+(module
+  (import "env" "sleep" (func $sleep (param i32) (result i32)))
+  (memory (export "memory") 40)
+  (func (export "malloc") (param i32) (result i32) (i32.const 1024))
+  (func (export "free") (param i32))
+  (func (export "gd_boot") (param $x i32) (result i32)
+    (local $y i32)
+    (local.set $y (i32.add (local.get $x) (call $sleep (i32.const 10))))
+    (i32.add (local.get $y) (call $sleep (i32.const 20))))
+)
