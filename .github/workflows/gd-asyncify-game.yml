@@ -37,7 +37,7 @@ jobs:
           mkdir -p /tmp/gd-test-tools
           cd /tmp/gd-test-tools
           npm install --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Convert actual game and prepare local test page
         run: |
           wasm-opt /tmp/gd-test/original.wasm --all-features --disable-compact-imports -O1 --asyncify --pass-arg=asyncify-imports@env.emscripten_sleep,env.__asyncjs__gd_js_yield_frame,env.invoke_iii,env.invoke_vii,env.invoke_jii,env.invoke_vjj,env.invoke_vij,env.invoke_vi,env.invoke_viiii -o /tmp/gd-test/gd_web.wasm
@@ -92,8 +92,15 @@ jobs:
           trap 'tail -n 60 /tmp/gd-http.log; kill "$server" || true' EXIT
           cd /tmp/gd-test-tools
           node --input-type=module <<'JS'
-          import {chromium} from 'playwright';
-          const browser = await chromium.launch({args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          import {chromium, webkit} from 'playwright';
+          const engines = [
+            ['Chromium', chromium, {args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']}],
+            ['WebKit', webkit, {}]
+          ];
+          const results = [];
+          for (const [name, engine, options] of engines) {
+          console.log('Testing ' + name + ' without JSPI');
+          const browser = await engine.launch(options);
           try {
             const page = await browser.newPage({viewport:{width:1280,height:720}});
             const failures = [];
@@ -104,7 +111,13 @@ jobs:
             page.on('response', res => {
               if (res.status() >= 400 && /gd_web\.(data\.part\d+|wasm|js)(\?|$)/.test(res.url())) rejectFatal(Error('Game asset HTTP ' + res.status() + ': ' + res.url()));
             });
-            page.on('console', msg => { if (['error','warning'].includes(msg.type()) || /gd_boot|worker|frames|wasm|abort/i.test(msg.text())) console.log('BROWSER',msg.type(),msg.text().slice(0,400)); });
+            page.on('console', msg => {
+              const message = msg.text();
+              if (['error','warning'].includes(msg.type()) || /gd_boot|worker|frames|wasm|abort/i.test(message)) console.log(name,msg.type(),message.slice(0,400));
+              if (msg.type() === 'error' && /\[worker\]|Aborted\(|RuntimeError|gd_boot.*exception/i.test(message)) {
+                failures.push(message); rejectFatal(Error(message));
+              }
+            });
             // All external requests blocked; test only the downloaded, verified files.
             await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8765/') ? route.continue() : route.abort());
             await page.addInitScript(() => {
@@ -117,14 +130,22 @@ jobs:
                 try { return !!window.__gdRuntimeReady && Module._gd_frames_get() >= 10; } catch { return false; }
               }, null, {timeout:180000})]);
               const before = await page.evaluate(() => Module._gd_frames_get());
-              await page.waitForFunction(before => Module._gd_frames_get() > before + 10,before,{timeout:15000});
+              await Promise.race([fatal, page.waitForFunction(before => Module._gd_frames_get() > before + 10,before,{timeout:15000})]);
+              await Promise.race([fatal, page.waitForTimeout(10000)]);
+              const after = await page.evaluate(() => Module._gd_frames_get());
+              if (after <= before + 10) throw Error('Frame counter stopped');
+              console.log(name + ' sustained frames: ' + before + ' -> ' + after);
               if (failures.length) throw Error('Page errors: ' + failures.join('; '));
-              console.log('Full game frame counter advances with JSPI disabled.');
+              console.log(name + ' full game frame counter advances with JSPI disabled and no observed worker errors.');
+              results.push({name,ok:true});
             } catch(e) {
               console.log('Startup diagnostics:', await page.evaluate(() => ({ready:!!window.__gdRuntimeReady,overlay:document.getElementById('errOverlay')?.textContent,frames:(()=>{try{return window.__gdRuntimeReady ? Module._gd_frames_get() : null}catch{return null}})(),body:document.body.innerText.slice(-2500)})));
-              throw e;
+              results.push({name,ok:false,error:String(e)});
             }
           } finally { await browser.close(); }
+          }
+          console.log('Browser test results:', JSON.stringify(results));
+          if (results.length !== 2 || results.some(r => !r.ok)) throw Error('At least one browser failed startup validation');
           JS
       - name: Clean up proprietary test inputs
         if: always()
