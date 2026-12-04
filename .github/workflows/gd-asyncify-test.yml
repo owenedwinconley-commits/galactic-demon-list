@@ -19,7 +19,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo WebAssembly/binaryen --pattern '*x86_64-linux.tar.gz'
+          gh release download version_134 --repo WebAssembly/binaryen --pattern '*x86_64-linux.tar.gz'
           tar -xzf ./*x86_64-linux.tar.gz
           tool="$(find "$PWD" -type f -path '*/bin/wasm-opt' -print -quit)"
           test -x "$tool"
@@ -27,15 +27,17 @@ jobs:
       - name: Transform engine
         run: |
           wasm-opt --version
-          wasm-opt gd_web.wasm --all-features --asyncify --pass-arg=asyncify-imports@env.emscripten_sleep,env.__asyncjs__gd_js_yield_frame,env.invoke_iii,env.invoke_vii,env.invoke_jii,env.invoke_vjj,env.invoke_vij,env.invoke_vi,env.invoke_viiii -o gd_asyncify.wasm
+          wasm-opt gd_web.wasm --all-features --disable-compact-imports --asyncify --pass-arg=asyncify-imports@env.emscripten_sleep,env.__asyncjs__gd_js_yield_frame,env.invoke_iii,env.invoke_vii,env.invoke_jii,env.invoke_vjj,env.invoke_vij,env.invoke_vi,env.invoke_viiii -o gd_asyncify.wasm
           ls -lh gd_web.wasm gd_asyncify.wasm
       - name: Validate converted engine
         run: |
           node <<'JS'
           const fs = require('node:fs');
+          const original = new WebAssembly.Module(fs.readFileSync('gd_web.wasm'));
           const mod = new WebAssembly.Module(fs.readFileSync('gd_asyncify.wasm'));
+          console.log('Original and converted modules compile.');
           const names = new Set(WebAssembly.Module.exports(mod).map(x => x.name));
-          for (const name of ['asyncify_start_unwind','asyncify_stop_unwind','asyncify_start_rewind','asyncify_stop_rewind','gd_boot','gd_worker_entry']) {
+          for (const name of [...WebAssembly.Module.exports(original).map(x => x.name), 'asyncify_start_unwind','asyncify_stop_unwind','asyncify_start_rewind','asyncify_stop_rewind']) {
             if (!names.has(name)) throw Error('Missing export: ' + name);
           }
           console.log('Converted module compiles and exposes Asyncify functions.');
