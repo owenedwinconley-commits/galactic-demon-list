@@ -321,6 +321,9 @@ html:has(body > #gll),body:has(> #gll){margin:0;padding:0;background:#070b11}
 @media (prefers-reduced-motion:reduce){#gll .top::after,#gll .track,#gll .rank.hi,#gll .cosmic-glimmer::before,#gll .cosmic-glimmer::after,#gll .orbit-dot{animation:none}#gll .level-entry .row,#gll .go-to{transition:none}}
 #gll .credits-panel{position:relative;overflow:hidden;padding:clamp(24px,5vw,68px) clamp(18px,4vw,54px);border:1px solid rgba(255,200,97,.28);background:radial-gradient(ellipse at 50% 0,rgba(110,78,170,.17),transparent 50%),linear-gradient(180deg,rgba(15,11,33,.98),rgba(5,5,20,.96) 55%,rgba(14,8,27,.96))}
 #gll .credits-panel::before{content:"";position:absolute;top:-180px;left:50%;width:min(76vw,620px);aspect-ratio:1;border:1px solid rgba(255,200,97,.13);border-radius:50%;box-shadow:0 0 0 32px rgba(255,200,97,.018),0 0 0 68px rgba(89,168,158,.025);transform:translateX(-50%);pointer-events:none}
+#gll .credits-tribute{position:relative;max-width:1000px;margin:0 auto clamp(24px,4vw,48px);border:1px solid rgba(100,170,255,.45);border-radius:14px;overflow:hidden;box-shadow:0 0 26px rgba(36,123,255,.16)}
+#gll .credits-tribute[hidden]{display:none!important}
+#gll .credits-tribute img{display:block;width:100%;height:auto}
 #gll .credits-heading{position:relative;max-width:760px;margin:0 auto clamp(34px,6vw,68px);text-align:center}
 #gll .credits-kicker{margin:0 0 14px;color:var(--gold);font:600 10px Oxanium,sans-serif;letter-spacing:2.8px;text-transform:uppercase}
 #gll .credits-heading h2{margin:0;color:var(--ink);font:800 clamp(29px,5vw,54px)/1.08 Oxanium,sans-serif;letter-spacing:-.7px}
@@ -1763,6 +1766,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       </section>
       <section data-v="credits" id="credits" hidden aria-labelledby="credits-title">
         <div class="credits-panel">
+          <figure class="credits-tribute" id="gCreditsTribute" hidden><img width="1448" height="1086" decoding="async" data-src="/credits-tribute.webp" alt="Blue lightning surrounds Advy wearing a gold ADVY chain, with two winged portraits behind him."></figure>
           <header class="credits-heading">
             <p class="credits-kicker">Archive / Community credits</p>
             <h2 id="credits-title">Our Intrusted Spacekeepers</h2>
@@ -1912,6 +1916,14 @@ function showTab(tab){
   root.querySelectorAll("[data-v]").forEach(function(section){section.hidden=section.dataset.v!==tab});
   $("#gDetail").hidden=tab!=="list";$("#gGrid").className=tab==="list"?"grid":"grid one";
   if(tab==="list"&&archiveDirty&&dataLoaded){renderRows();renderDetail()}
+  if(tab==="credits"){
+    var tribute=$("#gCreditsTribute"),art=tribute&&tribute.querySelector("img");
+    if(art&&!art.getAttribute("src")){
+      art.addEventListener("load",function(){tribute.hidden=false},{once:true});
+      art.addEventListener("error",function(){tribute.hidden=true},{once:true});
+      art.src=art.dataset.src;
+    }
+  }
   if(tab==="bulletin")ensureBulletin();
   if(tab==="play")startArcade();
   else stopLocalGame();
