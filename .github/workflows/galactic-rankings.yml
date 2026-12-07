@@ -2,7 +2,7 @@ name: Refresh Galactic player rankings
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 9 * * *'
+    - cron: '23 */6 * * *'
   push:
     branches: [main]
     paths:
@@ -14,7 +14,7 @@ permissions:
   contents: write
 concurrency:
   group: galactic-rankings
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   refresh:
     runs-on: ubuntu-latest
