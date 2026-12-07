@@ -1,0 +1,101 @@
+import {recordPoints} from './galactic-scoring.js';
+const el=id=>document.getElementById(id),root=el('galacticRankings');
+const list=el('grList'),profile=el('grProfile'),status=el('grStatus');
+const raw='https://raw.githubusercontent.com/owenedwinconley-commits/galactic-demon-list/main/public/data/galactic-rankings/';
+const local='/data/galactic-rankings/';
+let snapshot=null,source=local,loading=false,filtered=[],page=0,mode='players',selected=null,serial=0;
+const pageSize=50,fmt=n=>Number(n).toLocaleString('en-US');
+const node=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
+const bucket=id=>[...id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%64;
+async function json(base,name){const res=await fetch(base+name,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Unavailable');return res.json();}
+function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt;}
+async function load(force=false){
+ if(loading||snapshot&&!force)return;
+ loading=true;status.textContent='Loading accepted Global Demonlist records…';
+ try{
+   let s=await json(local,'index.json').catch(()=>null), origin=local;
+   if(!valid(s)||Date.now()-Date.parse(s.generatedAt)>36*3600000){
+     const remote=await json(raw,'index.json').catch(()=>null);
+     if(valid(remote)&&(!valid(s)||Date.parse(remote.generatedAt)>Date.parse(s.generatedAt))){s=remote;origin=raw;}
+   }
+   if(!valid(s))throw Error('No published snapshot');
+   snapshot=s;source=origin;selected=null;profile.replaceChildren(node('p','Select a player to see their records.','note'));
+   const country=el('grCountry'),previous=country.value;
+   country.replaceChildren(new Option('All countries',''),...Array.from(new Set(s.players.map(p=>p[2]).filter(Boolean))).sort().map(c=>new Option(c.replaceAll('-',' '),c)));
+   if([...country.options].some(o=>o.value===previous))country.value=previous;
+   status.textContent=fmt(s.players.length)+' players · '+fmt(s.matchedLevels)+' / '+fmt(s.totalLevels)+' matched levels · Updated '+new Date(s.generatedAt).toLocaleString();
+   apply();
+ }catch(e){status.textContent=snapshot?'Refresh failed. Showing last loaded snapshot.':'The first verified-record sync has not been published yet, or the source is unavailable. Use Refresh to retry.';}
+ finally{loading=false;}
+}
+function apply(){
+ if(!snapshot)return;page=0;
+ const q=el('grSearch').value.trim().toLowerCase(),country=el('grCountry').value;
+ if(mode==='players')filtered=snapshot.players.map((p,i)=>({p,rank:i+1})).filter(({p})=> (!country||p[2]===country)&&(!q||p[1].toLowerCase().includes(q)||String(p[0])===q));
+ else{
+   const m=new Map();
+   for(const p of snapshot.players){if(!p[2])continue;const c=m.get(p[2])||{name:p[2],points:0,count:0};c.points+=p[3];c.count++;m.set(p[2],c);}
+   filtered=[...m.values()].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name)).map((c,i)=>({c,rank:i+1})).filter(({c})=>(!country||country===c.name)&&(!q||c.name.toLowerCase().includes(q)));
+ }
+ render();
+}
+function render(){
+ list.replaceChildren();
+ const heading=node('div',null,'gr-row gr-label');
+ heading.append(node('span','Rank'),node('span',mode==='players'?'Player / Country':'Country / Players'),node('span','Points'));
+ list.append(heading);
+ for(const item of filtered.slice(page*pageSize,(page+1)*pageSize)){
+   const p=item.p,c=item.c;
+   const b=node('button',null,'gr-row'+(item.rank<=3?' gr-podium':''));
+   b.type='button';
+   const who=node('span',null,'gr-name');
+   who.append(node('b',p?p[1]:c.name.replaceAll('-',' ')),node('small',p?((p[2]||'Unknown country').replaceAll('-',' ')+' · '+fmt(p[5])+' clears'):fmt(c.count)+' players'));
+   b.append(node('span','#'+item.rank,'gr-position'),who,node('strong',fmt(p?p[3]:c.points),'gr-points'));
+   if(p){b.setAttribute('aria-pressed',String(selected===p[0]));b.addEventListener('click',()=>showPlayer(p,item.rank,b));}
+   else b.addEventListener('click',()=>{el('grCountry').value=c.name;el('grSearch').value='';setMode('players');});
+   list.append(b);
+ }
+ if(!filtered.length)list.append(node('p','No matching rankings.','note'));
+ const max=Math.max(1,Math.ceil(filtered.length/pageSize));
+ el('grPage').textContent='Page '+(page+1)+' of '+max+' · '+fmt(filtered.length)+' results';
+ el('grPrev').disabled=page===0;el('grNext').disabled=page+1>=max;
+}
+async function showPlayer(p,rank,button){
+ selected=p[0];const token=++serial;
+ for(const b of list.querySelectorAll('button[aria-pressed]'))b.setAttribute('aria-pressed',String(b===button));
+ profile.replaceChildren(node('p','PLAYER PROFILE','gacha-kicker'),node('h2',p[1],'h'),node('p','#'+rank+' globally · '+(p[2]||'Unknown country').replaceAll('-',' '),'note'));
+ const stats=node('div',null,'gr-stats');
+ for(const [label,value] of [['List points',fmt(p[3])],['Completed',fmt(p[5])],['Hardest',p[4]?'#'+p[4]:'Progress only']]){const box=node('div');box.append(node('small',label),node('strong',value));stats.append(box);}
+ profile.append(stats,node('h3','Accepted records','h'));
+ const records=node('div',null,'gr-records');records.append(node('p','Loading records…','note'));profile.append(records);
+ if(innerWidth<=880)profile.scrollIntoView({block:'start',behavior:'smooth'});
+ try{
+   const data=await json(source,'records-'+bucket(p[0])+'.json');
+   if(token!==serial)return;
+   if(data.generatedAt!==snapshot.generatedAt)throw Error('Snapshot changed');
+   const entries=data.players?.[p[0]];
+   if(!Array.isArray(entries))throw Error('Records missing');
+   records.replaceChildren();
+   for(const [id,percent,verified,video] of entries){
+     const level=snapshot.levels[id];if(!level)continue;
+     const row=node('div',null,'gr-record');
+     const label=node('div');const a=node('a','#'+level.rank+' '+level.name);
+     a.href='/#level-'+encodeURIComponent(id);
+     a.addEventListener('click',()=>{document.querySelector('[data-t="list"]')?.click();});
+     label.append(a,node('small',verified?'Verifier':percent===100?'Completion':'Progress'));
+     const right=node('div');right.append(node('strong',fmt(recordPoints(level.rank,percent))+'p'),node('small',percent+'%'));
+     if(typeof video==='string'&&/^https:\/\/(?:www\.)?(?:youtube\.com\/|youtu\.be\/|twitch\.tv\/)/i.test(video)){const link=node('a','Proof ↗');link.href=video;link.target='_blank';link.rel='noopener noreferrer';label.append(link);}
+     row.append(label,right);records.append(row);
+   }
+ }catch(e){if(token===serial)records.replaceChildren(node('p','Records unavailable or snapshot changed. Refresh and select the player again.','note'));}
+}
+function setMode(m){mode=m;el('grPlayers').setAttribute('aria-pressed',String(m==='players'));el('grCountries').setAttribute('aria-pressed',String(m==='countries'));el('grSearch').placeholder=m==='players'?'Search player…':'Search country…';selected=null;serial++;profile.replaceChildren(node('p',m==='players'?'Select a player to see their records.':'Select a country to view its players.','note'));apply();}
+el('grSearch').addEventListener('input',apply);
+el('grCountry').addEventListener('change',apply);
+el('grPlayers').addEventListener('click',()=>setMode('players'));
+el('grCountries').addEventListener('click',()=>setMode('countries'));
+el('grRefresh').addEventListener('click',()=>load(true));
+el('grPrev').addEventListener('click',()=>{if(page>0){page--;render();}});
+el('grNext').addEventListener('click',()=>{if((page+1)*pageSize<filtered.length){page++;render();}});
+window.addEventListener('gll:tab',()=>{if(!root.hidden)load();});
+if(!root.hidden)load();
