@@ -4,14 +4,16 @@ const list=el('grList'),profile=el('grProfile'),status=el('grStatus');
 const raw='https://raw.githubusercontent.com/owenedwinconley-commits/galactic-demon-list/main/public/data/galactic-rankings/';
 const local='/data/galactic-rankings/';
 let snapshot=null,source=local,loading=false,filtered=[],page=0,mode='players',selected=null,serial=0;
+const starterDirectory=[["Zoink","United States"],["wPopoff","United States"],["Netermind","United States"],["Trick","United States"],["zLevii","New Zealand"],["Vorten","Russia"],["SerVax","Ukraine"],["Sharkified","United States"],["Andreya6","Russia"],["Nickname","Russia"],["kloone","Finland"],["w3rty","Russia"],["weyolll3","Spain"],["eastshark","Spain"],["dovvin_","Poland"],["Thnnder","United States"],["Rediio","South Korea"],["Bacon","Kazakhstan"],["Cookie","United States"],["roze [GD]","Russia"],["Doggie","United States"],["xmercurylamp","Brazil"],["pizi","Chile"],["Taiago","Portugal"],["loliklee","Moldova"],["Slaughter","Canada"],["Serpentical",""],["ChopBlox","Germany"],["turtle","United States"],["PoCle","South Korea"],["Mizukii","Germany"],["ProudGiraffe311","United States"],["LAMINGTON","Australia"],["Cryostazz","France"],["Albert","United States"],["Laniakea","South Korea"],["Axinity","Denmark"],["Hqmy","United States"],["Abdieldevil","Peru"],["Laysah","United Kingdom"],["XaLVaL","Russia"],["Kaza","Romania"],["Tunax","Norway"],["donley","Canada"],["Cursed","United Kingdom"],["ItzDexii","Ukraine"],["MeQ8cNv43s6A","Japan"],["Johnlikesdiamond","United States"],["Whizkid05","United Kingdom"],["Syrcx","Israel"]];
+function starterSnapshot(){return {provisional:true,generatedAt:null,levels:{},players:starterDirectory.map(([name,country],i)=>['starter-'+i,name,country,null,0,null])};}
 const pageSize=50,fmt=n=>Number(n).toLocaleString('en-US');
 const node=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
 const bucket=id=>[...id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%64;
 async function json(base,name){const res=await fetch(base+name,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Unavailable');return res.json();}
 function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt;}
 async function load(force=false){
- if(loading||snapshot&&!force)return;
- loading=true;status.textContent='Loading accepted Global Demonlist records…';
+ if(loading||snapshot&&!snapshot.provisional&&!force)return;
+ loading=true;if(!snapshot){snapshot=starterSnapshot();setupSnapshot();}status.textContent='Checking for imported scores… Player directory available below.';
  try{
    let s=await json(local,'index.json').catch(()=>null), origin=local;
    if(!valid(s)||Date.now()-Date.parse(s.generatedAt)>36*3600000){
@@ -19,14 +21,16 @@ async function load(force=false){
      if(valid(remote)&&(!valid(s)||Date.parse(remote.generatedAt)>Date.parse(s.generatedAt))){s=remote;origin=raw;}
    }
    if(!valid(s))throw Error('No published snapshot');
-   snapshot=s;source=origin;selected=null;profile.replaceChildren(node('p','Select a player to see their records.','note'));
+   snapshot=s;source=origin;setupSnapshot();
+ }catch(e){status.textContent=snapshot?.provisional?'50 real Global Demonlist players · Galactic scores pending full record import. Directory order is not Galactic ranking.':'Refresh failed. Showing last loaded snapshot.';}
+ finally{loading=false;}
+}
+function setupSnapshot(){const s=snapshot;selected=null;serial++;profile.replaceChildren(node('p','Select a player to see their records.','note'));
    const country=el('grCountry'),previous=country.value;
    country.replaceChildren(new Option('All countries',''),...Array.from(new Set(s.players.map(p=>p[2]).filter(Boolean))).sort().map(c=>new Option(c.replaceAll('-',' '),c)));
    if([...country.options].some(o=>o.value===previous))country.value=previous;
-   status.textContent=fmt(s.players.length)+' players · '+fmt(s.matchedLevels)+' / '+fmt(s.totalLevels)+' matched levels · Updated '+new Date(s.generatedAt).toLocaleString();
+   status.textContent=s.provisional?'50 real Global Demonlist players · Galactic scores pending full record import. Directory order is not Galactic ranking.':fmt(s.players.length)+' players · '+fmt(s.matchedLevels)+' / '+fmt(s.totalLevels)+' matched levels · Updated '+new Date(s.generatedAt).toLocaleString();
    apply();
- }catch(e){status.textContent=snapshot?'Refresh failed. Showing last loaded snapshot.':'The first verified-record sync has not been published yet, or the source is unavailable. Use Refresh to retry.';}
- finally{loading=false;}
 }
 function apply(){
  if(!snapshot)return;page=0;
@@ -42,15 +46,15 @@ function apply(){
 function render(){
  list.replaceChildren();
  const heading=node('div',null,'gr-row gr-label');
- heading.append(node('span','Rank'),node('span',mode==='players'?'Player / Country':'Country / Players'),node('span','Points'));
+ heading.append(node('span',snapshot.provisional?'Directory':'Rank'),node('span',mode==='players'?'Player / Country':'Country / Players'),node('span','Points'));
  list.append(heading);
  for(const item of filtered.slice(page*pageSize,(page+1)*pageSize)){
    const p=item.p,c=item.c;
-   const b=node('button',null,'gr-row'+(item.rank<=3?' gr-podium':''));
+   const b=node('button',null,'gr-row'+(!snapshot.provisional&&item.rank<=3?' gr-podium':''));
    b.type='button';
    const who=node('span',null,'gr-name');
-   who.append(node('b',p?p[1]:c.name.replaceAll('-',' ')),node('small',p?((p[2]||'Unknown country').replaceAll('-',' ')+' · '+fmt(p[5])+' clears'):fmt(c.count)+' players'));
-   b.append(node('span','#'+item.rank,'gr-position'),who,node('strong',fmt(p?p[3]:c.points),'gr-points'));
+   who.append(node('b',p?p[1]:c.name.replaceAll('-',' ')),node('small',p?((p[2]||'Unknown country').replaceAll('-',' ')+(snapshot.provisional?' · Import pending':' · '+fmt(p[5])+' clears')):fmt(c.count)+' players'));
+   b.append(node('span',snapshot.provisional?'—':'#'+item.rank,'gr-position'),who,node('strong',snapshot.provisional?'Pending':fmt(p?p[3]:c.points),'gr-points'));
    if(p){b.setAttribute('aria-pressed',String(selected===p[0]));b.addEventListener('click',()=>showPlayer(p,item.rank,b));}
    else b.addEventListener('click',()=>{el('grCountry').value=c.name;el('grSearch').value='';setMode('players');});
    list.append(b);
@@ -62,6 +66,7 @@ function render(){
 }
 async function showPlayer(p,rank,button){
  selected=p[0];const token=++serial;
+ if(snapshot.provisional){profile.replaceChildren(node('p','GLOBAL DEMONLIST PLAYER','gacha-kicker'),node('h2',p[1],'h'),node('p',p[2]||'Unknown country','note'),node('p','Galactic score, completions and rank are pending the accepted-record import. No estimated or fake points are assigned.','note'));const a=node('a','View Global Demonlist rankings ↗');a.href='https://demonlist.org/leaderboard/players';a.target='_blank';a.rel='noopener noreferrer';profile.append(a);if(innerWidth<=880)profile.scrollIntoView({block:'start'});return;}
  for(const b of list.querySelectorAll('button[aria-pressed]'))b.setAttribute('aria-pressed',String(b===button));
  profile.replaceChildren(node('p','PLAYER PROFILE','gacha-kicker'),node('h2',p[1],'h'),node('p','#'+rank+' globally · '+(p[2]||'Unknown country').replaceAll('-',' '),'note'));
  const stats=node('div',null,'gr-stats');
