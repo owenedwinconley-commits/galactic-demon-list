@@ -1187,9 +1187,9 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       <section data-v="leaderboard" id="galacticRankings" hidden aria-labelledby="grTitle">
   <header class="list-heading"><div><span class="eyebrow">Galactic competition / rankings</span><h2 id="grTitle">Player rankings</h2></div><p>Verified achievements<br>Across the galaxy</p></header>
   <p class="note">Global Demonlist public records, scored by our own Galactic points curve. Rankings refresh automatically every six hours and after placement changes. Separate from gacha points.</p>
-  <div class="tools gr-tools"><button id="grPlayers" type="button" aria-pressed="true">Players</button><button id="grCountries" type="button" aria-pressed="false">Countries</button><input id="grSearch" type="search" placeholder="Search player…" aria-label="Search rankings"><select id="grCountry" aria-label="Filter by country"><option value="">All countries</option></select><button id="grRefresh" type="button">Refresh</button></div>
+  <div class="tools gr-tools"><button id="grPlayers" type="button" aria-pressed="true">Players</button><button id="grCountries" type="button" aria-pressed="false">Countries</button><input id="grSearch" type="search" placeholder="Search player…" aria-label="Search rankings"><select id="grCountry" aria-label="Filter by country"><option value="">All countries</option></select><select id="grPageSize" aria-label="Players per page"><option value="50">50 per page</option><option value="100" selected>100 per page</option><option value="250">250 per page</option></select><button id="grRefresh" type="button">Refresh</button></div>
   <p id="grStatus" class="note" role="status" aria-live="polite">Loading rankings…</p>
-  <div class="gr-layout"><div class="panel"><div id="grList"></div><div class="gr-pages"><button type="button" id="grPrev" disabled>Previous</button><span id="grPage" class="note"></span><button type="button" id="grNext" disabled>Next</button></div></div><section class="panel" id="grProfile" aria-label="Player profile"><p class="note">Select a player to see their records.</p></section></div>
+  <div class="gr-layout"><div class="panel"><div id="grList"></div><div class="gr-pages"><button type="button" id="grPrev" disabled>Previous</button><span id="grPage" class="note"></span><label class="note">Page <input id="grJump" type="number" min="1" value="1" aria-label="Jump to page" style="width:5em;max-width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px"></label><button type="button" id="grNext" disabled>Next</button></div></div><section class="panel" id="grProfile" aria-label="Player profile"><p class="note">Select a player to see their records.</p></section></div>
   <details class="panel gr-method"><summary>How list points are calculated</summary><p>Full clears: #1 = 500, #5 = 250, #10 = 150. Points decrease more slowly as rank increases; lower placements retain fractional points (rounded to two decimals). Accepted progress earns 25%, 50%, or 80% of the completion score at 50%, 75% (76% at #1), and 90%. Each player's best record per level counts once, including verifications. Country totals sum player points. Only exact GD ID matches and eligible public Global Demonlist players are included. Rankings refresh every six hours and after placements or scoring change. This is an independent Galactic ranking.</p><p><a href="https://demonlist.org/leaderboard/players" target="_blank" rel="noopener">Global Demonlist</a></p></details>
 </section>
       <section data-v="gacha" id="gacha" hidden aria-labelledby="gacha-title">
@@ -2548,6 +2548,6 @@ function startWhenVisible(){if(started||gamePanel.hidden)return;started=true;win
 window.addEventListener("gll:tab",startWhenVisible);startWhenVisible();
 })();
 </script>
-<script type="module" src="/galactic-rankings.js?v=4"></script>
+<script type="module" src="/galactic-rankings.js?v=5"></script>
 </body>
 </html>
