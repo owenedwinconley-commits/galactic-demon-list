@@ -1117,6 +1117,22 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
  #gll .level-entry .row:hover,#gll #gacha .binder-trading-card:hover,#gll .top button:hover{transform:none}
 }
 
+#gll .gr-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}
+#gll .gr-tools select{background:#102028;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;max-width:100%}
+#gll .gr-row{display:grid;grid-template-columns:64px minmax(0,1fr) 100px;gap:10px;align-items:center;text-align:left;width:100%;margin:0 0 5px;padding:10px;border-radius:7px;font:inherit;letter-spacing:0}
+#gll .gr-row.gr-label{font:600 11px Oxanium,sans-serif;color:var(--mute);text-transform:uppercase}
+#gll .gr-position{font:700 15px Oxanium,sans-serif;color:var(--mute)}
+#gll .gr-podium .gr-position,#gll .gr-podium .gr-points{color:var(--gold)}
+#gll .gr-name{min-width:0;overflow-wrap:anywhere}#gll .gr-name b{display:block;font:700 15px Oxanium,sans-serif}
+#gll .gr-name small,#gll .gr-record small,#gll .gr-stats small{display:block;color:var(--mute);font-size:12px}
+#gll .gr-points{text-align:right;font:700 14px Oxanium,sans-serif;font-variant-numeric:tabular-nums}
+#gll .gr-row[aria-pressed=true] .gr-position,#gll .gr-row[aria-pressed=true] .gr-points,#gll .gr-row[aria-pressed=true] small{color:inherit}
+#gll .gr-pages{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}#gll .gr-pages button:disabled{opacity:.35;cursor:default}
+#gll #grProfile{position:sticky;top:calc(var(--topH,0px) + 12px);scroll-margin-top:90px}
+#gll .gr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}#gll .gr-stats>div{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}#gll .gr-stats strong{display:block;font:700 clamp(12px,1.6vw,18px) Oxanium,sans-serif;color:var(--acc);overflow-wrap:anywhere}
+#gll .gr-records{max-height:55vh;overflow:auto;margin-top:10px}#gll .gr-record{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}#gll .gr-record>div:last-child{text-align:right;white-space:nowrap}#gll .gr-record a,#gll .gr-method a{color:var(--acc);overflow-wrap:anywhere}#gll .gr-record a+a{display:block}
+#gll .gr-method{margin-top:16px;color:var(--mute)}#gll .gr-method summary{cursor:pointer;color:var(--ink)}
+@media(max-width:880px){#gll .gr-layout{grid-template-columns:1fr}#gll #grProfile{position:static}#gll .gr-row{grid-template-columns:43px minmax(0,1fr) 78px;gap:6px;padding:10px 5px}#gll .gr-name b,#gll .gr-points{font-size:12px}}
 </style>
 </head>
 <body>
@@ -1131,6 +1147,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       <h2 class="ttl">The Galactic Demon List</h2>
       <nav class="mobile-tab-strip" aria-label="Main navigation">
       <button data-t="list" aria-pressed="true">Levels</button>
+      <button data-t="leaderboard" aria-pressed="false">Leaderboard</button>
       <button data-t="gacha" aria-pressed="false">Gacha</button>
       <button data-t="galactigillion" aria-pressed="false">Galactigillion</button>
       <button type="button" data-t="play" aria-pressed="false">Play GD</button>
@@ -1167,6 +1184,14 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
         <div class="archive-filterbar"><label>Progress<select id="gProgressFilter"><option value="all">All levels</option><option value="cleared">Cleared</option><option value="uncleared">Not marked cleared</option></select></label><label>Skill (GDDP)<select id="gSkillFilter"><option value="all">All skills</option></select></label><button type="button" id="gResetFilters">Reset filters</button><span class="archive-search-hint">Press / to search</span></div><p class="note" id="gArchiveNotice" role="status" aria-live="polite" hidden></p><p class="note" id="gDataStatus" role="status" aria-live="polite">Connecting to The Galactic Demon List…</p>
         <div id="gRows"></div>
       </section>
+      <section data-v="leaderboard" id="galacticRankings" hidden aria-labelledby="grTitle">
+  <header class="list-heading"><div><span class="eyebrow">Galactic competition / rankings</span><h2 id="grTitle">Player rankings</h2></div><p>Verified achievements<br>Across the galaxy</p></header>
+  <p class="note">Global Demonlist public records, scored by Galactic placements with an Infinite Demonlist-inspired points curve. Separate from gacha points.</p>
+  <div class="tools gr-tools"><button id="grPlayers" type="button" aria-pressed="true">Players</button><button id="grCountries" type="button" aria-pressed="false">Countries</button><input id="grSearch" type="search" placeholder="Search player…" aria-label="Search rankings"><select id="grCountry" aria-label="Filter by country"><option value="">All countries</option></select><button id="grRefresh" type="button">Refresh</button></div>
+  <p id="grStatus" class="note" role="status" aria-live="polite">Loading rankings…</p>
+  <div class="gr-layout"><div class="panel"><div id="grList"></div><div class="gr-pages"><button type="button" id="grPrev" disabled>Previous</button><span id="grPage" class="note"></span><button type="button" id="grNext" disabled>Next</button></div></div><section class="panel" id="grProfile" aria-label="Player profile"><p class="note">Select a player to see their records.</p></section></div>
+  <details class="panel gr-method"><summary>How list points are calculated</summary><p>Full clears: #1 = 10,000, #2 = 9,000, #3 = 8,820, #5 = 8,470, #20 = 3,348, #44 = 1,453. The published Infinite Demonlist curve was reconstructed through #44; subsequent ranks use a Galactic extension with gradually smaller decay and a one-point minimum. Accepted progress earns 25%, 50%, or 80% of the completion score at 50%, 75% (76% at #1), and 90%. Each player's best record per level counts once, including verifications. Country totals sum player points. Only exact GD ID matches and public eligible Global Demonlist players are included. This is an independent ranking, not an official IDL or GDL leaderboard.</p><p><a href="https://infinitedemonlist.com/leaderboard" target="_blank" rel="noopener">Infinite Demonlist</a> · <a href="https://demonlist.org/leaderboard/players" target="_blank" rel="noopener">Global Demonlist</a></p></details>
+</section>
       <section data-v="gacha" id="gacha" hidden aria-labelledby="gacha-title">
         <header class="list-heading"><div><span class="eyebrow">Card collection</span><h2 id="gacha-title">Demon gacha</h2></div><p id="gPoolCount">Loading the full drop pool…</p></header>
         <nav class="gacha-quicklinks" aria-label="Gacha sections"><button type="button" data-bulletin-jump="gPackCount">Pack vault</button><button type="button" data-bulletin-jump="gRevealTitle">Latest pulls</button><button type="button" data-bulletin-jump="gCraftTitle">Crafting</button><button type="button" data-bulletin-jump="gTradePanel">Trading</button><button type="button" data-bulletin-jump="gBinderTitle">Card binder</button><button type="button" data-bulletin-jump="gLeaderTitle">Leaderboard</button></nav>
@@ -1972,10 +1997,11 @@ function followBulletinLink(){
   else if(/^#level-\d+$/.test(location.hash)){var id=location.hash.slice(7);archiveReady.then(function(){var i=L.findIndex(function(l){return l.id===id});if(i>=0)openLevel(i,true)})}
   else if(location.hash==="#credits")showTab("credits");
   else if(location.hash==="#play")showTab("play");
+  else if(location.hash==="#leaderboard")showTab("leaderboard");
   else if(!$("#bulletin").hidden){showTab("list")}
 }
 window.addEventListener("popstate",function(){
-  if(isBulletinHash()||location.hash==="#credits"||location.hash==="#play"||/^#level-\d+$/.test(location.hash)){followBulletinLink();return}
+  if(isBulletinHash()||location.hash==="#credits"||location.hash==="#play"||location.hash==="#leaderboard"||/^#level-\d+$/.test(location.hash)){followBulletinLink();return}
   showTab(location.pathname.replace(/\/+$/,"")==="/galactigillion"?"galactigillion":location.pathname.replace(/\/+$/,"")==="/gacha"?"gacha":"list");
 });
 root.addEventListener("click",function(e){
@@ -2005,6 +2031,7 @@ root.addEventListener("click",function(e){
     if(b.dataset.t==="bulletin"&&!isBulletinHash()){location.hash=$("#gBulletinTwitter").hidden?($("#gBulletinFuture").hidden?"bulletin":"bulletin-future"):"bulletin-twitter"}
     else if(b.dataset.t==="credits"){history.pushState(history.state,"",location.pathname+location.search+"#credits")}
     else if(b.dataset.t==="play"){if(location.hash!=="#play")history.pushState(history.state,"",location.pathname+location.search+"#play")}
+    else if(b.dataset.t==="leaderboard"){if(location.hash!=="#leaderboard")history.pushState(history.state,"",location.pathname+location.search+"#leaderboard")}
     else if(b.dataset.t!=="bulletin"&&location.hash){history.pushState(history.state,"",location.pathname+location.search)}
     if(b.dataset.t!=="list")window.scrollTo({top:0,behavior:"auto"});
     return}
@@ -2521,5 +2548,6 @@ function startWhenVisible(){if(started||gamePanel.hidden)return;started=true;win
 window.addEventListener("gll:tab",startWhenVisible);startWhenVisible();
 })();
 </script>
+<script type="module" src="/galactic-rankings.js?v=1"></script>
 </body>
 </html>
