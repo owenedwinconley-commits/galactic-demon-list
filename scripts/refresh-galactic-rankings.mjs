@@ -57,7 +57,11 @@ await Promise.all(Array.from({length:4},async()=>{
     await pause(200);
   }
 }));
-if(players.size<50)throw Error('Too few players; previous snapshot preserved');
+if(players.size<50)throw Error('Too few players with matched records; previous snapshot preserved');
+const scoredPlayers=players.size;
+// Include every eligible public Global Demonlist leaderboard entry, even if none of its records map to Galactic yet.
+for(const [id,u] of users){if(!players.has(id))players.set(id,{id,name:u.username,country:typeof u.country==='string'?u.country:'',records:new Map()});}
+assert.equal(players.size,users.size);
 const result=[...players.values()].map(p=>{
   const records=[...p.records.values()].sort((a,b)=>ranks.get(a[0]).rank-ranks.get(b[0]).rank);
   const points=roundPoints(records.reduce((s,a)=>s+recordPoints(ranks.get(a[0]).rank,a[1]),0));
@@ -70,5 +74,5 @@ const output='public/data/galactic-rankings';
 await mkdir(output,{recursive:true});
 const generatedAt=new Date().toISOString();
 for(let i=0;i<buckets.length;i++)await writeFile(output+'/records-'+i+'.json',JSON.stringify({generatedAt,players:buckets[i]}));
-await writeFile(output+'/index.json',JSON.stringify({generatedAt,scoringModel:SCORING_MODEL,source:'Global Demonlist public records',matchedLevels:matching.length,totalLevels:ranks.size,levels:Object.fromEntries(ranks),players:summary}));
+await writeFile(output+'/index.json',JSON.stringify({generatedAt,scoringModel:SCORING_MODEL,source:'Global Demonlist public records',eligiblePlayers:users.size,scoredPlayers,matchedLevels:matching.length,totalLevels:ranks.size,levels:Object.fromEntries(ranks),players:summary}));
 console.log('Generated',summary.length,'players across',matching.length,'matching levels.');
