@@ -29,10 +29,23 @@ async function load(force=false){
      if(best){s=best.data;origin=best.path;}
    }
    if(!valid(s))throw Error('No published snapshot');
-   snapshot=s;source=origin;setupSnapshot();
+   snapshot=mergeManual(s);source=origin;setupSnapshot();
  }catch(e){if(!snapshot){snapshot=starterSnapshot();setupSnapshot();}status.textContent=snapshot?.provisional?'50 real Global Demonlist players · Galactic scores pending recalculation. Directory order is not Galactic ranking.':'Refresh failed. Showing last loaded snapshot.';}
  finally{loading=false;}
 }
+// Local Galactic submissions are independent of imported Global Demonlist records.
+const manualPlayer={id:'galactic-expobino',name:'expobino',country:'',records:[["27690100",100,0,""],["73667628",100,0,""],["86407629",65,0,""],["138704906",39,0,""],["114283297",67,0,""],["114281093",100,0,""],["76962930",100,0,""],["75206202",100,0,""],["113443235",100,0,""],["109439644",100,0,""],["89414220",100,0,""],["90477539",100,0,""],["114990369",100,0,""],["120255728",100,0,""],["104232191",100,0,""],["82544060",100,0,""],["131497860",100,0,""],["81011195",100,0,""],["115860808",100,0,""],["105593215",100,0,""],["82249742",100,0,""],["108708033",100,0,""],["122941596",100,0,""],["72315402",100,0,""],["73214186",100,0,""],["69685815",100,0,""],["59075347",100,0,""],["136135870",100,0,""],["109947627",100,0,""],["146392813",100,0,""],["60978746",100,0,""],["71025973",100,0,""],["76543324",100,0,""],["58252259",100,0,""],["26681070",100,0,""],["133591114",100,0,""],["46763581",100,0,""],["64658786",100,0,""],["3979721",100,0,""],["10565740",100,0,""],["25610878",100,0,""],["146399247",100,0,""],["2374518",100,0,""],["114933189",100,0,""],["61079355",100,0,""],["81148582",100,0,""],["138356396",100,0,""],["87425029",100,0,""],["118697760",100,0,""],["59533451",100,0,""],["62214792",100,0,""]]};
+function mergeManual(s){
+ if(!s.levels['146392813']){s={...s,levels:{...s.levels,'146392813':{rank:160,name:'blight'}}};}
+ const rankOf=id=>s.levels[id]?.rank||0;
+ const entries=manualPlayer.records.filter(r=>rankOf(r[0])).sort((a,b)=>rankOf(a[0])-rankOf(b[0]));
+ const clears=entries.filter(r=>r[1]===100);
+ const points=roundPoints(entries.reduce((sum,r)=>sum+recordPoints(rankOf(r[0]),r[1]),0));
+ const players=s.players.filter(p=>p[0]!==manualPlayer.id);
+ if(!s.provisional){players.push([manualPlayer.id,manualPlayer.name,manualPlayer.country,points,clears.length?rankOf(clears[0][0]):0,clears.length]);players.sort((a,b)=>b[3]-a[3]||(a[4]||Infinity)-(b[4]||Infinity)||a[1].localeCompare(b[1])||a[0].localeCompare(b[0]));}
+ return {...s,players};
+}
+
 function setupSnapshot(){const s=snapshot;selected=null;serial++;profile.replaceChildren(node('p','Select a player to see their records.','note'));
    const country=el('grCountry'),previous=country.value;
    country.replaceChildren(new Option('All countries',''),...Array.from(new Set(s.players.map(p=>p[2]).filter(Boolean))).sort().map(c=>new Option(c.replaceAll('-',' '),c)));
@@ -80,11 +93,11 @@ async function showPlayer(p,rank,button){
  profile.replaceChildren(node('p','PLAYER PROFILE','gacha-kicker'),node('h2',p[1],'h'),node('p','#'+rank+(snapshot.partial?' in imported sample · ':' globally · ')+(p[2]||'Unknown country').replaceAll('-',' '),'note'));
  const stats=node('div',null,'gr-stats');
  for(const [label,value] of [['List points',fmt(p[3])],['Completed',fmt(p[5])],['Hardest',p[4]?'#'+p[4]:'Progress only']]){const box=node('div');box.append(node('small',label),node('strong',value));stats.append(box);}
- profile.append(stats,node('h3','Accepted records','h'));
+ profile.append(stats,node('h3',p[0]===manualPlayer.id?'Local Galactic submissions (not independently verified)':'Accepted records','h'));
  const records=node('div',null,'gr-records');records.append(node('p','Loading records…','note'));profile.append(records);
  if(innerWidth<=880)profile.scrollIntoView({block:'start',behavior:'smooth'});
  try{
-   const data=await json(source,'records-'+bucket(p[0])+'.json');
+   const data=p[0]===manualPlayer.id?{generatedAt:snapshot.generatedAt,players:{[p[0]]:manualPlayer.records.filter(r=>snapshot.levels[r[0]]).sort((a,b)=>snapshot.levels[a[0]].rank-snapshot.levels[b[0]].rank)}}:await json(source,'records-'+bucket(p[0])+'.json');
    if(token!==serial)return;
    if(data.generatedAt!==snapshot.generatedAt)throw Error('Snapshot changed');
    const entries=data.players?.[p[0]];
@@ -97,7 +110,7 @@ async function showPlayer(p,rank,button){
      const label=node('div');const a=node('a','#'+level.rank+' '+level.name);
      a.href='/#level-'+encodeURIComponent(id);
      a.addEventListener('click',()=>{document.querySelector('[data-t="list"]')?.click();});
-     label.append(a,node('small',verified?'Verifier':percent===100?'Completion':'Progress'));
+     label.append(a,node('small',p[0]===manualPlayer.id?(percent===100?'Local completion':'Local progress'):verified?'Verifier':percent===100?'Completion':'Progress'));
      const right=node('div');right.append(node('strong',fmt(recordPoints(level.rank,percent))+'p'),node('small',percent+'%'));
      if(typeof video==='string'&&/^https:\/\/(?:www\.)?(?:youtube\.com\/|youtu\.be\/|twitch\.tv\/)/i.test(video)){const link=node('a','Proof ↗');link.href=video;link.target='_blank';link.rel='noopener noreferrer';label.append(link);}
      row.append(label,right);records.append(row);
