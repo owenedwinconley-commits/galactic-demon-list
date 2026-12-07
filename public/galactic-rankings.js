@@ -6,21 +6,23 @@ const local='/data/galactic-rankings/';
 let snapshot=null,source=local,loading=false,filtered=[],page=0,mode='players',selected=null,serial=0;
 const starterDirectory=[["Zoink","United States"],["wPopoff","United States"],["Netermind","United States"],["Trick","United States"],["zLevii","New Zealand"],["Vorten","Russia"],["SerVax","Ukraine"],["Sharkified","United States"],["Andreya6","Russia"],["Nickname","Russia"],["kloone","Finland"],["w3rty","Russia"],["weyolll3","Spain"],["eastshark","Spain"],["dovvin_","Poland"],["Thnnder","United States"],["Rediio","South Korea"],["Bacon","Kazakhstan"],["Cookie","United States"],["roze [GD]","Russia"],["Doggie","United States"],["xmercurylamp","Brazil"],["pizi","Chile"],["Taiago","Portugal"],["loliklee","Moldova"],["Slaughter","Canada"],["Serpentical",""],["ChopBlox","Germany"],["turtle","United States"],["PoCle","South Korea"],["Mizukii","Germany"],["ProudGiraffe311","United States"],["LAMINGTON","Australia"],["Cryostazz","France"],["Albert","United States"],["Laniakea","South Korea"],["Axinity","Denmark"],["Hqmy","United States"],["Abdieldevil","Peru"],["Laysah","United Kingdom"],["XaLVaL","Russia"],["Kaza","Romania"],["Tunax","Norway"],["donley","Canada"],["Cursed","United Kingdom"],["ItzDexii","Ukraine"],["MeQ8cNv43s6A","Japan"],["Johnlikesdiamond","United States"],["Whizkid05","United Kingdom"],["Syrcx","Israel"]];
 function starterSnapshot(){return {provisional:true,generatedAt:null,levels:{},players:starterDirectory.map(([name,country],i)=>['starter-'+i,name,country,null,0,null])};}
-const pageSize=50,fmt=n=>Number(n).toLocaleString('en-US');
+let pageSize=100;
+const fmt=n=>Number(n).toLocaleString('en-US');
 const node=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
 const bucket=id=>[...id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%64;
 async function json(base,name){const res=await fetch(base+name,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Unavailable');return res.json();}
 function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt&&s.scoringModel===SCORING_MODEL;}
 async function load(force=false){
- if(loading||snapshot&&!snapshot.provisional&&!snapshot.partial&&!force)return;
- loading=true;if(!snapshot){snapshot=starterSnapshot();setupSnapshot();}status.textContent='Checking for imported scores… Player directory available below.';
+ if(loading||snapshot&&!snapshot.provisional&&!snapshot.partial&&!force&&Date.now()-Date.parse(snapshot.generatedAt)<6*3600000)return;
+ loading=true;status.textContent='Loading the full player database…';
  try{
    let s=await json(local,'index.json').catch(()=>null), origin=local;
-   if(force||!valid(s)||Date.now()-Date.parse(s.generatedAt)>6*3600000){
+   if(force||!valid(s)||s.partial||Date.now()-Date.parse(s.generatedAt)>6*3600000){
      const remote=await json(raw,'index.json').catch(()=>null);
-     if(valid(remote)&&(!valid(s)||Date.parse(remote.generatedAt)>Date.parse(s.generatedAt))){s=remote;origin=raw;}
+     if(valid(remote)&&!remote.partial&&(!valid(s)||s.partial||Date.parse(remote.scoredAt||remote.generatedAt)>Date.parse(s.scoredAt||s.generatedAt))){s=remote;origin=raw;}
    }
-   if(!valid(s)){
+   if(valid(snapshot)&&!snapshot.partial&&(!valid(s)||s.partial||Date.parse(snapshot.scoredAt||snapshot.generatedAt)>Date.parse(s.scoredAt||s.generatedAt))){s=snapshot;origin=source;}
+   if(!valid(s)||s.partial){
      const paths=[local.replace('galactic-rankings/','galactic-rankings-bootstrap/'),raw.replace('galactic-rankings/','galactic-rankings-bootstrap/')];
      const candidates=await Promise.all(paths.map(async path=>({path,data:await json(path,'index.json').catch(()=>null)})));
      const best=candidates.filter(x=>valid(x.data)).sort((a,b)=>Date.parse(b.data.generatedAt)-Date.parse(a.data.generatedAt))[0];
@@ -28,14 +30,14 @@ async function load(force=false){
    }
    if(!valid(s))throw Error('No published snapshot');
    snapshot=s;source=origin;setupSnapshot();
- }catch(e){status.textContent=snapshot?.provisional?'50 real Global Demonlist players · Galactic scores pending recalculation. Directory order is not Galactic ranking.':'Refresh failed. Showing last loaded snapshot.';}
+ }catch(e){if(!snapshot){snapshot=starterSnapshot();setupSnapshot();}status.textContent=snapshot?.provisional?'50 real Global Demonlist players · Galactic scores pending recalculation. Directory order is not Galactic ranking.':'Refresh failed. Showing last loaded snapshot.';}
  finally{loading=false;}
 }
 function setupSnapshot(){const s=snapshot;selected=null;serial++;profile.replaceChildren(node('p','Select a player to see their records.','note'));
    const country=el('grCountry'),previous=country.value;
    country.replaceChildren(new Option('All countries',''),...Array.from(new Set(s.players.map(p=>p[2]).filter(Boolean))).sort().map(c=>new Option(c.replaceAll('-',' '),c)));
    if([...country.options].some(o=>o.value===previous))country.value=previous;
-   status.textContent=s.provisional?'50 real Global Demonlist players · Galactic scores pending full record import. Directory order is not Galactic ranking.':(s.partial?'Preliminary top-50 GDL player sample · Not global ranks · ':'')+fmt(s.players.length)+' players · '+fmt(s.matchedLevels)+' / '+fmt(s.totalLevels)+' matched levels · Updated '+new Date(s.generatedAt).toLocaleString();
+   status.textContent=s.provisional?'50 real Global Demonlist players · Galactic scores pending full record import. Directory order is not Galactic ranking.':(s.partial?'Preliminary top-50 GDL player sample · Not global ranks · ':'')+fmt(s.players.length)+' total players · '+fmt(s.matchedLevels)+' / '+fmt(s.totalLevels)+' matched levels · Updated '+new Date(s.generatedAt).toLocaleString();
    apply();
 }
 function apply(){
@@ -67,7 +69,8 @@ function render(){
  }
  if(!filtered.length)list.append(node('p','No matching rankings.','note'));
  const max=Math.max(1,Math.ceil(filtered.length/pageSize));
- el('grPage').textContent='Page '+(page+1)+' of '+max+' · '+fmt(filtered.length)+' results';
+ el('grPage').textContent=fmt(filtered.length? page*pageSize+1:0)+'–'+fmt(Math.min((page+1)*pageSize,filtered.length))+' of '+fmt(filtered.length)+' · Page '+(page+1)+' / '+max;
+ const jump=el('grJump');jump.max=String(max);jump.value=String(page+1);
  el('grPrev').disabled=page===0;el('grNext').disabled=page+1>=max;
 }
 async function showPlayer(p,rank,button){
@@ -87,6 +90,7 @@ async function showPlayer(p,rank,button){
    const entries=data.players?.[p[0]];
    if(!Array.isArray(entries))throw Error('Records missing');
    records.replaceChildren();
+   if(!entries.length)records.append(node('p','No accepted records match Galactic levels yet.','note'));
    for(const [id,percent,verified,video] of entries){
      const level=snapshot.levels[id];if(!level)continue;
      const row=node('div',null,'gr-record');
@@ -106,6 +110,9 @@ el('grCountry').addEventListener('change',apply);
 el('grPlayers').addEventListener('click',()=>setMode('players'));
 el('grCountries').addEventListener('click',()=>setMode('countries'));
 el('grRefresh').addEventListener('click',()=>load(true));
+el('grPageSize').addEventListener('change',()=>{pageSize=Number(el('grPageSize').value)||100;page=0;if(snapshot)render();});
+el('grJump').addEventListener('change',()=>{if(!snapshot)return;const max=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.max(0,Math.min(max-1,Math.floor(Number(el('grJump').value)||1)-1));render();});
+setInterval(()=>{if(!root.hidden&&!document.hidden&&(!snapshot||snapshot.partial||snapshot.provisional))load(true);},60000);
 el('grPrev').addEventListener('click',()=>{if(page>0){page--;render();}});
 el('grNext').addEventListener('click',()=>{if((page+1)*pageSize<filtered.length){page++;render();}});
 window.addEventListener('gll:tab',()=>{if(!root.hidden)load();});
