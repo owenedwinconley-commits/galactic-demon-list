@@ -6,11 +6,13 @@ on:
     paths:
       - '.github/workflows/galactic-rankings-bootstrap.yml'
       - 'scripts/bootstrap-galactic-rankings.mjs'
+      - 'public/galactic-scoring.js'
+      - 'public/data/demon-levels.json'
 permissions:
   contents: write
 concurrency:
   group: galactic-rankings-bootstrap
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   bootstrap:
     runs-on: ubuntu-latest
