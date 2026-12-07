@@ -12,13 +12,19 @@ const bucket=id=>[...id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%64;
 async function json(base,name){const res=await fetch(base+name,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Unavailable');return res.json();}
 function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt;}
 async function load(force=false){
- if(loading||snapshot&&!snapshot.provisional&&!force)return;
+ if(loading||snapshot&&!snapshot.provisional&&!snapshot.partial&&!force)return;
  loading=true;if(!snapshot){snapshot=starterSnapshot();setupSnapshot();}status.textContent='Checking for imported scores… Player directory available below.';
  try{
    let s=await json(local,'index.json').catch(()=>null), origin=local;
    if(!valid(s)||Date.now()-Date.parse(s.generatedAt)>36*3600000){
      const remote=await json(raw,'index.json').catch(()=>null);
      if(valid(remote)&&(!valid(s)||Date.parse(remote.generatedAt)>Date.parse(s.generatedAt))){s=remote;origin=raw;}
+   }
+   if(!valid(s)){
+     const paths=[local.replace('galactic-rankings/','galactic-rankings-bootstrap/'),raw.replace('galactic-rankings/','galactic-rankings-bootstrap/')];
+     const candidates=await Promise.all(paths.map(async path=>({path,data:await json(path,'index.json').catch(()=>null)})));
+     const best=candidates.filter(x=>valid(x.data)).sort((a,b)=>Date.parse(b.data.generatedAt)-Date.parse(a.data.generatedAt))[0];
+     if(best){s=best.data;origin=best.path;}
    }
    if(!valid(s))throw Error('No published snapshot');
    snapshot=s;source=origin;setupSnapshot();
@@ -29,7 +35,7 @@ function setupSnapshot(){const s=snapshot;selected=null;serial++;profile.replace
    const country=el('grCountry'),previous=country.value;
    country.replaceChildren(new Option('All countries',''),...Array.from(new Set(s.players.map(p=>p[2]).filter(Boolean))).sort().map(c=>new Option(c.replaceAll('-',' '),c)));
    if([...country.options].some(o=>o.value===previous))country.value=previous;
-   status.textContent=s.provisional?'50 real Global Demonlist players · Galactic scores pending full record import. Directory order is not Galactic ranking.':fmt(s.players.length)+' players · '+fmt(s.matchedLevels)+' / '+fmt(s.totalLevels)+' matched levels · Updated '+new Date(s.generatedAt).toLocaleString();
+   status.textContent=s.provisional?'50 real Global Demonlist players · Galactic scores pending full record import. Directory order is not Galactic ranking.':(s.partial?'Preliminary top-50 GDL player sample · Not global ranks · ':'')+fmt(s.players.length)+' players · '+fmt(s.matchedLevels)+' / '+fmt(s.totalLevels)+' matched levels · Updated '+new Date(s.generatedAt).toLocaleString();
    apply();
 }
 function apply(){
@@ -46,7 +52,7 @@ function apply(){
 function render(){
  list.replaceChildren();
  const heading=node('div',null,'gr-row gr-label');
- heading.append(node('span',snapshot.provisional?'Directory':'Rank'),node('span',mode==='players'?'Player / Country':'Country / Players'),node('span','Points'));
+ heading.append(node('span',snapshot.provisional?'Directory':snapshot.partial?'Sample rank':'Rank'),node('span',mode==='players'?'Player / Country':'Country / Players'),node('span','Points'));
  list.append(heading);
  for(const item of filtered.slice(page*pageSize,(page+1)*pageSize)){
    const p=item.p,c=item.c;
@@ -68,7 +74,7 @@ async function showPlayer(p,rank,button){
  selected=p[0];const token=++serial;
  if(snapshot.provisional){profile.replaceChildren(node('p','GLOBAL DEMONLIST PLAYER','gacha-kicker'),node('h2',p[1],'h'),node('p',p[2]||'Unknown country','note'),node('p','Galactic score, completions and rank are pending the accepted-record import. No estimated or fake points are assigned.','note'));const a=node('a','View Global Demonlist rankings ↗');a.href='https://demonlist.org/leaderboard/players';a.target='_blank';a.rel='noopener noreferrer';profile.append(a);if(innerWidth<=880)profile.scrollIntoView({block:'start'});return;}
  for(const b of list.querySelectorAll('button[aria-pressed]'))b.setAttribute('aria-pressed',String(b===button));
- profile.replaceChildren(node('p','PLAYER PROFILE','gacha-kicker'),node('h2',p[1],'h'),node('p','#'+rank+' globally · '+(p[2]||'Unknown country').replaceAll('-',' '),'note'));
+ profile.replaceChildren(node('p','PLAYER PROFILE','gacha-kicker'),node('h2',p[1],'h'),node('p','#'+rank+(snapshot.partial?' in imported sample · ':' globally · ')+(p[2]||'Unknown country').replaceAll('-',' '),'note'));
  const stats=node('div',null,'gr-stats');
  for(const [label,value] of [['List points',fmt(p[3])],['Completed',fmt(p[5])],['Hardest',p[4]?'#'+p[4]:'Progress only']]){const box=node('div');box.append(node('small',label),node('strong',value));stats.append(box);}
  profile.append(stats,node('h3','Accepted records','h'));
