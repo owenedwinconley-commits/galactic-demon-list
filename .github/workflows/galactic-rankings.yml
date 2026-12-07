@@ -1,0 +1,36 @@
+name: Refresh Galactic player rankings
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 9 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/refresh-galactic-rankings.mjs'
+      - 'public/galactic-scoring.js'
+      - 'public/data/demon-levels.json'
+      - '.github/workflows/galactic-rankings.yml'
+permissions:
+  contents: write
+concurrency:
+  group: galactic-rankings
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/refresh-galactic-rankings.mjs
+      - name: Publish snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/galactic-rankings/
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh Galactic player rankings from Global Demonlist"
+          git pull --rebase origin main
+          git push origin HEAD:main
