@@ -1,0 +1,39 @@
+name: Recalculate Galactic cached scores
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public/galactic-scoring.js'
+      - 'public/data/demon-levels.json'
+      - 'scripts/rescore-galactic-rankings.mjs'
+      - '.github/workflows/galactic-rankings-rescore.yml'
+permissions:
+  contents: write
+concurrency:
+  group: galactic-cached-rescore
+  cancel-in-progress: true
+jobs:
+  rescore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recalculate and publish against latest branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/rescore-galactic-rankings.mjs
+            git add public/data/galactic-rankings*/index.json
+            git diff --cached --quiet && exit 0
+            git commit -m "Recalculate Galactic cached leaderboard points"
+            git push origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
