@@ -1,0 +1,32 @@
+name: Fill missing level metadata
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/fill-missing-level-metadata.mjs'
+      - '.github/workflows/fill-missing-level-metadata.yml'
+permissions:
+  contents: write
+concurrency:
+  group: fill-missing-level-metadata
+  cancel-in-progress: false
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/fill-missing-level-metadata.mjs
+      - name: Publish source-matched metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/demon-levels.json public/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Fill blank level metadata from AREDL"
+          git pull --rebase origin main
+          git push origin HEAD:main

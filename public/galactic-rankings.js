@@ -1,4 +1,4 @@
-import {recordPoints,SCORING_MODEL,roundPoints} from './galactic-scoring.js?v=4';
+import {recordPoints,SCORING_MODEL,roundPoints} from './galactic-scoring.js?v=5';
 const el=id=>document.getElementById(id),root=el('galacticRankings');
 const list=el('grList'),profile=el('grProfile'),status=el('grStatus');
 const raw='https://raw.githubusercontent.com/owenedwinconley-commits/galactic-demon-list/main/public/data/galactic-rankings/';
@@ -11,13 +11,13 @@ const fmt=n=>Number(n).toLocaleString('en-US');
 const node=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
 const bucket=id=>[...id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%64;
 async function json(base,name){const res=await fetch(base+name,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Unavailable');return res.json();}
-function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt&&s.scoringModel===SCORING_MODEL;}
+function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt&&(s.scoringModel===SCORING_MODEL||s.scoringModel==='galactic-500-v1');}
 async function load(force=false){
  if(loading||snapshot&&!snapshot.provisional&&!snapshot.partial&&!force&&Date.now()-Date.parse(snapshot.generatedAt)<6*3600000)return;
  loading=true;status.textContent='Loading the full player database…';
  try{
    let s=await json(local,'index.json').catch(()=>null), origin=local;
-   if(force||!valid(s)||s.partial||Date.now()-Date.parse(s.generatedAt)>6*3600000){
+   if(force||!valid(s)||s.scoringModel!==SCORING_MODEL||s.partial||Date.now()-Date.parse(s.generatedAt)>6*3600000){
      const remote=await json(raw,'index.json').catch(()=>null);
      if(valid(remote)&&!remote.partial&&(!valid(s)||s.partial||Date.parse(remote.scoredAt||remote.generatedAt)>Date.parse(s.scoredAt||s.generatedAt))){s=remote;origin=raw;}
    }
@@ -40,7 +40,7 @@ function mergeManual(s){
  const rankOf=id=>s.levels[id]?.rank||0;
  const entries=manualPlayer.records.filter(r=>rankOf(r[0])).sort((a,b)=>rankOf(a[0])-rankOf(b[0]));
  const clears=entries.filter(r=>r[1]===100);
- const points=roundPoints(entries.reduce((sum,r)=>sum+recordPoints(rankOf(r[0]),r[1]),0));
+ const points=roundPoints(entries.reduce((sum,r)=>sum+recordPoints(rankOf(r[0]),r[1],r[0]),0));
  const players=s.players.filter(p=>p[0]!==manualPlayer.id);
  if(!s.provisional){players.push([manualPlayer.id,manualPlayer.name,manualPlayer.country,points,clears.length?rankOf(clears[0][0]):0,clears.length]);players.sort((a,b)=>b[3]-a[3]||(a[4]||Infinity)-(b[4]||Infinity)||a[1].localeCompare(b[1])||a[0].localeCompare(b[0]));}
  return {...s,players};
@@ -111,7 +111,7 @@ async function showPlayer(p,rank,button){
      a.href='/#level-'+encodeURIComponent(id);
      a.addEventListener('click',()=>{document.querySelector('[data-t="list"]')?.click();});
      label.append(a,node('small',p[0]===manualPlayer.id?(percent===100?'Local completion':'Local progress'):verified?'Verifier':percent===100?'Completion':'Progress'));
-     const right=node('div');right.append(node('strong',fmt(recordPoints(level.rank,percent))+'p'),node('small',percent+'%'));
+     const right=node('div');right.append(node('strong',fmt(recordPoints(level.rank,percent,id))+'p'),node('small',percent+'%'));
      if(typeof video==='string'&&/^https:\/\/(?:www\.)?(?:youtube\.com\/|youtu\.be\/|twitch\.tv\/)/i.test(video)){const link=node('a','Proof ↗');link.href=video;link.target='_blank';link.rel='noopener noreferrer';label.append(link);}
      row.append(label,right);records.append(row);
    }

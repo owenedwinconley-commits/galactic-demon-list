@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const expected=[500,420,350,295,250,224,201,181,164,150];
 expected.forEach((n,i)=>assert.equal(completionPoints(i+1),n));
 assert.equal(recordPoints(1,76),250);
-assert.equal(recordPoints(10,100),150);
+assert.equal(recordPoints(10,100),150);assert.ok(recordPoints(29,39,'138704906')>0);
 let drop=Infinity;
 for(let i=2;i<=3000;i++){
  const d=completionPoints(i-1)-completionPoints(i);
@@ -24,7 +24,7 @@ for(const suffix of ['', '-bootstrap']){
   for(const [id,records] of Object.entries(data.players)){
    const p=old.get(id);if(!p)continue;
    let cents=0,clears=0,hardest=Infinity;
-   for(const [gd,pct] of records){const l=levels[gd];if(!l)continue;cents+=Math.round(recordPoints(l.rank,pct)*100);if(pct===100){clears++;hardest=Math.min(hardest,l.rank);}}
+   for(const [gd,pct] of records){const l=levels[gd];if(!l)continue;cents+=Math.round(recordPoints(l.rank,pct,gd)*100);if(pct===100){clears++;hardest=Math.min(hardest,l.rank);}}
    rows.push([id,p[1],p[2],cents/100,Number.isFinite(hardest)?hardest:0,clears]);
   }
  }

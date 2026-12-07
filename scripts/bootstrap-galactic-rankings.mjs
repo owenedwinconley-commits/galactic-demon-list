@@ -3,7 +3,7 @@ import {completionPoints,recordPoints,SCORING_MODEL,roundPoints} from '../public
 import assert from 'node:assert/strict';
 const expected={1:500,2:420,3:350,4:295,5:250,6:224,7:201,8:181,9:164,10:150};
 for(const [r,p] of Object.entries(expected))assert.equal(completionPoints(+r),p);
-assert.equal(recordPoints(1,54),125);assert.equal(recordPoints(1,76),250);assert.equal(recordPoints(5,75),125);
+assert.equal(recordPoints(1,54),125);assert.equal(recordPoints(1,76),250);assert.equal(recordPoints(5,75),125);assert.equal(recordPoints(29,36,'138704906'),0);assert.ok(recordPoints(29,39,'138704906')>0);assert.equal(recordPoints(29,39,'another'),0);
 for(let i=2;i<=3000;i++)assert.ok(completionPoints(i)<=completionPoints(i-1));
 const archive=JSON.parse(await readFile('public/data/demon-levels.json','utf8'));
 const ranks=new Map(archive.ranked.filter(x=>+x[0]>0&&x[4]).map(x=>[String(x[4]),{rank:+x[0],name:x[1]}]));
@@ -42,7 +42,7 @@ const players=new Map();let next=0;
 function add(user,level,percent,verified,video){
   const id=String(user?.id??user?.user_id??''), u=users.get(id), pos=ranks.get(String(level.ingame_id));
   if(!u||!pos||!Number.isFinite(percent)||percent<0||percent>100)return;
-  const points=recordPoints(pos.rank,percent);if(!points)return;
+  const points=recordPoints(pos.rank,percent,level.ingame_id);if(!points)return;
   let p=players.get(id);if(!p){p={id,name:u.username,country:typeof u.country==='string'?u.country:'',records:new Map()};players.set(id,p);}
   const gd=String(level.ingame_id),old=p.records.get(gd);
   const safeVideo=typeof video==='string'&&/^https:\/\/(?:www\.)?(?:youtube\.com\/|youtu\.be\/|twitch\.tv\/)/i.test(video)?video:'';
@@ -67,7 +67,7 @@ await Promise.all(Array.from({length:4},async()=>{
 if(players.size<10)throw Error('Too few players');
 const result=[...players.values()].map(p=>{
   const records=[...p.records.values()].sort((a,b)=>ranks.get(a[0]).rank-ranks.get(b[0]).rank);
-  const points=roundPoints(records.reduce((s,a)=>s+recordPoints(ranks.get(a[0]).rank,a[1]),0));
+  const points=roundPoints(records.reduce((s,a)=>s+recordPoints(ranks.get(a[0]).rank,a[1],a[0]),0));
   const completed=records.filter(a=>a[1]===100), hardest=completed[0]?ranks.get(completed[0][0]).rank:0;
   return {id:p.id,name:p.name,country:p.country,points,hardest,clears:completed.length,records};
 }).sort((a,b)=>b.points-a.points||(a.hardest||Infinity)-(b.hardest||Infinity)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
