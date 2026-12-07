@@ -1,0 +1,32 @@
+name: Bootstrap Galactic player rankings
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/galactic-rankings-bootstrap.yml'
+      - 'scripts/bootstrap-galactic-rankings.mjs'
+permissions:
+  contents: write
+concurrency:
+  group: galactic-rankings-bootstrap
+  cancel-in-progress: false
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/bootstrap-galactic-rankings.mjs
+      - name: Publish starter scores
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/galactic-rankings-bootstrap/
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish initial Galactic points for Global Demonlist players"
+          git pull --rebase origin main
+          git push origin HEAD:main
