@@ -1,4 +1,4 @@
-import {recordPoints} from './galactic-scoring.js';
+import {recordPoints,SCORING_MODEL,roundPoints} from './galactic-scoring.js?v=4';
 const el=id=>document.getElementById(id),root=el('galacticRankings');
 const list=el('grList'),profile=el('grProfile'),status=el('grStatus');
 const raw='https://raw.githubusercontent.com/owenedwinconley-commits/galactic-demon-list/main/public/data/galactic-rankings/';
@@ -10,13 +10,13 @@ const pageSize=50,fmt=n=>Number(n).toLocaleString('en-US');
 const node=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
 const bucket=id=>[...id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%64;
 async function json(base,name){const res=await fetch(base+name,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Unavailable');return res.json();}
-function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt;}
+function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt&&s.scoringModel===SCORING_MODEL;}
 async function load(force=false){
  if(loading||snapshot&&!snapshot.provisional&&!snapshot.partial&&!force)return;
  loading=true;if(!snapshot){snapshot=starterSnapshot();setupSnapshot();}status.textContent='Checking for imported scores… Player directory available below.';
  try{
    let s=await json(local,'index.json').catch(()=>null), origin=local;
-   if(!valid(s)||Date.now()-Date.parse(s.generatedAt)>36*3600000){
+   if(force||!valid(s)||Date.now()-Date.parse(s.generatedAt)>6*3600000){
      const remote=await json(raw,'index.json').catch(()=>null);
      if(valid(remote)&&(!valid(s)||Date.parse(remote.generatedAt)>Date.parse(s.generatedAt))){s=remote;origin=raw;}
    }
@@ -28,7 +28,7 @@ async function load(force=false){
    }
    if(!valid(s))throw Error('No published snapshot');
    snapshot=s;source=origin;setupSnapshot();
- }catch(e){status.textContent=snapshot?.provisional?'50 real Global Demonlist players · Galactic scores pending full record import. Directory order is not Galactic ranking.':'Refresh failed. Showing last loaded snapshot.';}
+ }catch(e){status.textContent=snapshot?.provisional?'50 real Global Demonlist players · Galactic scores pending recalculation. Directory order is not Galactic ranking.':'Refresh failed. Showing last loaded snapshot.';}
  finally{loading=false;}
 }
 function setupSnapshot(){const s=snapshot;selected=null;serial++;profile.replaceChildren(node('p','Select a player to see their records.','note'));
@@ -44,7 +44,7 @@ function apply(){
  if(mode==='players')filtered=snapshot.players.map((p,i)=>({p,rank:i+1})).filter(({p})=> (!country||p[2]===country)&&(!q||p[1].toLowerCase().includes(q)||String(p[0])===q));
  else{
    const m=new Map();
-   for(const p of snapshot.players){if(!p[2])continue;const c=m.get(p[2])||{name:p[2],points:0,count:0};c.points+=p[3];c.count++;m.set(p[2],c);}
+   for(const p of snapshot.players){if(!p[2])continue;const c=m.get(p[2])||{name:p[2],points:0,count:0};c.points=roundPoints(c.points+p[3]);c.count++;m.set(p[2],c);}
    filtered=[...m.values()].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name)).map((c,i)=>({c,rank:i+1})).filter(({c})=>(!country||country===c.name)&&(!q||c.name.toLowerCase().includes(q)));
  }
  render();
