@@ -1,10 +1,9 @@
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
-import {completionPoints,recordPoints} from '../public/galactic-scoring.js';
+import {completionPoints,recordPoints,SCORING_MODEL,roundPoints} from '../public/galactic-scoring.js';
 import assert from 'node:assert/strict';
-const expected={1:10000,2:9000,3:8820,4:8643,5:8470,6:7962,7:7484,8:7035,12:5493,13:5163,14:4853,15:4562,16:4288,17:4031,18:3789,19:3562,20:3348,21:3214,24:2843,25:2730,29:2318,30:2226,32:2094,34:1970,36:1854,37:1798,39:1692,40:1641,41:1592,43:1498,44:1453};
-for(const [r,p] of Object.entries(expected)) assert.equal(completionPoints(+r),p);
-assert.equal(recordPoints(1,54),2500);assert.equal(recordPoints(1,76),5000);
-assert.equal(recordPoints(25,75),1365);
+const expected={1:500,2:420,3:350,4:295,5:250,6:224,7:201,8:181,9:164,10:150};
+for(const [r,p] of Object.entries(expected))assert.equal(completionPoints(+r),p);
+assert.equal(recordPoints(1,54),125);assert.equal(recordPoints(1,76),250);assert.equal(recordPoints(5,75),125);
 for(let i=2;i<=3000;i++)assert.ok(completionPoints(i)<=completionPoints(i-1));
 const archive=JSON.parse(await readFile('public/data/demon-levels.json','utf8'));
 const ranks=new Map(archive.ranked.filter(x=>+x[0]>0&&x[4]).map(x=>[String(x[4]),{rank:+x[0],name:x[1]}]));
@@ -61,7 +60,7 @@ await Promise.all(Array.from({length:4},async()=>{
 if(players.size<50)throw Error('Too few players; previous snapshot preserved');
 const result=[...players.values()].map(p=>{
   const records=[...p.records.values()].sort((a,b)=>ranks.get(a[0]).rank-ranks.get(b[0]).rank);
-  const points=records.reduce((s,a)=>s+recordPoints(ranks.get(a[0]).rank,a[1]),0);
+  const points=roundPoints(records.reduce((s,a)=>s+recordPoints(ranks.get(a[0]).rank,a[1]),0));
   const completed=records.filter(a=>a[1]===100), hardest=completed[0]?ranks.get(completed[0][0]).rank:0;
   return {id:p.id,name:p.name,country:p.country,points,hardest,clears:completed.length,records};
 }).sort((a,b)=>b.points-a.points||(a.hardest||Infinity)-(b.hardest||Infinity)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
@@ -71,5 +70,5 @@ const output='public/data/galactic-rankings';
 await mkdir(output,{recursive:true});
 const generatedAt=new Date().toISOString();
 for(let i=0;i<buckets.length;i++)await writeFile(output+'/records-'+i+'.json',JSON.stringify({generatedAt,players:buckets[i]}));
-await writeFile(output+'/index.json',JSON.stringify({generatedAt,source:'Global Demonlist public records',matchedLevels:matching.length,totalLevels:ranks.size,levels:Object.fromEntries(ranks),players:summary}));
+await writeFile(output+'/index.json',JSON.stringify({generatedAt,scoringModel:SCORING_MODEL,source:'Global Demonlist public records',matchedLevels:matching.length,totalLevels:ranks.size,levels:Object.fromEntries(ranks),players:summary}));
 console.log('Generated',summary.length,'players across',matching.length,'matching levels.');
