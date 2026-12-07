@@ -71,5 +71,5 @@ const output='public/data/galactic-rankings';
 await mkdir(output,{recursive:true});
 const generatedAt=new Date().toISOString();
 for(let i=0;i<buckets.length;i++)await writeFile(output+'/records-'+i+'.json',JSON.stringify({generatedAt,players:buckets[i]}));
-await writeFile(output+'/index.json',JSON.stringify({generatedAt,source:'Global Demonlist public records',matchedLevels:matching.length,totalLevels:ranks.size,players:summary}));
+await writeFile(output+'/index.json',JSON.stringify({generatedAt,source:'Global Demonlist public records',matchedLevels:matching.length,totalLevels:ranks.size,levels:Object.fromEntries(ranks),players:summary}));
 console.log('Generated',summary.length,'players across',matching.length,'matching levels.');
