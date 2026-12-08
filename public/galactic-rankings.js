@@ -1,4 +1,4 @@
-import {recordPoints,SCORING_MODEL,roundPoints} from './galactic-scoring.js?v=5';
+import {recordPoints,SCORING_MODEL,roundPoints} from './galactic-scoring.js?v=6';
 const el=id=>document.getElementById(id),root=el('galacticRankings');
 const list=el('grList'),profile=el('grProfile'),status=el('grStatus');
 const raw='https://raw.githubusercontent.com/owenedwinconley-commits/galactic-demon-list/main/public/data/galactic-rankings/';
@@ -13,7 +13,7 @@ const countryLabel=c=>knownCountry(c)?c.replaceAll('-',' '):'';
 const node=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
 const bucket=id=>[...id].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%64;
 async function json(base,name){const res=await fetch(base+name,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Unavailable');return res.json();}
-function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt&&(s.scoringModel===SCORING_MODEL||s.scoringModel==='galactic-500-v1');}
+function valid(s){return Array.isArray(s?.players)&&s.players.length>0&&s.levels&&s.generatedAt&&s.scoringModel===SCORING_MODEL;}
 async function load(force=false){
  if(loading||snapshot&&!snapshot.provisional&&!snapshot.partial&&!force&&Date.now()-Date.parse(snapshot.generatedAt)<6*3600000)return;
  loading=true;status.textContent='Loading the full player database…';
