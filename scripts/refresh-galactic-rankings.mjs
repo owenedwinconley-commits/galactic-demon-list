@@ -1,9 +1,9 @@
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import {completionPoints,recordPoints,SCORING_MODEL,roundPoints} from '../public/galactic-scoring.js';
 import assert from 'node:assert/strict';
-const expected={1:500,2:420,3:350,4:295,5:250,6:224,7:201,8:181,9:164,10:150};
+const expected={1:350,2:325,3:300,4:275,5:250,6:226,7:204,8:184,9:166,10:150};
 for(const [r,p] of Object.entries(expected))assert.equal(completionPoints(+r),p);
-assert.equal(recordPoints(1,54),125);assert.equal(recordPoints(1,76),250);assert.equal(recordPoints(5,75),125);assert.equal(recordPoints(29,36,'138704906'),0);assert.ok(recordPoints(29,39,'138704906')>0);assert.equal(recordPoints(29,39,'another'),0);
+assert.equal(recordPoints(1,54),87.5);assert.equal(recordPoints(1,76),175);assert.equal(recordPoints(5,75),125);assert.equal(recordPoints(29,36,'138704906'),0);assert.ok(recordPoints(29,39,'138704906')>0);assert.equal(recordPoints(29,39,'another'),0);
 for(let i=2;i<=3000;i++)assert.ok(completionPoints(i)<=completionPoints(i-1));
 const archive=JSON.parse(await readFile('public/data/demon-levels.json','utf8'));
 const ranks=new Map(archive.ranked.filter(x=>+x[0]>0&&x[4]).map(x=>[String(x[4]),{rank:+x[0],name:x[1]}]));
