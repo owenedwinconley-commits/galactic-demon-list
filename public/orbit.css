@@ -194,3 +194,21 @@
  #gll .top #gAuthOpen{order:5}
  #gll .top #gFleetMode{order:2}
 }
+
+/* Keep the archive inside the document width, including with classic scrollbars. */
+body > #gll{width:100%;max-width:100%;margin-left:0}
+#gll .top button{text-transform:none}
+#gll .orbit-info{margin:7px 0;padding:0 0 0 10px;background:var(--surface-soft);border-radius:7px}
+#gll #gResetFilters{padding:8px 12px;border-radius:7px}
+#gll #gResetFilters:hover{background:var(--hover);color:var(--ink)}
+#gll #gDetail .video-link{border:1px solid var(--line);border-radius:6px;font-family:var(--orbit-type),"DejaVu Sans",sans-serif}
+#gll #gDetail .video-link:hover{border-color:var(--acc)}
+#gll .orbit-jump{font-family:system-ui,"DejaVu Sans",sans-serif}
+#gll #orbitPanel{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-card)}
+#gll #gRows .empty{padding:20px;background:var(--surface-soft);border-radius:10px;color:var(--ink)}
+@media(max-width:880px){
+ #gll .orbit-info{margin:4px 0 8px}
+ #gll .orbit-info #gResetFilters{min-height:36px}
+ #gll .top .mobile-tab-strip{scrollbar-width:none}
+ #gll .top .mobile-tab-strip::-webkit-scrollbar{display:none}
+}
