@@ -1,4 +1,4 @@
-import {recordPoints,SCORING_MODEL,roundPoints} from './galactic-scoring.js?v=6';
+import {recordPoints,SCORING_MODEL,roundPoints} from './galactic-scoring.js?v=7';
 const el=id=>document.getElementById(id),root=el('galacticRankings');
 const list=el('grList'),profile=el('grProfile'),status=el('grStatus');
 const raw='https://raw.githubusercontent.com/owenedwinconley-commits/galactic-demon-list/main/public/data/galactic-rankings/';
