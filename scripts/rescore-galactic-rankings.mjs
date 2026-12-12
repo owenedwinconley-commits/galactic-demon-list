@@ -1,13 +1,13 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {completionPoints,recordPoints,SCORING_MODEL} from '../public/galactic-scoring.js';
 import assert from 'node:assert/strict';
-const expected=[500,420,350,295,250,224,201,181,164,150];
+const expected=[350,325,300,275,250,226,204,184,166,150];
 expected.forEach((n,i)=>assert.equal(completionPoints(i+1),n));
-assert.equal(recordPoints(1,76),250);
+assert.equal(recordPoints(1,76),175);
 assert.equal(recordPoints(10,100),150);assert.ok(recordPoints(29,39,'138704906')>0);
-assert.equal(completionPoints(25),62.31);
-assert.equal(completionPoints(100),10.13);
-assert.equal(completionPoints(500),0.88);
+assert.equal(completionPoints(25),63.32);
+assert.equal(completionPoints(100),10.45);
+assert.equal(completionPoints(500),0.91);
 let drop=Infinity;
 for(let i=2;i<=3000;i++){
  const d=completionPoints(i-1)-completionPoints(i);
