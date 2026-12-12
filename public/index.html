@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Galactic Demon List</title>
-<meta name="description" content="Explore 1,865 ranked Geometry Dash demons, collect cards, trade and play Galactigillion daily.">
+<meta name="description" content="Explore ranked Geometry Dash demons, collect cards, trade and play Galactigillion daily.">
 <meta name="theme-color" content="#100719">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1134,6 +1134,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll .gr-method{margin-top:16px;color:var(--mute)}#gll .gr-method summary{cursor:pointer;color:var(--ink)}
 @media(max-width:880px){#gll .gr-layout{grid-template-columns:1fr}#gll #grProfile{position:static}#gll .gr-row{grid-template-columns:43px minmax(0,1fr) 78px;gap:6px;padding:10px 5px}#gll .gr-name b,#gll .gr-points{font-size:12px}}
 </style>
+<link rel="stylesheet" href="/orbit.css?v=1">
 </head>
 <body>
 
@@ -1144,7 +1145,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
   <div class="cosmic-glimmer" aria-hidden="true"></div>
   <div class="in">
     <div class="top">
-      <h2 class="ttl">The Galactic Demon List</h2>
+      <h2 class="ttl" aria-label="The Galactic Demon List"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 40 40"><path fill="var(--acc)" d="M2 31 37 4 25 35l-6-11Z"/><path fill="var(--g2)" d="M2 37 17 28l-4 7Z"/><path fill="var(--ink)" d="M2 31 37 4 19 24Z"/></svg>GDL</h2>
       <nav class="mobile-tab-strip" aria-label="Main navigation">
       <button data-t="list" aria-pressed="true">Levels</button>
       <button data-t="leaderboard" aria-pressed="false">Leaderboard</button>
@@ -1159,30 +1160,56 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       <button type="button" id="gAuthOpen">Sign in</button>
       <button type="button" id="gBackToTop" class="back-to-top" aria-label="Back to top">↑ Top</button>
     </div>
-    <section class="mission" aria-labelledby="mission-title">
-      <div class="mission-copy">
-        <p class="mission-kicker">The Galactic Demon List</p>
-        <h1 id="mission-title">Beyond <span>the limit.</span></h1>
-        <p class="mission-description">The hardest levels in the galaxy, all in one place. Pick a challenge and make it yours.</p>
-        <div class="mission-actions"><button type="button" class="pri" data-launch="archive">Explore the archive ↗</button><button type="button" data-launch="random">Surprise me ✦</button></div>
+    <section class="flight" aria-labelledby="mission-title">
+      <div class="flight-copy">
+        <div class="orbit-kicker">Geometry Dash <span>✦</span> <span id="orbitTotal">Ranked levels</span></div>
+        <h1 id="mission-title">Galactic <em>Demon List</em></h1>
+        <div class="flight-buttons">
+          <button type="button" id="orbitRandom"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c6 0 8 12 13 12h3l-3-3m3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 3-2h3l-3-3m3 3-3 3"/></svg> Random level</button>
+          <button type="button" id="orbitCompare"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17l-4-4m5 14H4l4 4M20 7l-4 4M4 17l4-4"/></svg> Compare</button>
+          <button type="button" id="orbitSaved" aria-pressed="false" title="Saved on this browser"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4Z"/></svg> Saved <span id="orbitCount">0</span></button>
+        </div>
       </div>
-      <div class="mission-art" aria-hidden="true"><div class="fleet-hero-squadrons"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="planet"></span><span class="orbit-dot"></span><span class="mission-coordinates">Deep space archive<br>Transmission / online</span></div>
     </section>
     <div class="ticker" aria-hidden="true"><div class="track" id="gTrack"></div></div>
     <div class="grid" id="gGrid">
-      <section data-v="list">
-        <div class="list-heading"><div><span class="eyebrow">The galactic archive / 01</span><h2>Level index</h2></div><p>Explore the ranks<br>Find your next challenge</p></div>
-        <div class="tools list-tools">
-          <input type="search" id="gQ" placeholder="Search name, creator, verifier, #rank or ID" aria-label="Search levels">
-          <button data-z="all" aria-pressed="true">All</button>
-
-          <button data-z="main" aria-pressed="false">Main · 1–75</button>
-          <button data-z="extended" aria-pressed="false">Extended · 76–150</button>
-          <button data-z="advanced" aria-pressed="false">Advanced · 151–300</button>
-          <button data-z="unbounded" aria-pressed="false">Unbounded · 301+</button>
+      <section data-v="list" aria-label="Ranked levels">
+        <div class="orbit-bar">
+          <label class="orbit-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="gQ" placeholder="Search levels, creators, verifiers, #rank or ID" aria-label="Search levels" aria-keyshortcuts="/"><kbd>/</kbd></label>
+          <select id="orbitSort" aria-label="Sort levels">
+            <option value="rank">Top ranked</option><option value="reverse">Lowest ranked</option>
+            <option value="short">Shortest first</option><option value="long">Longest first</option><option value="name">Name A–Z</option>
+          </select>
+          <button type="button" id="orbitFilters" aria-expanded="false" aria-controls="orbitPanel"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5m4 0h9M3 17h9m4 0h5M8 4v6m8 4v6"/></svg> Filters<span id="orbitActive"></span></button>
         </div>
-        <div class="archive-filterbar"><label>Progress<select id="gProgressFilter"><option value="all">All levels</option><option value="cleared">Cleared</option><option value="uncleared">Not marked cleared</option></select></label><label>Skill (GDDP)<select id="gSkillFilter"><option value="all">All skills</option></select></label><button type="button" id="gResetFilters">Reset filters</button><span class="archive-search-hint">Press / to search</span></div><p class="note" id="gArchiveNotice" role="status" aria-live="polite" hidden></p><p class="note" id="gDataStatus" role="status" aria-live="polite">Connecting to The Galactic Demon List…</p>
+        <div class="archive-filterbar" id="orbitPanel" hidden>
+          <label>Progress<select id="gProgressFilter"><option value="all">All levels</option><option value="cleared">Cleared</option><option value="uncleared">Not cleared</option></select></label>
+          <label>Skill (GDDP)<select id="gSkillFilter"><option value="all">All skills</option></select></label>
+          <label>Length<select id="orbitDuration"><option value="all">Any length</option><option value="s">Under 1 min</option><option value="m">1:00 – 1:59</option><option value="l">2:00 – 3:59</option><option value="xl">4 min or more</option></select></label>
+          <label>From rank<input id="orbitFrom" type="number" min="1" placeholder="1" inputmode="numeric"></label>
+          <label>To rank<input id="orbitTo" type="number" min="1" inputmode="numeric"></label>
+        </div>
+        <div class="orbit-divisions" aria-label="Divisions">
+          <button data-z="all" aria-pressed="true">All</button>
+          <button data-z="main" aria-pressed="false">Main <span>1–75</span></button>
+          <button data-z="extended" aria-pressed="false">Extended <span>76–150</span></button>
+          <button data-z="advanced" aria-pressed="false">Advanced <span>151–300</span></button>
+          <button data-z="unbounded" aria-pressed="false">Unbounded <span>301+</span></button>
+        </div>
+        <p class="note" id="gArchiveNotice" role="status" hidden></p>
+        <div class="orbit-info"><span id="gDataStatus" role="status">Loading levels…</span><button type="button" id="gResetFilters">Reset filters</button></div>
         <div id="gRows"></div>
+        <dialog id="orbitDialog" aria-labelledby="orbitHeading">
+          <form method="dialog"><h2 id="orbitHeading">Compare levels</h2><button aria-label="Close comparison">×</button></form>
+          <div class="orbit-pair">
+            <div><label for="orbitA">First level</label><input type="search" id="orbitA" placeholder="Name or #rank" autocomplete="off"><div class="orbit-hits" id="hitsA" hidden></div></div>
+            <div><label for="orbitB">Second level</label><input type="search" id="orbitB" placeholder="Name or #rank" autocomplete="off"><div class="orbit-hits" id="hitsB" hidden></div></div>
+          </div>
+          <div id="orbitStats" aria-live="polite"></div>
+          <div class="orbit-slider"><label for="orbitPercent">Progress <output id="orbitValue" for="orbitPercent">100%</output></label><input id="orbitPercent" type="range" min="0" max="100" value="100"></div>
+          <div id="orbitScore" aria-live="polite"></div>
+          <small>Estimated leaderboard points at this progress. This won’t submit a record.</small>
+        </dialog>
       </section>
       <section data-v="leaderboard" id="galacticRankings" hidden aria-labelledby="grTitle">
   <header class="list-heading"><div><span class="eyebrow">Galactic competition / rankings</span><h2 id="grTitle">Player rankings</h2></div><p>Verified achievements<br>Across the galaxy</p></header>
@@ -1872,7 +1899,7 @@ function rankedPoints(position){
   var regular=ranked.map(function(d){var id=String(d[4]||""),name=String(d[1]),m=(archive.metadata||{})[id]||{};return{key:id?"gd:"+id:"rank:"+d[0]+":"+slugifyLevel(name),pos:+d[0],n:name,by:d[2]||m.creator||"",ver:d[3]||"",id:id,len:formatDuration(d[5]??""),vid:String(d[6]||""),details:d[7]||[],metadata:m,skills:m.skills||[],top0:false,points:rankedPoints(+d[0])}});
   T0=zero;L=regular.sort(function(a,b){return a.pos-b.pos});L.forEach(function(l){l.s=[l.n,l.by,l.ver,l.id,(l.metadata?.fullCreators||[]).join(" ")].join(" ").toLowerCase()});byKey=Object.create(null);L.concat(T0).forEach(function(l){byKey[l.key]=l});rankedN=L.length;dataLoaded=L.length>0;sel=0;var skills=[...new Set(L.flatMap(function(l){return l.skills||[]}))].sort();$("#gSkillFilter").innerHTML='<option value="all">All skills</option>'+skills.map(function(k){return'<option value="'+esc(k)+'">'+esc(k.charAt(0).toUpperCase()+k.slice(1))+'</option>'}).join("");
   setStatus(regular.length.toLocaleString()+" ranked levels. Main · 1–75 | Extended · 76–150 | Advanced · 151–300 | Unbounded · 301+.");
-  try{listCompletionPoints=(await import("/galactic-scoring.js?v=7")).completionPoints}catch(error){console.warn("Leaderboard points unavailable",error)}
+  try{const scoring=await import("/galactic-scoring.js?v=7");listCompletionPoints=scoring.completionPoints;recordScore=scoring.recordPoints}catch(error){console.warn("Leaderboard points unavailable",error)}
 }
 function slugifyLevel(value){return String(value).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 var ownedByKey=Object.create(null),clearedSet=new Set(),progressFilter="all",skillFilter="all",pageOffset=0;
@@ -1880,24 +1907,198 @@ function indexAccount(){ownedByKey=Object.create(null);accountData.cards.forEach
 function collectedCount(key){return ownedByKey[key]||0}
 function isCleared(key){return clearedSet.has(key)}
 function oddsFor(level){return oddsByKey[level.key]||null}
-function progressButton(level){var cleared=isCleared(level.key);return '<button type="button" class="g-progress-button" data-progress-key="'+esc(level.key)+'" aria-pressed="'+cleared+'" aria-label="'+(cleared?"Unmark":"Mark")+' '+esc(level.n)+' '+(cleared?"cleared":"as cleared")+'">'+(cleared?"Cleared":"Mark cleared")+'</button>'}
+function progressButton(level){var cleared=isCleared(level.key);return '<button type="button" class="g-progress-button" title="'+(cleared?"Unmark cleared":"Mark cleared")+'" data-progress-key="'+esc(level.key)+'" aria-pressed="'+cleared+'" aria-label="'+(cleared?"Unmark":"Mark")+' '+esc(level.n)+' '+(cleared?"cleared":"as cleared")+'">'+marks.done+'<span>'+(cleared?"Cleared":"Mark cleared")+'</span></button>'}
 function archiveQueryMatcher(q){if(!q)return ()=>true;var rank=q.match(/^#\s*(\d+)$/);if(rank){var n=Number(rank[1]);return l=>l.pos===n}if(/^\d{6,}$/.test(q))return l=>l.id===q;var words=q.split(/\s+/);return l=>words.every(word=>l.s.includes(word))}
-function renderRows(){
-  if($('[data-v="list"]').hidden){archiveDirty=true;return}archiveDirty=false;
-  var out="",n=0,total=0,matchQuery=archiveQueryMatcher(query);
-  L.forEach(function(l,i){
-    var r=l.pos||0;
-    if(zone!=="all"&&zoneOf(r)!==zone)return;
-    if(!matchQuery(l))return;if(progressFilter==="cleared"&&!isCleared(l.key)||progressFilter==="uncleared"&&isCleared(l.key))return;if(skillFilter!=="all"&&!(l.skills||[]).includes(skillFilter))return;total++;if(total<=pageOffset||n>=shown)return;n++;
-    var label=l.top0?"TOP 0":"#"+r,meta=formatListPoints(r);
-    out+='<div class="level-entry"><button type="button" class="row z-'+zoneOf(r)+'" data-i="'+i+'"'+(i===sel?' aria-current="true"':'')+'><span class="rank'+(l.top0||r<=3?' hi':'')+'">'+label+'</span><span class="thumb" style="'+art(l.n)+'">'+img(l)+'</span><span><h3>'+esc(l.n)+'</h3><small>'+(l.by?'by '+esc(l.by):'')+(l.ver?(l.by?' · ':'')+'verified by '+esc(l.ver):'')+'</small><span class="level-meta">'+meta+'</span>'+(l.len?'<span class="tag">'+esc(l.len)+'</span>':'')+'</span></button>'+progressButton(l)+(query?'<button type="button" class="go-to" data-open="'+i+'" aria-label="Go to '+label+' '+esc(l.n)+' in the full list">Go to <span aria-hidden="true">↗</span></button>':'')+'</div>';
-  });
-  if(pageOffset>=total&&pageOffset>0){pageOffset=Math.max(0,Math.floor((total-1)/shown)*shown);return renderRows()}
-  if(total>shown)out+='<div class="archive-pagination"><button type="button" id="gPreviousPage" '+(pageOffset===0?'disabled':'')+'>← Previous</button><span>Page '+(Math.floor(pageOffset/shown)+1)+' of '+Math.ceil(total/shown)+'</span><button type="button" class="pri" id="gMore" '+(pageOffset+n>=total?'disabled':'')+'>Next →</button></div>';
-  $("#gRows").innerHTML=out||'<p class="empty">No levels match this filter. Try a different search or reset filters.</p>';
-  var rankedCount=rankedN;
-  setStatus(total.toLocaleString()+" matching "+(total===1?"level":"levels")+" · "+(n?(pageOffset+1).toLocaleString()+"–"+(pageOffset+n).toLocaleString()+" displayed":"No results")+" · "+rankedCount.toLocaleString()+" ranked demons total"+(skillFilter!=="all"?" · skill tags available for a subset":"")+".");
+// Work with archive indices so sorting never alters ranks, account keys or shared links.
+const savedKey = "gll.saved.v1";
+let saved = new Set(), savedOnly = false, matches = [], pair = [], recordScore;
+try {
+  const keys = JSON.parse(localStorage.getItem(savedKey) || "[]");
+  if (Array.isArray(keys)) saved = new Set(keys.filter(k => typeof k === "string"));
+} catch {}
+const marks = {
+  bookmark: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>',
+  done: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8 12l3 3 5-6"/></svg>',
+  compare: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17l-4-4m5 14H4l4 4M20 7l-4 4M4 17l4-4"/></svg>'
+};
+function bookmark(level) {
+  return '<button type="button" class="orbit-bookmark" data-save="'+esc(level.key)+'" aria-label="Save '+esc(level.n)+'" title="Save on this browser" aria-pressed="'+saved.has(level.key)+'">'+marks.bookmark+'</button>';
 }
+function updateSaved() {
+  $("#orbitCount").textContent = saved.size;
+  $("#orbitSaved").setAttribute("aria-pressed",savedOnly);
+}
+function toggleSaved(key) {
+  if (saved.has(key)) saved.delete(key); else saved.add(key);
+  try {localStorage.setItem(savedKey,JSON.stringify([...saved]))}
+  catch {
+    $("#gArchiveNotice").hidden=false;
+    $("#gArchiveNotice").textContent="Browser storage unavailable. Saves will only last until you reload.";
+  }
+  updateSaved();
+  root.querySelectorAll("[data-save]").forEach(b=>{
+    if(b.dataset.save===key)b.setAttribute("aria-pressed",saved.has(key));
+  });
+  if(savedOnly){root.classList.remove("detail-open");renderRows()}
+}
+function matchingIndices() {
+  const search=archiveQueryMatcher(query), order=$("#orbitSort").value, band=$("#orbitDuration").value;
+  const from=$("#orbitFrom").valueAsNumber, to=$("#orbitTo").valueAsNumber;
+  const active=[progressFilter!=="all",skillFilter!=="all",band!=="all",Number.isFinite(from),Number.isFinite(to)].filter(Boolean).length;
+  $("#orbitActive").textContent=active?" ("+active+")":"";
+  const found=[];
+  L.forEach((l,i)=>{
+    if(l.pos<from||l.pos>to||(savedOnly&&!saved.has(l.key)))return;
+    if(zone!=="all"&&zoneOf(l.pos)!==zone)return;
+    if(progressFilter==="cleared"&&!isCleared(l.key)||progressFilter==="uncleared"&&isCleared(l.key))return;
+    if(skillFilter!=="all"&&!l.skills.includes(skillFilter))return;
+    if(band!=="all"){
+      const secs=durationSeconds(l);
+      if(!Number.isFinite(secs)||(secs<60?"s":secs<120?"m":secs<240?"l":"xl")!==band)return;
+    }
+    if(search(l))found.push(i);
+  });
+  if(order==="reverse")found.reverse();
+  if(order==="name")found.sort((a,b)=>L[a].n.localeCompare(L[b].n));
+  if(order==="short"||order==="long")found.sort((a,b)=>{
+    const x=durationSeconds(L[a]),y=durationSeconds(L[b]);
+    return x===y?0:x===Infinity?1:y===Infinity?-1:order==="long"?y-x:x-y;
+  });
+  return found;
+}
+function renderRows(){
+  if($('[data-v="list"]').hidden){archiveDirty=true;return}
+  archiveDirty=false;
+  matches=matchingIndices();
+  const total=matches.length;
+  pageOffset=Math.min(pageOffset,Math.max(0,Math.floor((total-1)/shown)*shown));
+  const visible=matches.slice(pageOffset,pageOffset+shown);
+  if(visible.length&&!visible.includes(sel)){
+    root.classList.remove("detail-open");sel=visible[0];renderDetail();
+  }
+  let out=visible.map(i=>{
+    const l=L[i], rank=l.pos;
+    const go=query?'<button type="button" class="orbit-jump" data-open="'+i+'" aria-label="Go to #'+rank+' in the full list" title="Show in full list">↗</button>':"";
+    const author=l.by?"by "+esc(l.by):"";
+    const verifier=l.ver?(l.by?" · ":"")+"Verified by "+esc(l.ver):"";
+    return '<div class="level-entry"><button type="button" class="row z-'+zoneOf(rank)+'" data-i="'+i+'"'+(i===sel?' aria-current="true"':'')+'>'+
+      '<span class="rank" data-rank="'+rank+'">#'+rank+'</span><span class="thumb" style="'+art(l.n)+'">'+img(l)+'</span>'+
+      '<span class="orbit-text"><h3>'+esc(l.n)+'</h3><small>'+author+verifier+'</small></span>'+
+      '<span class="orbit-value">'+formatListPoints(rank)+'<small>'+esc(l.len||"")+'</small></span></button>'+
+      '<div class="orbit-tools">'+go+bookmark(l)+progressButton(l)+'</div></div>';
+  }).join("");
+  if(total>shown)out+='<div class="archive-pagination"><button type="button" id="gPreviousPage" '+(pageOffset===0?'disabled':'')+'>← Previous</button><span>Page '+(1+pageOffset/shown)+' of '+Math.ceil(total/shown)+'</span><button type="button" class="pri" id="gMore" '+(pageOffset+shown>=total?'disabled':'')+'>Next →</button></div>';
+  $("#gRows").innerHTML=out||'<p class="empty">'+(savedOnly&&!saved.size?"Use the bookmark beside a level to save it in this browser.":"No levels match. Try a different search or reset filters.")+'</p>';
+  $("#orbitRandom").disabled=!total;
+  $("#orbitRandom").title=total?"Pick from "+total.toLocaleString()+" matching levels":"No matching levels";
+  $("#orbitCompare").disabled=L.length<2;
+  $("#orbitTotal").textContent=rankedN.toLocaleString()+" ranked levels";
+  $("#orbitTo").placeholder=L.at(-1)?.pos||"";
+  updateSaved();
+  setStatus((savedOnly?"Saved · ":"")+total.toLocaleString()+(total===1?" level":" levels")+(total>shown?"  ·  Showing "+(pageOffset+1)+"–"+(pageOffset+visible.length):"")+(skillFilter!=="all"?" · Tagged levels only":""));
+}
+function resetOrbit(){
+  savedOnly=false;
+  $("#orbitFrom").value=$("#orbitTo").value="";
+  $("#orbitDuration").value="all";$("#orbitSort").value="rank";
+}
+function refreshOrbit(){
+  root.classList.remove("detail-open");pageOffset=0;renderRows();
+}
+["orbitDuration","orbitSort","orbitFrom","orbitTo"].forEach(id=>$("#"+id).addEventListener("input",refreshOrbit));
+$("#orbitFilters").onclick=function(){
+  const bar=$("#orbitPanel");bar.hidden=!bar.hidden;
+  this.setAttribute("aria-expanded",!bar.hidden);
+};
+$("#orbitSaved").onclick=()=>{savedOnly=!savedOnly;refreshOrbit()};
+$("#orbitRandom").onclick=()=>{
+  if(!matches.length)return;
+  const pool=matches.length>1?matches.filter(i=>i!==sel):matches;
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  pageOffset=Math.floor(matches.indexOf(i)/shown)*shown;
+  sel=i;renderRows();
+  const row=$('.row[aria-current="true"]');
+  row.click();
+  if(window.innerWidth>880){row.focus({preventScroll:true});row.scrollIntoView({block:"center",behavior:scrollBehavior()})}
+};
+$("#gQ").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&matches.length){e.preventDefault();$("#gRows .row")?.click()}
+});
+$("#gRows").addEventListener("keydown",e=>{
+  const row=e.target.closest(".row");
+  if(!row||!["ArrowDown","ArrowUp"].includes(e.key))return;
+  e.preventDefault();
+  const pos=matches.indexOf(+row.dataset.i)+(e.key==="ArrowDown"?1:-1);
+  if(pos<0||pos>=matches.length)return;
+  const offset=Math.floor(pos/shown)*shown;
+  if(pageOffset!==offset){pageOffset=offset;renderRows()}
+  const next=$('#gRows [data-i="'+matches[pos]+'"]');
+  next.focus({preventScroll:true});next.scrollIntoView({block:"nearest"});
+  if(innerWidth>880)next.click();
+});
+const dialog=$("#orbitDialog");
+function drawPoints(){
+  const percent=Number($("#orbitPercent").value);
+  $("#orbitValue").textContent=percent+"%";
+  $("#orbitScore").innerHTML=pair.map(i=>{
+    const l=L[i];
+    if(!recordScore)return "<strong>Unavailable</strong>";
+    const points=recordScore(l.pos,percent,l.id);
+    let next=percent+1;
+    while(next<=100&&recordScore(l.pos,next,l.id)<=points)next++;
+    const milestone=next<=100?"At "+next+"% → "+recordScore(l.pos,next,l.id).toLocaleString()+" pts":percent===100?"Full clear":"Maximum points";
+    return '<div><strong>'+points.toLocaleString()+' pts</strong><small>'+milestone+'</small></div>';
+  }).join("");
+}
+function drawComparison(){
+  const levels=pair.map(i=>L[i]);
+  const cells=(label,fn)=>'<div class="orbit-cells">'+levels.map(l=>'<div><small>'+label+'</small>'+esc(fn(l)||"—")+'</div>').join("")+'</div>';
+  $("#orbitStats").innerHTML='<div class="orbit-cells">'+levels.map(l=>'<div><span class="thumb" style="'+art(l.n)+'">'+img(l)+'</span><strong>#'+l.pos+' '+esc(l.n)+'</strong></div>').join("")+'</div>'+
+    cells("Creator",l=>l.by)+cells("Verifier",l=>l.ver)+cells("Length",l=>l.len)+cells("Completion",l=>formatListPoints(l.pos));
+  drawPoints();
+}
+function chooseSide(side,i){
+  pair[side==="A"?0:1]=i;
+  $("#orbit"+side).value=L[i].n;
+  $("#hits"+side).hidden=true;
+}
+function compareLevels(){
+  if(L.length<2)return;
+  chooseSide("A",sel);
+  chooseSide("B",matches.find(i=>i!==sel)??(sel+1)%L.length);
+  $("#orbitPercent").value=100;
+  drawComparison();dialog.showModal();dialog.scrollTop=0;
+}
+$("#orbitPercent").oninput=drawPoints;
+["A","B"].forEach(side=>{
+  const input=$("#orbit"+side),hits=$("#hits"+side);
+  input.onfocus=()=>input.select();
+  input.oninput=()=>{
+    const q=input.value.trim().toLowerCase(), test=archiveQueryMatcher(q);
+    const options=L.map((l,i)=>i).filter(i=>test(L[i])).sort((a,b)=>Number(L[b].n.toLowerCase()===q)-Number(L[a].n.toLowerCase()===q)).slice(0,6);
+    hits.innerHTML=options.map(i=>'<button type="button" data-pick="'+i+'">#'+L[i].pos+' '+esc(L[i].n)+'</button>').join("")||'<p>No matches</p>';
+    hits.hidden=false;
+  };
+  input.onkeydown=e=>{
+    if(e.key==="Enter"&&!hits.hidden){e.preventDefault();hits.querySelector("button")?.click()}
+    if(e.key==="Escape"&&!hits.hidden){e.preventDefault();chooseSide(side,pair[side==="A"?0:1])}
+  };
+  hits.onclick=e=>{
+    const btn=e.target.closest("[data-pick]");
+    if(btn){chooseSide(side,+btn.dataset.pick);drawComparison();input.focus()}
+  };
+  input.parentElement.addEventListener("focusout",e=>{
+    if(e.relatedTarget&&!input.parentElement.contains(e.relatedTarget))chooseSide(side,pair[side==="A"?0:1]);
+  });
+});
+dialog.addEventListener("pointerdown",e=>{
+  for(const side of ["A","B"])if(!$("#orbit"+side).parentElement.contains(e.target))chooseSide(side,pair[side==="A"?0:1]);
+});
+root.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.save)toggleSaved(b.dataset.save);
+  if(b.id==="orbitCompare"||b.id==="orbitCompareDetail")compareLevels();
+});
 function renderDetail(){
  if($('[data-v="list"]').hidden){archiveDirty=true;return}
  var l=L[sel],box=$("#gDetail");if(!l){box.innerHTML='<p class="empty">Select a level.</p>';return}
@@ -1906,7 +2107,7 @@ function renderDetail(){
  var source=m.aredlSource?'<a href="'+esc(m.aredlSource)+'" target="_blank" rel="noopener noreferrer">AREDL reference ↗</a>':'';
  var alt=m.alternateVideo&&/^[\w-]{11}$/.test(m.alternateVideo)?'<a href="https://www.youtube.com/watch?v='+encodeURIComponent(m.alternateVideo)+'" target="_blank" rel="noopener noreferrer">Alternate video reference ↗</a>':'';
  var skills=(l.skills||[]).map(function(k){return '<span class="archive-skill">'+esc(k)+'</span>'}).join("");
- box.innerHTML='<div class="archive-detail-head"><span class="detail-label">Selected level / transmission</span><button type="button" id="gDetailClose" aria-label="Close level details">×</button></div><div class="thumb" style="'+art(l.n)+'">'+img(l)+'</div><h2 class="h">'+label+' '+esc(l.n)+'</h2><div class="archive-detail-actions">'+(l.vid?'<a class="video-link" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer">Watch video ↗</a>':'<a class="video-link" href="https://www.youtube.com/results?search_query='+encodeURIComponent(l.n+' Geometry Dash '+l.id)+'" target="_blank" rel="noopener noreferrer">Find showcase ↗</a>')+'<button type="button" id="gCopyLevelId">Copy ID</button><button type="button" id="gShareLevel">Share</button><button type="button" id="gCheckLevelSource">Check live info</button></div><div id="gLiveLevelInfo" class="archive-live-info" hidden role="status"></div><p id="gDetailStatus" class="note" role="status"></p>'+ (skills?'<div class="archive-skills">'+skills+'<small>GDDP skill tags</small></div>':'')+'<dl><dt>Creator</dt><dd>'+esc(l.by||"Not yet documented")+'</dd><dt>Verifier</dt><dd>'+esc(l.ver||"Not yet documented")+'</dd><dt>Level ID</dt><dd>'+esc(l.id||"Unavailable")+'</dd><dt>Listed length</dt><dd>'+esc(l.len||"Not yet documented")+'</dd><dt>Division</dt><dd>'+zoneOf(l.pos).charAt(0).toUpperCase()+zoneOf(l.pos).slice(1)+'</dd><dt>Leaderboard points (100%)</dt><dd>'+formatListPoints(l.pos)+'</dd>'+details+'</dl>'+progressButton(l)+(m.fullCreators?.length?'<details class="archive-credits"><summary>Full creator credits · '+m.fullCreators.length+'</summary><p>'+esc(m.fullCreators.join(", "))+'</p></details>':'')+'<details class="archive-credits"><summary>Sources &amp; data quality</summary><p>Rank is maintained by the Galactic Demon List. Listed length is archive data, not independently timed. Video previews are references, not proof of exact gameplay footage.</p>'+(m.videoNote?'<p>'+esc(m.videoNote)+'</p>':'')+(m.creditNote?'<p>'+esc(m.creditNote)+'</p>':'')+source+alt+'<a href="https://gdbrowser.com/'+encodeURIComponent(l.id)+'" target="_blank" rel="noopener noreferrer">Geometry Dash level lookup ↗</a></details>';
+ box.innerHTML='<div class="archive-detail-head"><span class="detail-label">Level details</span><button type="button" id="gDetailClose" aria-label="Close level details">×</button></div><div class="thumb" style="'+art(l.n)+'">'+img(l)+'</div><div class="orbit-title"><h2 class="h">'+label+' '+esc(l.n)+'</h2>'+bookmark(l)+'</div><button type="button" id="orbitCompareDetail">'+marks.compare+' Compare points</button><div class="archive-detail-actions">'+(l.vid?'<a class="video-link" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer">Watch video ↗</a>':'<a class="video-link" href="https://www.youtube.com/results?search_query='+encodeURIComponent(l.n+' Geometry Dash '+l.id)+'" target="_blank" rel="noopener noreferrer">Find showcase ↗</a>')+'<button type="button" id="gCopyLevelId">Copy ID</button><button type="button" id="gShareLevel">Share</button><button type="button" id="gCheckLevelSource">Check live info</button></div><div id="gLiveLevelInfo" class="archive-live-info" hidden role="status"></div><p id="gDetailStatus" class="note" role="status"></p>'+ (skills?'<div class="archive-skills">'+skills+'<small>GDDP skill tags</small></div>':'')+'<dl><dt>Creator</dt><dd>'+esc(l.by||"Not yet documented")+'</dd><dt>Verifier</dt><dd>'+esc(l.ver||"Not yet documented")+'</dd><dt>Level ID</dt><dd>'+esc(l.id||"Unavailable")+'</dd><dt>Listed length</dt><dd>'+esc(l.len||"Not yet documented")+'</dd><dt>Division</dt><dd>'+zoneOf(l.pos).charAt(0).toUpperCase()+zoneOf(l.pos).slice(1)+'</dd><dt>Leaderboard points (100%)</dt><dd>'+formatListPoints(l.pos)+'</dd>'+details+'</dl>'+progressButton(l)+(m.fullCreators?.length?'<details class="archive-credits"><summary>Full creator credits · '+m.fullCreators.length+'</summary><p>'+esc(m.fullCreators.join(", "))+'</p></details>':'')+'<details class="archive-credits"><summary>Sources &amp; data quality</summary><p>Rank is maintained by the Galactic Demon List. Listed length is archive data, not independently timed. Video previews are references, not proof of exact gameplay footage.</p>'+(m.videoNote?'<p>'+esc(m.videoNote)+'</p>':'')+(m.creditNote?'<p>'+esc(m.creditNote)+'</p>':'')+source+alt+'<a href="https://gdbrowser.com/'+encodeURIComponent(l.id)+'" target="_blank" rel="noopener noreferrer">Geometry Dash level lookup ↗</a></details>';
 }
 var SL=["Other lists have rankings. We have a galaxy.","Ranks fade. Vibes are forever.","Three squadrons. Eighteen ships. One galaxy.","Your favourite demon list wishes it had explosions.","Join the fleet. Beat the hardest.","Pointercrate? Never heard of her.","Resistance is futile. Ranking is not.","Click anywhere. Cause an explosion.","One list to rule the stars.","The stars are far away. Your next attempt is not.","This transmission was verified by a very tired cat.","Local pilot requests one more try. Mission control approves.","Space is big. Your hitbox is still suspicious.","A little progress is still progress. Even at 2%.","The galaxy is 70% dark matter and 30% missed clicks.","Today's forecast: dramatic entrance, immediate restart.","We asked the moon for advice. It said keep orbiting.","Somewhere, a keyboard is proud of you.","The void called. It wants its checkpoint back.","You can do hard things. Maybe after a snack.","This ship runs on stardust and unreasonable optimism.","Please enjoy the stars while your level reloads.","One clean run could happen at any moment.","Your practice mode has practice mode now.","Remember to stretch your hands between heroic failures."];
 var VIBES={
@@ -2019,13 +2220,13 @@ root.addEventListener("click",function(e){
   if(b.id==="gCheckLevelSource"){void checkLiveLevelSource();return}
   if(b.id==="gCopyLevelId"||b.id==="gShareLevel"){var level=L[sel];if(level)copyArchiveValue(b.id==="gCopyLevelId"?level.id:location.origin+"/#level-"+level.id);return}
   if(b.dataset.bulletinJump){var jumpTarget=document.getElementById(b.dataset.bulletinJump);if(jumpTarget)jumpTarget.scrollIntoView({block:"start",behavior:scrollBehavior()});return}
-  if(b.id==="gMore"||b.id==="gPreviousPage"){pageOffset=Math.max(0,pageOffset+(b.id==="gMore"?shown:-shown));renderRows();$("#gQ").scrollIntoView({block:"start",behavior:scrollBehavior()});return}
+  if(b.id==="gMore"||b.id==="gPreviousPage"){root.classList.remove("detail-open");pageOffset=Math.max(0,pageOffset+(b.id==="gMore"?shown:-shown));renderRows();$("#gQ").scrollIntoView({block:"start",behavior:scrollBehavior()});return}
   if(b.id==="gBackToTop"){window.scrollTo({top:0,behavior:scrollBehavior()});return}
   if(b.dataset.featureRun){runBulletinFeature(b.dataset.featureRun);return}
   if(b.dataset.launch==="archive"){$('[data-t="list"]').click();var search=$("#gQ");search.focus({preventScroll:true});search.scrollIntoView({block:"center",behavior:scrollBehavior()});return}
   if(b.dataset.launch==="random"&&L.length){openLevel(Math.floor(Math.random()*L.length));return}
-  if(b.classList.contains("row")){sel=+b.dataset.i;$('.row[aria-current="true"]')?.removeAttribute("aria-current");b.setAttribute("aria-current","true");renderDetail();root.classList.add("detail-open");if(window.innerWidth<=880)$("#gDetailClose")?.focus();return}
-  if(b.dataset.z){zone=b.dataset.z;shown=100;pageOffset=0;root.querySelectorAll("[data-z]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});renderRows();return}
+  if(b.classList.contains("row")){sel=+b.dataset.i;$('.row[aria-current="true"]')?.removeAttribute("aria-current");b.setAttribute("aria-current","true");renderDetail();root.classList.toggle("detail-open",window.innerWidth<=880);if(window.innerWidth<=880)$("#gDetailClose")?.focus();return}
+  if(b.dataset.z){root.classList.remove("detail-open");zone=b.dataset.z;shown=100;pageOffset=0;root.querySelectorAll("[data-z]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});renderRows();return}
   if(b.dataset.t){
     showTab(b.dataset.t);
     if(["gacha","galactigillion"].includes(b.dataset.t)){if(location.pathname!=="/"+b.dataset.t)history.pushState(history.state,"","/"+b.dataset.t+location.search);}
@@ -2052,10 +2253,10 @@ root.addEventListener("click",function(e){
   if(b.id==="gVibeBtn"){renderVibes([vibeMode]);return}
   if(b.id==="gVibeFull"){renderVibes(Object.keys(VIBES));return}
 });
-$("#gQ").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();shown=100;pageOffset=0;renderRows()});
-$("#gProgressFilter").addEventListener("change",function(){progressFilter=this.value;shown=100;pageOffset=0;renderRows()});
-$("#gSkillFilter").addEventListener("change",function(){skillFilter=this.value;shown=100;pageOffset=0;renderRows()});
-function resetArchiveFilters(){query="";zone="all";progressFilter=skillFilter="all";shown=100;pageOffset=0;$("#gQ").value="";$("#gProgressFilter").value=$("#gSkillFilter").value="all";root.querySelectorAll("[data-z]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.z==="all")})}
+$("#gQ").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();shown=100;refreshOrbit()});
+$("#gProgressFilter").addEventListener("change",function(){progressFilter=this.value;shown=100;refreshOrbit()});
+$("#gSkillFilter").addEventListener("change",function(){skillFilter=this.value;shown=100;refreshOrbit()});
+function resetArchiveFilters(){resetOrbit();root.classList.remove("detail-open");query="";zone="all";progressFilter=skillFilter="all";shown=100;pageOffset=0;$("#gQ").value="";$("#gProgressFilter").value=$("#gSkillFilter").value="all";root.querySelectorAll("[data-z]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.z==="all")})}
 async function checkLiveLevelSource(){
  var l=L[sel],button=$("#gCheckLevelSource"),box=$("#gLiveLevelInfo");
  if(!l||!button||!box)return;
@@ -2071,7 +2272,7 @@ async function checkLiveLevelSource(){
  finally{if(button.isConnected)button.disabled=false}
 }
 async function copyArchiveValue(value){var status=$("#gDetailStatus");try{await navigator.clipboard.writeText(value);if(status)status.textContent="Copied to clipboard."}catch{if(status)status.textContent="Copy this: "+value}}
-document.addEventListener("keydown",function(e){if(e.key==="Escape")root.classList.remove("detail-open");if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest("input,textarea,select,[contenteditable]")&&!document.querySelector("dialog[open]")&&$("#gRows").closest("section").hidden===false){e.preventDefault();$("#gQ").focus()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!document.querySelector("dialog[open]"))root.classList.remove("detail-open");if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest("input,textarea,select,[contenteditable]")&&!document.querySelector("dialog[open]")&&$("#gRows").closest("section").hidden===false){e.preventDefault();$("#gQ").focus()}});
 function mostOf(key){var c={},b="",n=0;L.forEach(function(l){var k=l[key];if(!k)return;c[k]=(c[k]||0)+1;if(c[k]>n){n=c[k];b=k}});return{n:b,c:n}}
 var WX=["Heavy meteor showers over the Main List. Bring a helmet and a startpos.","Clear skies in the Unbounded zone. Perfect conditions for farming.","Solar flares detected. Expect random lag spikes and blame them on the sun.","A black hole has formed near your 98%. Proceed with caution.","Light drizzle of orbs. Chance of jump rings: 70%.","Strong wave winds from the north. Hold on tight. Or let go. Timing matters.","Nebula fog rolling in. Visibility low, decorations high.","Gravity storm incoming. Up is down. Down is a spike.","Meteor shower at the practice room. The meteors have requested start positions.","A warm front brings unusually forgiving hitboxes. Forecast is probably wrong.","Dense fog near the final click. Visibility improves immediately after you die.","The moon is in a good mood. It has agreed not to move the spikes today.","Solar winds may carry your progress bar slightly to the left.","Chance of a double orb near the observatory. Bring a friend and matching timing.","Cold snap in the ship section. Keep your taps warm and your nerves warmer.","Clear skies across the snack bay. One crumb may still enter low orbit.","A rogue cloud resembles the face of your last verifier. It looks concerned.","High pressure over the final 2%. Everyone act casual."];
 var HORO=[["You will jump at exactly the right time. Once. Treasure it.","The cube favors a steady hand and a chair with four legs.","A square day lies ahead. Your corners are looking sharp."],["Your straight flies will be straight. Your nerves will not.","The ship predicts a gentle route around that one spike. It is lying politely.","Avoid sudden corrections. Your tiny wings are doing their best."],["You will flip your gravity and your mood. Both improve by dinner.","A bounce in your step is forecast. The floor may disagree.","Today is ideal for rolling with it. Please avoid actual rolling."],["A tiny tap will change everything. Choose your taps wisely.","The UFO recommends short visits and an early exit.","Unexpected altitude is likely. Pack a sensible helmet."],["Tight spaces ahead. Breathe out; the corridor is not your enemy.","Your wave line is true, even if your confidence zigzags.","A narrow opening appears after a deep breath and several attempts."],["A long hold leads to great things. So does drinking water.","Your jump arc is excellent. Your landing has been sent a reminder.","A measured leap beats a dramatic panic hop today."],["Teleport away from your problems. Then teleport back and beat them.","The spider sees a shortcut. The shortcut has three more portals.","Two quick clicks and a quiet room are in your future."],["Life is up and down. You are, literally, built for this.","The swing forecast calls for rhythm with a chance of overthinking.","Keep your timing close; the pendulum is rooting for you."]];
@@ -2204,7 +2405,7 @@ function renderBulletin(){
   wx();showLog();setRollZone(rollZone);renderBulletinTools();
   $("#gPodium").innerHTML=L.filter(function(level){return !level.top0}).slice(0,3).map(function(l){var i=L.indexOf(l);return'<button type="button" data-open="'+i+'"><b>#'+l.pos+'</b><span>'+esc(l.n)+(l.ver?' · verified by '+esc(l.ver):'')+'</span></button>'}).join("")||'<p class="empty">No levels yet.</p>';
 }
-function openLevel(i,preserveHash){if(!L[i])return;sel=i;resetArchiveFilters();pageOffset=Math.floor(i/shown)*shown;if(preserveHash){showTab("list")}else{$('[data-t="list"]').click()}renderRows();renderDetail();root.classList.add("detail-open");var r=$('.row[aria-current="true"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:"start",behavior:scrollBehavior()})}}
+function openLevel(i,preserveHash){if(!L[i])return;sel=i;resetArchiveFilters();pageOffset=Math.floor(i/shown)*shown;if(preserveHash){showTab("list")}else{$('[data-t="list"]').click()}renderRows();renderDetail();root.classList.toggle("detail-open",window.innerWidth<=880);var r=$('.row[aria-current="true"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:"start",behavior:scrollBehavior()})}}
 var archiveReady=loadEmbedded().then(function(){renderRows();renderDetail();if(!$("#bulletin").hidden)ensureBulletin();return L}).catch(function(){renderRows();renderDetail();setStatus("The demon archive could not be loaded. Reload to try again.");return L});
 function cardThumb(key,name){var l=byKey[key],style=art(l?l.n:name),inner=l?img(l):'<span class="thumb-fallback"><b>'+esc(name||"Unknown level")+'</b><small>No video preview</small></span>';return l&&l.vid?'<a class="thumb" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer" aria-label="Watch the video for '+esc(l.n)+'" style="'+style+'">'+inner+'</a>':'<span class="thumb" aria-hidden="true" style="'+style+'">'+inner+'</span>'}
 window.GLLArchive={ready:archiveReady,getLevels:function(){return L},getRawArchive:function(){return rawArchive},setAccountData:function(data){accountData=data||{cards:[],clearedKeys:[],totalPoints:0,totalPulls:0};indexAccount();renderRows();renderDetail()},setOdds:function(data){oddsByKey={};(data||[]).forEach(function(item){oddsByKey[item.key]=item});renderRows();renderDetail()},openLevel:openLevel,cardInfo:function(key){return byKey[key]||null},cardThumb:cardThumb};

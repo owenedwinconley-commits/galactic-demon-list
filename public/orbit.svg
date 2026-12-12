@@ -1,0 +1,47 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" fill="none">
+<defs>
+ <radialGradient id="halo"><stop stop-color="#ffa5e9"/><stop offset=".31" stop-color="#ca42fa"/><stop offset=".54" stop-color="#812eff" stop-opacity=".75"/><stop offset="1" stop-color="#4924e4" stop-opacity="0"/></radialGradient>
+ <radialGradient id="sphere" cx=".24" cy=".34" r=".75"><stop stop-color="#130e36"/><stop offset=".57" stop-color="#281055"/><stop offset=".81" stop-color="#6538c8"/><stop offset=".96" stop-color="#fa86f4"/><stop offset="1" stop-color="#fff5e0"/></radialGradient>
+ <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#ffb6ec"/><stop offset=".55" stop-color="#9e53fa"/><stop offset="1" stop-color="#f5a1fe"/></linearGradient>
+ <linearGradient id="trail"><stop stop-color="#652aff" stop-opacity="0"/><stop offset=".47" stop-color="#d944ff"/><stop offset=".88" stop-color="#ff98f3"/><stop offset="1" stop-color="white"/></linearGradient>
+ <linearGradient id="ice" x2=".6" y2="1"><stop stop-color="#fcfaff"/><stop offset=".5" stop-color="#cfcfff"/><stop offset="1" stop-color="#685bdb"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".27" stop-color="#6dfbff"/><stop offset="1" stop-color="#1370d8"/></linearGradient>
+ <clipPath id="rim"><circle r="159"/></clipPath>
+ <path id="spark" d="M-10 0Q0 -1 -1 -14Q1 -1 10 0Q1 1 0 14Q-1 1 -10 0" fill="#fff"/>
+ <g id="rock"><path d="M-22 4L-11 -13L4 -16L19 -5L12 11L-3 16Z" fill="#371963"/><path d="M-22 4L-11 -13L4 -16L-7 -7Z" fill="#e79eff"/><path d="M-22 4L-7 -7L4 -16L11 -2L-2 9Z" fill="#7641c4"/><path d="M19 -5L12 11L-3 16L-2 9Z" fill="#180d39"/></g>
+</defs>
+<ellipse cx="675" cy="171" rx="433" ry="372" fill="url(#halo)"/>
+<g stroke="#8a74ff" opacity=".48"><path d="M80 250L510 66M245 280L956 7M387 316L954 116M434 76L670 -25M212 150L502 34M677 310L984 207"/><path stroke="#ffcbff" d="M812 60L944 13M411 64L489 31M216 234L330 187M888 205L972 171"/></g>
+<g transform="translate(707 203) rotate(-21)">
+ <g stroke="url(#edge)"><ellipse rx="327" ry="38" stroke-width="10"/><ellipse rx="371" ry="50"/><ellipse rx="288" ry="33" stroke-width="3"/></g>
+ <circle r="159" fill="url(#sphere)" stroke="#ffa1ff" stroke-width="3"/>
+ <g clip-path="url(#rim)" fill="#a363ff" opacity=".19">
+ <path d="M-167 -95Q42 -8 174 -89L162 -56Q-8 13 -161 -68ZM-166 -60Q-37 -6 117 -37Q19 -2 -166 -51ZM-166 66Q74 120 175 25L172 72Q42 148 -166 87ZM-152 102Q39 166 161 84L89 165H-90Z"/>
+ </g>
+ <g stroke="url(#edge)"><path d="M-327 0A327 38 0 0 0 327 0" stroke-width="10"/><path d="M-371 0A371 50 0 0 0 371 0"/><path d="M-288 0A288 33 0 0 0 288 0" stroke-width="3"/></g>
+ <path d="M-325 0A325 36 0 0 0 325 0" stroke="#ffe4ff" stroke-width="2"/>
+</g>
+<use xlink:href="#rock" transform="translate(907 229) scale(1.25) rotate(-18)"/><use xlink:href="#rock" transform="translate(863 269) scale(.43)"/><use xlink:href="#rock" transform="translate(360 112) scale(.48)"/><use xlink:href="#rock" transform="translate(437 35) scale(.23)"/><use xlink:href="#rock" transform="translate(541 292) rotate(60) scale(.65)"/>
+<use xlink:href="#spark" x="874" y="64"/><use xlink:href="#spark" x="407" y="159"/><use xlink:href="#spark" x="643" y="31"/><use xlink:href="#spark" x="743" y="256"/>
+<g transform="translate(549 164) rotate(-18)">
+ <path d="M-520 -8L-93 -55V-14ZM-555 91L-89 1V49Z" fill="url(#trail)" opacity=".55"/>
+ <path d="M-442 -7L-90 -41V-30ZM-523 82L-90 17V29Z" fill="url(#trail)"/>
+ <path d="M-424 -13L-103 -39M-484 86L-99 30" stroke="url(#trail)" stroke-width="2"/>
+ <g stroke="#120d39" stroke-linejoin="round" stroke-width="4">
+ <path d="M-71 -13L-136 -100L-100 -93L33 -23L78 -3Z" fill="url(#ice)"/>
+ <path d="M-125 -90L-55 -23L-79 -24Z" fill="#553fc3" stroke="none"/>
+ <path d="M-105 -50L17 -27L-37 -10L-116 -25Z" fill="#4136a4"/><path d="M-118 -48L-104 -45L-110 -28L-124 -30Z" fill="#ff9af9" stroke="#fff7fc" stroke-width="3"/>
+ <path d="M-78 -30L-23 -39L63 -20L177 0L63 23L-98 22Z" fill="url(#ice)"/>
+ <path d="M-76 -11L61 -3L177 0L60 23L-98 22Z" fill="#382888"/>
+ <path d="M-57 -27L-20 -37L32 -33L86 -12L-16 -15Z" fill="url(#glass)"/>
+ <path d="M-18 -36L1 -15M27 -32L44 -13" stroke="#392e84"/>
+ <path d="M-99 17L-133 -20L-104 -20L-30 13L-93 35Z" fill="#b6aeff"/>
+ <path d="M-94 5L41 13L-51 48L-130 33L-126 16Z" fill="#30226d"/>
+ <path d="M-87 8L82 9L-103 92L-148 89L-40 28L-97 24Z" fill="url(#ice)"/>
+ <path d="M-142 87L-36 32L22 19L-104 83Z" fill="#514ad2" stroke="none"/>
+ <path d="M-95 83L-52 60L-17 55L-64 78Z" fill="#46f5ff" stroke="none"/>
+ <path d="M-123 12L-103 14L-108 34L-129 30Z" fill="#ff80e6" stroke="#fff7fc" stroke-width="3"/>
+ <path d="M-83 14L-39 17M86 5L127 2" stroke="#7ffaff"/>
+ </g>
+</g>
+</svg>
