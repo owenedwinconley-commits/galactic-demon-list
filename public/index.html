@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Galactic Demon List</title>
 <meta name="description" content="Explore ranked Geometry Dash demons, collect cards, trade and play Galactigillion daily.">
-<meta name="theme-color" content="#100719">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0d20">
+<link rel="icon" href="/arcade/imp.png" type="image/png">
+<link rel="preload" as="image" href="/arcade/dusk.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&amp;family=Rajdhani:wght@400;500;600;700&amp;display=swap">
@@ -16,14 +17,9 @@ html:has(body > #gll),body:has(> #gll){margin:0;padding:0;background:#070b11}
 #gll *{box-sizing:border-box}
 #gll::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 45% at 18% 8%,rgba(46,118,130,0.17),transparent 70%),radial-gradient(ellipse 50% 40% at 88% 28%,rgba(49,131,149,0.11),transparent 70%),radial-gradient(ellipse 70% 40% at 55% 105%,rgba(157,109,98,0.10),transparent 70%)}
 #gll canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
-#gll .cosmic-glimmer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-#gll .cosmic-glimmer::before,#gll .cosmic-glimmer::after{content:"";position:absolute;inset:-5%;background-image:radial-gradient(circle at 8% 18%,rgba(224,235,255,.9) 0 1px,transparent 2px),radial-gradient(circle at 25% 67%,rgba(255,220,173,.8) 0 1px,transparent 2px),radial-gradient(circle at 46% 22%,rgba(215,229,255,.9) 0 1px,transparent 2px),radial-gradient(circle at 71% 78%,rgba(219,204,255,.9) 0 1px,transparent 2px),radial-gradient(circle at 89% 31%,rgba(208,241,255,.9) 0 1px,transparent 2px);background-size:340px 310px;animation:gllglimmer 7s ease-in-out infinite alternate}
-#gll .cosmic-glimmer::after{background-size:470px 390px;transform:translate(70px,40px);opacity:.5;animation-delay:-3.5s;animation-duration:10s}
-@keyframes gllglimmer{from{opacity:.22}to{opacity:.8}}
 #gll .in{position:relative;z-index:1}
 #gll [hidden]{display:none!important}
 #gll .top{position:sticky;top:0;z-index:5;overflow:hidden;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px clamp(16px,3vw,42px);background:rgba(3,1,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-#gll .top .back-to-top{margin-left:auto;white-space:nowrap}
 #gll .ttl{margin:0 auto 0 0;padding:0;text-transform:none;font:800 clamp(13px,2.3vw,21px)/1.25 Oxanium,sans-serif;letter-spacing:1.5px;background:linear-gradient(90deg,#d9efe8,#80d8d2 55%,#e8c18e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(71,156,163,.55))}
 #gll button{font:500 12px Oxanium,sans-serif;letter-spacing:.6px;text-transform:none;min-height:0;margin:0;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer}
 #gll button:hover{border-color:var(--acc)}
@@ -273,7 +269,6 @@ html:has(body > #gll),body:has(> #gll){margin:0;padding:0;background:#070b11}
 #gll aside .thumb{height:160px;border:1px solid var(--line);box-shadow:none}
 #gll .top{padding-top:12px;padding-bottom:12px}
 #gll .ttl{display:flex;align-items:center;gap:12px;max-width:620px;font-size:clamp(12px,1.4vw,16px);letter-spacing:1px}
-#gll .ttl::before{content:"✦";display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--acc);color:var(--gold);font-size:19px;-webkit-text-fill-color:var(--gold);background:rgba(89,168,158,.1)}
 #gll .mission{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,38%);align-items:center;min-height:350px;margin:clamp(16px,2.5vw,34px) clamp(16px,3vw,42px) 0;border:1px solid rgba(170,180,255,.24);background:linear-gradient(105deg,rgba(10,9,30,.97) 10%,rgba(20,16,51,.82) 58%,rgba(10,10,32,.7));isolation:isolate}
 #gll .mission::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(110,191,180,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(110,191,180,.045) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,transparent,black)}
 #gll .mission-copy{position:relative;z-index:1;padding:clamp(28px,4vw,60px)}
@@ -318,7 +313,7 @@ html:has(body > #gll),body:has(> #gll){margin:0;padding:0;background:#070b11}
 #gll .level-entry .row small{font-size:12px}
 #gll .go-to{min-width:62px;padding:8px 6px;font-size:10px}
 #gll aside .thumb{height:80px}}
-@media (prefers-reduced-motion:reduce){#gll .top::after,#gll .track,#gll .rank.hi,#gll .cosmic-glimmer::before,#gll .cosmic-glimmer::after,#gll .orbit-dot{animation:none}#gll .level-entry .row,#gll .go-to{transition:none}}
+@media (prefers-reduced-motion:reduce){#gll .track,#gll .rank.hi,#gll .orbit-dot{animation:none}#gll .level-entry .row,#gll .go-to{transition:none}}
 #gll .credits-panel{position:relative;overflow:hidden;padding:clamp(24px,5vw,68px) clamp(18px,4vw,54px);border:1px solid rgba(255,200,97,.28);background:radial-gradient(ellipse at 50% 0,rgba(110,78,170,.17),transparent 50%),linear-gradient(180deg,rgba(15,11,33,.98),rgba(5,5,20,.96) 55%,rgba(14,8,27,.96))}
 #gll .credits-panel::before{content:"";position:absolute;top:-180px;left:50%;width:min(76vw,620px);aspect-ratio:1;border:1px solid rgba(255,200,97,.13);border-radius:50%;box-shadow:0 0 0 32px rgba(255,200,97,.018),0 0 0 68px rgba(89,168,158,.025);transform:translateX(-50%);pointer-events:none}
 #gll .credits-tribute{position:relative;max-width:1000px;margin:0 auto clamp(24px,4vw,48px);border:1px solid rgba(100,170,255,.45);border-radius:14px;overflow:hidden;box-shadow:0 0 26px rgba(36,123,255,.16)}
@@ -347,16 +342,12 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll[data-theme="lazers"]{--ink:#f1f7d9;--mute:#b6c493;--acc:#c9ff48;--gold:#ff5d83;--g1:#baff3d;--g2:#83f2af;--line:rgba(201,255,72,.32);--hover:rgba(162,211,44,.19);--panel:rgba(18,28,12,.95);--wash-a:rgba(99,154,23,.24);--wash-b:rgba(104,47,87,.2);--wash-c:rgba(255,65,109,.12);--mission-start:rgba(8,15,7,.98);--mission-mid:rgba(24,37,15,.95);--mission-end:rgba(14,17,12,.94);--planet-a:#b8d66b;--planet-b:#728d38;--planet-c:#435328;--planet-d:#f2b88a;--planet-e:#5d6739;--planet-glow:rgba(183,255,61,.28);--page-background:repeating-linear-gradient(125deg,rgba(195,255,52,.035) 0 1px,transparent 1px 88px),radial-gradient(ellipse 72% 58% at 78% 10%,rgba(99,154,23,.42),transparent 70%),radial-gradient(ellipse 70% 54% at 12% 72%,rgba(122,31,61,.28),transparent 72%),linear-gradient(145deg,#080d08 0%,#10180b 52%,#100910 100%);--ambient-background:radial-gradient(ellipse 70% 50% at 18% 12%,var(--wash-a),transparent 72%),radial-gradient(ellipse 58% 52% at 86% 30%,var(--wash-b),transparent 72%),radial-gradient(ellipse 76% 48% at 53% 100%,var(--wash-c),transparent 74%);--surface-header:linear-gradient(180deg,rgba(16,27,9,.98),rgba(8,15,9,.97));--surface-bar:rgba(12,21,9,.96);--surface-raised:rgba(24,37,14,.97);--surface-card:rgba(16,28,10,.96);--surface-soft:rgba(8,15,9,.97)}
 #gll::before{background:var(--ambient-background)}
 #gll[data-theme="default"]{--page-background:radial-gradient(ellipse 76% 62% at 80% 8%,rgba(108,43,169,.43),transparent 70%),radial-gradient(ellipse 68% 54% at 12% 66%,rgba(170,43,132,.22),transparent 72%),radial-gradient(ellipse 60% 48% at 72% 76%,rgba(27,123,167,.15),transparent 74%),linear-gradient(145deg,#0d0513 0%,#08040d 55%,#13071c 100%)}
-#gll canvas#gStars{opacity:.94}
 #gll .top{gap:clamp(6px,1vw,12px);padding:12px clamp(16px,3vw,42px);background:var(--surface-header);border-bottom:1px solid var(--line);box-shadow:0 10px 28px rgba(1,7,10,.24)}
-#gll .top::after{content:"";position:absolute;right:0;bottom:0;left:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc) 24%,var(--g2) 72%,var(--gold),transparent);opacity:.7;pointer-events:none}
 #gll .ttl{max-width:none;font:700 clamp(13px,1.5vw,17px)/1.2 Oxanium,sans-serif;letter-spacing:1.25px;background:linear-gradient(100deg,var(--ink),var(--acc) 58%,var(--gold));-webkit-background-clip:text;background-clip:text;filter:none}
-#gll .ttl::before{width:38px;height:38px;border:1px solid var(--line);border-radius:10px 3px;color:var(--gold);background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 16%,transparent),color-mix(in srgb,var(--g2) 5%,transparent));box-shadow:inset 0 0 16px color-mix(in srgb,var(--acc) 8%,transparent),0 0 18px color-mix(in srgb,var(--acc) 8%,transparent)}
 #gll .top button{padding:9px 15px;border:1px solid var(--line);border-radius:3px 10px;background:rgba(10,24,31,.78);color:var(--ink);font:700 10px Oxanium,sans-serif;letter-spacing:1px;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
 #gll .top button:hover{transform:translateY(-2px);border-color:var(--acc);background:rgba(24,38,48,.88);box-shadow:0 6px 16px rgba(1,7,10,.22)}
 #gll .top button[aria-pressed=true]{border-color:transparent;background:linear-gradient(110deg,var(--g1),var(--g2));color:#081415;box-shadow:0 4px 16px color-mix(in srgb,var(--acc) 19%,transparent)}
 #gll .top button:active{transform:translateY(0) scale(.98)}
-#gll .top .back-to-top{margin-left:auto;white-space:nowrap;border-color:color-mix(in srgb,var(--gold) 36%,transparent);color:var(--gold);background:rgba(39,30,23,.32)}
 #gll .theme-control{display:flex;align-items:center;gap:7px;padding:4px 8px 4px 10px;border:1px solid var(--line);border-radius:3px 10px;background:rgba(10,24,31,.68)}
 #gll .theme-control span{color:var(--mute);font:600 9px Oxanium,sans-serif;letter-spacing:1px;text-transform:uppercase}
 #gll .theme-control select{min-height:32px;min-width:112px;margin:0;padding:6px 24px 6px 8px;border:0;border-radius:4px;appearance:none;background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 12px) 13px,calc(100% - 7px) 13px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;color:var(--ink);font:700 10px Oxanium,sans-serif;letter-spacing:.5px;cursor:pointer}
@@ -859,13 +850,6 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll #gFleetMode{white-space:nowrap;font-size:11px;border-color:var(--acc);color:var(--acc)}
 #gll #gFleetMode[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 15%,var(--surface-bar));color:var(--ink);box-shadow:none}
 #gll .top{border-bottom:1px solid var(--acc);box-shadow:0 5px 28px color-mix(in srgb,var(--acc) 10%,transparent)}
-#gll .top::after{height:2px;background:linear-gradient(90deg,transparent,var(--acc),var(--g2),var(--gold),transparent);background-size:200% 100%;animation:fleetScan 7s linear infinite}
-@keyframes fleetScan{to{background-position:200% 0}}
-#gll .fleet-hero-squadrons{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
-#gll .fleet-hero-squadrons i{position:absolute;width:36px;height:23px;left:var(--sx,20%);top:var(--sy,20%);background:linear-gradient(155deg,#eef6ff 5%,#6f99c2 43%,#33425f 65%,#b8d7ee);clip-path:polygon(100% 50%,47% 22%,17% 0,25% 38%,0 45%,0 55%,25% 62%,17% 100%,47% 78%);filter:drop-shadow(0 0 7px var(--acc));animation:fleetHover 4s ease-in-out infinite alternate}
-#gll .fleet-hero-squadrons i:nth-child(1){--sx:8%;--sy:18%}#gll .fleet-hero-squadrons i:nth-child(2){--sx:21%;--sy:8%;animation-delay:-1s}#gll .fleet-hero-squadrons i:nth-child(3){--sx:25%;--sy:29%;animation-delay:-2s}#gll .fleet-hero-squadrons i:nth-child(4){--sx:61%;--sy:12%;animation-delay:-.5s}#gll .fleet-hero-squadrons i:nth-child(5){--sx:75%;--sy:22%;animation-delay:-2.6s}#gll .fleet-hero-squadrons i:nth-child(6){--sx:62%;--sy:34%;animation-delay:-1.7s}#gll .fleet-hero-squadrons i:nth-child(7){--sx:14%;--sy:69%;animation-delay:-3s}#gll .fleet-hero-squadrons i:nth-child(8){--sx:32%;--sy:83%;animation-delay:-2.2s}#gll .fleet-hero-squadrons i:nth-child(9){--sx:76%;--sy:76%;animation-delay:-.8s}
-@keyframes fleetHover{from{transform:translate(-4px,-4px) rotate(-8deg)}to{transform:translate(12px,7px) rotate(5deg)}}
-#gll[data-fleet-off=true] .fleet-hero-squadrons i,#gll[data-fleet-off=true] .top::after{animation:none}
 #gll .ops-deck{margin:24px 0 38px;scroll-margin-top:calc(var(--topH,70px) + 16px)}
 #gll .ops-masthead{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:clamp(20px,3vw,36px);background:radial-gradient(ellipse at 90% 30%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 65%),var(--surface-card);border:1px solid var(--acc);border-radius:16px;position:relative;overflow:hidden}
 #gll .ops-masthead h2{margin:7px 0 9px;font:800 clamp(28px,4vw,48px)/1.1 Oxanium,sans-serif;color:var(--ink)}
@@ -903,8 +887,8 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll .future-lab p{margin:10px 0}
 #gll .ops-transmission{padding:14px;border-left:3px solid var(--gold);background:var(--surface-raised);line-height:1.6}
 #gll[data-fleet-off=true] .ops-radar{animation:none}
-@media(max-width:720px){#gll .ops-grid{grid-template-columns:1fr}#gll .ops-radar{width:65px;height:65px}#gll .ops-card{min-height:230px}#gll .fleet-hero-squadrons i{width:25px;height:17px}}
-@media(prefers-reduced-motion:reduce){#gll .fleet-hero-squadrons i,#gll .top::after,#gll .ops-radar{animation:none}}
+@media(max-width:720px){#gll .ops-grid{grid-template-columns:1fr}#gll .ops-radar{width:65px;height:65px}#gll .ops-card{min-height:230px}}
+@media(prefers-reduced-motion:reduce){#gll .ops-radar{animation:none}}
 
 
 /* Archive navigation and detail usability */
@@ -954,7 +938,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll .archive-filterbar label{flex:1;min-width:105px}
 }
 @media(prefers-reduced-motion:reduce){#gll *,#gll *::before,#gll *::after{scroll-behavior:auto!important}}
-#gll[data-fleet-off=true] .cosmic-glimmer::before,#gll[data-fleet-off=true] .cosmic-glimmer::after,#gll[data-fleet-off=true] .track{animation-play-state:paused}
+#gll[data-fleet-off=true] .track{animation-play-state:paused}
 
 #gll .collection-refresh{position:relative;z-index:1;margin-top:12px;border-color:var(--line);border-radius:8px}#gll #gArchiveNotice.is-error{color:#ff9eaf}#gll #gArchiveNotice{padding:8px;border-left:2px solid var(--acc);background:var(--surface-card)}
 #gll .archive-live-info{margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-card);font-size:13px;overflow-wrap:anywhere}#gll .archive-live-info p{margin:6px 0;color:var(--mute)}#gll .archive-live-info a,#gll .archive-live-info small{display:block;margin-top:7px;color:var(--acc)}
@@ -1025,7 +1009,6 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
  #gll .top .theme-control{order:3;flex:1 1 100px;min-width:0;min-height:44px;padding:2px 6px}
  #gll .theme-control select{min-width:0;width:100%;min-height:38px;font-size:12px}
  #gll .top #gFleetMode{order:4;flex:0 0 auto}
- #gll .top .back-to-top{order:5;margin-left:0}
  #gll .top button{min-height:44px;letter-spacing:.25px}
  #gll .grid,#gll .grid.one{grid-template-columns:minmax(0,1fr);padding:12px!important;gap:12px}
  #gll .grid>section,#gll .gacha-layout>*,#gll .gacha-side>*,#gll .panel,#gll .ops-card{min-width:0;max-width:100%}
@@ -1099,8 +1082,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
  #gll .ops-controls>*{min-width:0;max-width:100%}
  #gll .ops-row{min-width:0;overflow-wrap:anywhere}
  #gll .ops-card{min-height:0}
- #gll .cosmic-glimmer::before,#gll .cosmic-glimmer::after{animation:none;opacity:.3}
- #gll .top::after,#gll .fleet-hero-squadrons i,#gll .ops-radar,#gll .rank.hi{animation:none}
+ #gll .ops-radar,#gll .rank.hi{animation:none}
  #gll #gacha #gInventory .binder-trading-card.holo .thumb::after,#gll #gacha #gInventory .binder-trading-card.full-art::after{animation:none;transform:none;opacity:.28}
 }
 @media(max-width:370px){
@@ -1134,18 +1116,15 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll .gr-method{margin-top:16px;color:var(--mute)}#gll .gr-method summary{cursor:pointer;color:var(--ink)}
 @media(max-width:880px){#gll .gr-layout{grid-template-columns:1fr}#gll #grProfile{position:static}#gll .gr-row{grid-template-columns:43px minmax(0,1fr) 78px;gap:6px;padding:10px 5px}#gll .gr-name b,#gll .gr-points{font-size:12px}}
 </style>
-<link rel="stylesheet" href="/orbit.css?v=2">
+<link rel="stylesheet" href="/orbit.css?v=arcade1">
 </head>
 <body>
 
 <div id="gll" data-theme="default">
-  <canvas id="gStars" aria-hidden="true"></canvas>
   <canvas id="gFleetSky" aria-hidden="true"></canvas>
-  <canvas id="gFx" aria-hidden="true"></canvas>
-  <div class="cosmic-glimmer" aria-hidden="true"></div>
   <div class="in">
     <div class="top">
-      <h2 class="ttl" aria-label="The Galactic Demon List"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 40 40"><path fill="var(--acc)" d="M2 31 37 4 25 35l-6-11Z"/><path fill="var(--g2)" d="M2 37 17 28l-4 7Z"/><path fill="var(--ink)" d="M2 31 37 4 19 24Z"/></svg>GDL</h2>
+      <button type="button" id="gBackToTop" class="ttl" aria-label="Galactic Demon List, back to top" title="Back to top"><img src="/arcade/imp.png" alt="" width="42" height="37">GDL</button>
       <nav class="mobile-tab-strip" aria-label="Main navigation">
       <button data-t="list" aria-pressed="true">Levels</button>
       <button data-t="leaderboard" aria-pressed="false">Leaderboard</button>
@@ -1155,15 +1134,20 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
       <button data-t="bulletin" aria-pressed="false">Bulletin</button>
       <button data-t="credits" aria-pressed="false">Credits</button>
       </nav>
-      <label class="theme-control" for="gThemePicker"><span>Theme</span><select id="gThemePicker" aria-label="Color theme"><option value="default" selected>Default</option><option value="spaceship">Spaceship</option><option value="nebula">Nebula</option><option value="ion">Ion</option><option value="lazers">Lazers</option></select></label>
-      <button type="button" id="gFleetMode" aria-pressed="true" title="Toggle ambient fleet and laser effects">Fleet FX: on</button>
+      <label class="theme-control" for="gThemePicker"><span>Theme</span><select id="gThemePicker" aria-label="Color theme"><option value="default" selected>Arcade</option><option value="spaceship">Spaceship</option><option value="nebula">Nebula</option><option value="ion">Ion</option><option value="lazers">Lazers</option></select></label>
+      <button type="button" id="gFleetMode" aria-pressed="true" title="Toggle animated ships and laser effects" aria-label="Animated effects">FX on</button>
       <button type="button" id="gAuthOpen">Sign in</button>
-      <button type="button" id="gBackToTop" class="back-to-top" aria-label="Back to top">↑ Top</button>
     </div>
     <section class="flight" aria-labelledby="mission-title">
+      <div class="battle">
+        <button type="button" class="boss" aria-label="Bounce the demon" disabled><img src="/arcade/imp.png" width="101" height="89" alt=""></button>
+        <div class="pilot"><img src="/arcade/fighter.png" width="63" height="33" alt=""><i></i></div>
+        <div class="pilot scout"><img src="/arcade/fighter.png" width="63" height="33" alt=""><i></i></div>
+        <span class="flare"></span><span class="flare"></span><span class="flare"></span>
+      </div>
       <div class="flight-copy">
         <div class="orbit-kicker">Geometry Dash <span>✦</span> <span id="orbitTotal">Ranked levels</span></div>
-        <h1 id="mission-title">Galactic <em>Demon List</em></h1>
+        <h1 id="mission-title"><img src="/arcade/title.png" width="203" height="64" alt="Galactic Demon List"></h1>
         <div class="flight-buttons">
           <button type="button" id="orbitRandom"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c6 0 8 12 13 12h3l-3-3m3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 3-2h3l-3-3m3 3-3 3"/></svg> Random level</button>
           <button type="button" id="orbitCompare"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17l-4-4m5 14H4l4 4M20 7l-4 4M4 17l4-4"/></svg> Compare</button>
@@ -1175,7 +1159,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
     <div class="grid" id="gGrid">
       <section data-v="list" aria-label="Ranked levels">
         <div class="orbit-bar">
-          <label class="orbit-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="gQ" placeholder="Search levels, creators, verifiers, #rank or ID" aria-label="Search levels" aria-keyshortcuts="/"><kbd>/</kbd></label>
+          <label class="orbit-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="gQ" placeholder="Search levels, creators, #rank or ID" aria-label="Search levels" aria-keyshortcuts="/"><kbd>/</kbd></label>
           <select id="orbitSort" aria-label="Sort levels">
             <option value="rank">Top ranked</option><option value="reverse">Lowest ranked</option>
             <option value="short">Shortest first</option><option value="long">Longest first</option><option value="name">Name A–Z</option>
@@ -1875,8 +1859,11 @@ var root=document.getElementById("gll");
 function $(s){return root.querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function hue(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
-function art(n){var h=hue(n);return "background:linear-gradient(135deg,hsl("+h+",60%,38%),hsl("+((h+60)%360)+",70%,22%))"}
-function img(l){var name=esc(l.n),fallback='<span class="thumb-fallback"><b>'+name+'</b><small>'+(l.pos?'#'+l.pos:'TOP 0')+' · no video preview</small></span>',vid=String(l.vid||"");return fallback+(/^[A-Za-z0-9_-]{11}$/.test(vid)?'<img src="https://i.ytimg.com/vi/'+esc(vid)+'/hqdefault.jpg" alt="Video preview for '+name+'" loading="lazy" decoding="async" onload="if(this.naturalWidth&lt;=120)this.onerror()" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.replace(\'hqdefault.jpg\',\'mqdefault.jpg\')}else this.remove()">':'')}
+function art(n){
+  const world=({ "Artemis 13":0, "GRIEF":1, "Society":2, "Amethyst":3, "Thinking Space II":4 })[n];
+  return "--scene:"+(Number.isInteger(world)?world:hue(n)%6)*20+"%";
+}
+function img(l){var name=esc(l.n),fallback='<span class="thumb-fallback" aria-hidden="true"><b>'+name+'</b><small>'+(l.pos?'#'+l.pos:'TOP 0')+' · no preview</small></span>',vid=String(l.vid||"");return fallback+(/^[A-Za-z0-9_-]{11}$/.test(vid)?'<img src="https://i.ytimg.com/vi/'+esc(vid)+'/hqdefault.jpg" alt="Video preview for '+name+'" loading="lazy" decoding="async" onload="if(this.naturalWidth&lt;=120)this.onerror()" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.replace(\'hqdefault.jpg\',\'mqdefault.jpg\')}else this.remove()">':'')}
 function zoneOf(r){return r===0?"top0":r<=75?"main":r<=150?"extended":r<=300?"advanced":"unbounded"}
 var L=[],sel=0,zone="all",query="",dataLoaded=false,rankedN=0,T0=[],byKey=Object.create(null),shown=100,rollZone="all",recentRolls=[],vibeMode="pilot",vibeHistory={},horoscopeHistory={},accountData={cards:[],clearedKeys:[],totalPoints:0,totalPulls:0},oddsByKey={};
 function scrollBehavior(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
@@ -1987,12 +1974,12 @@ function renderRows(){
       '<span class="orbit-value">'+formatListPoints(rank)+'<small>'+esc(l.len||"")+'</small></span></button>'+
       '<div class="orbit-tools">'+go+bookmark(l)+progressButton(l)+'</div></div>';
   }).join("");
-  if(total>shown)out+='<div class="archive-pagination"><button type="button" id="gPreviousPage" '+(pageOffset===0?'disabled':'')+'>← Previous</button><span>Page '+(1+pageOffset/shown)+' of '+Math.ceil(total/shown)+'</span><button type="button" class="pri" id="gMore" '+(pageOffset+shown>=total?'disabled':'')+'>Next →</button></div>';
+  if(total>shown)out+='<div class="archive-pagination"><button type="button" id="gPreviousPage" '+(pageOffset===0?'disabled':'')+'>Previous</button><span>Page '+(1+pageOffset/shown)+' of '+Math.ceil(total/shown)+'</span><button type="button" class="pri" id="gMore" '+(pageOffset+shown>=total?'disabled':'')+'>Next</button></div>';
   $("#gRows").innerHTML=out||'<p class="empty">'+(savedOnly&&!saved.size?"Use the bookmark beside a level to save it in this browser.":"No levels match. Try a different search or reset filters.")+'</p>';
   $("#orbitRandom").disabled=!total;
   $("#orbitRandom").title=total?"Pick from "+total.toLocaleString()+" matching levels":"No matching levels";
   $("#orbitCompare").disabled=L.length<2;
-  $("#orbitTotal").textContent=rankedN.toLocaleString()+" ranked levels";
+  $("#orbitTotal").innerHTML=rankedN.toLocaleString()+' <span class="ranked-word">ranked </span>levels';
   $("#orbitTo").placeholder=L.at(-1)?.pos||"";
   updateSaved();
   setStatus((savedOnly?"Saved · ":"")+total.toLocaleString()+(total===1?" level":" levels")+(total>shown?"  ·  Showing "+(pageOffset+1)+"–"+(pageOffset+visible.length):"")+(skillFilter!=="all"?" · Tagged levels only":""));
@@ -2107,9 +2094,8 @@ function renderDetail(){
  var source=m.aredlSource?'<a href="'+esc(m.aredlSource)+'" target="_blank" rel="noopener noreferrer">AREDL reference ↗</a>':'';
  var alt=m.alternateVideo&&/^[\w-]{11}$/.test(m.alternateVideo)?'<a href="https://www.youtube.com/watch?v='+encodeURIComponent(m.alternateVideo)+'" target="_blank" rel="noopener noreferrer">Alternate video reference ↗</a>':'';
  var skills=(l.skills||[]).map(function(k){return '<span class="archive-skill">'+esc(k)+'</span>'}).join("");
- box.innerHTML='<div class="archive-detail-head"><span class="detail-label">Level details</span><button type="button" id="gDetailClose" aria-label="Close level details">×</button></div><div class="thumb" style="'+art(l.n)+'">'+img(l)+'</div><div class="orbit-title"><h2 class="h">'+label+' '+esc(l.n)+'</h2>'+bookmark(l)+'</div><button type="button" id="orbitCompareDetail">'+marks.compare+' Compare points</button><div class="archive-detail-actions">'+(l.vid?'<a class="video-link" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer">Watch video ↗</a>':'<a class="video-link" href="https://www.youtube.com/results?search_query='+encodeURIComponent(l.n+' Geometry Dash '+l.id)+'" target="_blank" rel="noopener noreferrer">Find showcase ↗</a>')+'<button type="button" id="gCopyLevelId">Copy ID</button><button type="button" id="gShareLevel">Share</button><button type="button" id="gCheckLevelSource">Check live info</button></div><div id="gLiveLevelInfo" class="archive-live-info" hidden role="status"></div><p id="gDetailStatus" class="note" role="status"></p>'+ (skills?'<div class="archive-skills">'+skills+'<small>GDDP skill tags</small></div>':'')+'<dl><dt>Creator</dt><dd>'+esc(l.by||"Not yet documented")+'</dd><dt>Verifier</dt><dd>'+esc(l.ver||"Not yet documented")+'</dd><dt>Level ID</dt><dd>'+esc(l.id||"Unavailable")+'</dd><dt>Listed length</dt><dd>'+esc(l.len||"Not yet documented")+'</dd><dt>Division</dt><dd>'+zoneOf(l.pos).charAt(0).toUpperCase()+zoneOf(l.pos).slice(1)+'</dd><dt>Leaderboard points (100%)</dt><dd>'+formatListPoints(l.pos)+'</dd>'+details+'</dl>'+progressButton(l)+(m.fullCreators?.length?'<details class="archive-credits"><summary>Full creator credits · '+m.fullCreators.length+'</summary><p>'+esc(m.fullCreators.join(", "))+'</p></details>':'')+'<details class="archive-credits"><summary>Sources &amp; data quality</summary><p>Rank is maintained by the Galactic Demon List. Listed length is archive data, not independently timed. Video previews are references, not proof of exact gameplay footage.</p>'+(m.videoNote?'<p>'+esc(m.videoNote)+'</p>':'')+(m.creditNote?'<p>'+esc(m.creditNote)+'</p>':'')+source+alt+'<a href="https://gdbrowser.com/'+encodeURIComponent(l.id)+'" target="_blank" rel="noopener noreferrer">Geometry Dash level lookup ↗</a></details>';
+ box.innerHTML='<div class="archive-detail-head"><span class="detail-label">Level details</span><button type="button" id="gDetailClose" aria-label="Close level details">×</button></div><div class="thumb" style="'+art(l.n)+'">'+img(l)+'</div><div class="orbit-title"><h2 class="h">'+label+' '+esc(l.n)+'</h2>'+bookmark(l)+'</div><button type="button" id="orbitCompareDetail">'+marks.compare+' Compare points</button><div class="archive-detail-actions">'+(l.vid?'<a class="video-link" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer">Watch video</a>':'<a class="video-link" href="https://www.youtube.com/results?search_query='+encodeURIComponent(l.n+' Geometry Dash '+l.id)+'" target="_blank" rel="noopener noreferrer">Find showcase</a>')+'<button type="button" id="gCopyLevelId">Copy ID</button><button type="button" id="gShareLevel">Share</button><button type="button" id="gCheckLevelSource">Check live info</button></div><div id="gLiveLevelInfo" class="archive-live-info" hidden role="status"></div><p id="gDetailStatus" class="note" role="status"></p>'+ (skills?'<div class="archive-skills">'+skills+'<small>GDDP skill tags</small></div>':'')+'<dl><dt>Creator</dt><dd>'+esc(l.by||"Not yet documented")+'</dd><dt>Verifier</dt><dd>'+esc(l.ver||"Not yet documented")+'</dd><dt>Level ID</dt><dd>'+esc(l.id||"Unavailable")+'</dd><dt>Listed length</dt><dd>'+esc(l.len||"Not yet documented")+'</dd><dt>Division</dt><dd>'+zoneOf(l.pos).charAt(0).toUpperCase()+zoneOf(l.pos).slice(1)+'</dd><dt>Leaderboard points (100%)</dt><dd>'+formatListPoints(l.pos)+'</dd>'+details+'</dl>'+progressButton(l)+(m.fullCreators?.length?'<details class="archive-credits"><summary>Full creator credits · '+m.fullCreators.length+'</summary><p>'+esc(m.fullCreators.join(", "))+'</p></details>':'')+'<details class="archive-credits"><summary>Sources &amp; data quality</summary><p>Rank is maintained by the Galactic Demon List. Listed length is archive data, not independently timed. Video previews are references, not proof of exact gameplay footage.</p>'+(m.videoNote?'<p>'+esc(m.videoNote)+'</p>':'')+(m.creditNote?'<p>'+esc(m.creditNote)+'</p>':'')+source+alt+'<a href="https://gdbrowser.com/'+encodeURIComponent(l.id)+'" target="_blank" rel="noopener noreferrer">Geometry Dash level lookup ↗</a></details>';
 }
-var SL=["Other lists have rankings. We have a galaxy.","Ranks fade. Vibes are forever.","Three squadrons. Eighteen ships. One galaxy.","Your favourite demon list wishes it had explosions.","Join the fleet. Beat the hardest.","Pointercrate? Never heard of her.","Resistance is futile. Ranking is not.","Click anywhere. Cause an explosion.","One list to rule the stars.","The stars are far away. Your next attempt is not.","This transmission was verified by a very tired cat.","Local pilot requests one more try. Mission control approves.","Space is big. Your hitbox is still suspicious.","A little progress is still progress. Even at 2%.","The galaxy is 70% dark matter and 30% missed clicks.","Today's forecast: dramatic entrance, immediate restart.","We asked the moon for advice. It said keep orbiting.","Somewhere, a keyboard is proud of you.","The void called. It wants its checkpoint back.","You can do hard things. Maybe after a snack.","This ship runs on stardust and unreasonable optimism.","Please enjoy the stars while your level reloads.","One clean run could happen at any moment.","Your practice mode has practice mode now.","Remember to stretch your hands between heroic failures."];
 var VIBES={
   pilot:{label:"Pilot signal",lines:["Your hands are ready; your confidence is still loading.","Today favors patience, water, and one fewer browser tab.","You have the focus of a hawk and the sleep schedule of a moth.","A clean run is possible. So is a very funny death at 4%.","Trust your muscle memory; it has seen this room more than you have.","Your next breakthrough arrives disguised as an ordinary attempt.","The stars recommend relaxing your shoulders before the hard part.","You are one good breath away from a better session."]},
   ship:{label:"Ship status",lines:["Thrusters nominal; pilot yelling at a perfectly normal corridor.","Your vessel has requested fewer emergency barrel rolls.","Hull integrity: excellent. Snack drawer integrity: unknown.","A small wobble is expected when the music gets good.","The autopilot is taking notes and refusing to help.","Today your ship flies straight, except for the parts where it doesn't.","Check the map twice; the map was drawn during a lag spike.","The engine hum is in tune with your questionable optimism."]},
@@ -2121,7 +2107,10 @@ function chooseVibe(key){var deck=VIBES[key],available=deck.lines.filter(functio
 function renderVibes(keys){$("#gVibeOut").innerHTML=keys.map(function(key){return'<article class="vibe-reading"><small>'+esc(VIBES[key].label)+'</small><p>'+esc(chooseVibe(key))+'</p></article>'}).join("")}
 function setRollZone(next){rollZone=next;root.querySelectorAll("[data-roll-zone]").forEach(function(button){button.setAttribute("aria-pressed",button.dataset.rollZone===next)});var count=L.filter(function(level){return next==="all"||zoneOf(level.pos)===next}).length,label=next==="all"?"all divisions":next.charAt(0).toUpperCase()+next.slice(1);$("#gRollCount").textContent=count.toLocaleString()+" level"+(count===1?"":"s")+" available in "+label+". Recent picks are skipped when another option exists."}
 function spinRoulette(next){var division=next||rollZone,pool=[];L.forEach(function(level,index){if(division==="all"||zoneOf(level.pos)===division)pool.push(index)});var fresh=pool.filter(function(index){return recentRolls.indexOf(index)===-1});if(fresh.length)pool=fresh;if(!pool.length){$("#gRollOut").textContent="No levels are available in that division yet. Try another sector.";return}var index=pool[Math.floor(Math.random()*pool.length)],level=L[index];recentRolls.push(index);if(recentRolls.length>5)recentRolls.shift();var label=zoneOf(level.pos),title=label.charAt(0).toUpperCase()+label.slice(1);$("#gRollOut").innerHTML='<article class="roulette-card"><div class="thumb" style="'+art(level.n)+'">'+img(level)+'</div><div><small>'+title+' division · recent picks skipped</small><h4>#'+level.pos+' '+esc(level.n)+'</h4><p>'+(level.by?'by '+esc(level.by):'Creator unknown')+(level.ver?' · verified by '+esc(level.ver):'')+'</p><button type="button" class="pri" data-open="'+index+'">Open level</button></div></article>'}
-(function(){var h=SL.map(function(s){return"<span>"+esc(s)+"</span>"}).join("");$("#gTrack").innerHTML=h+h})();
+function renderMarquee(){
+  const ribbon=L.slice(0,20).map(l=>'<span><b>#'+l.pos+'</b>'+esc(l.n)+'</span>').join("");
+  $("#gTrack").innerHTML=ribbon+ribbon;
+}
 
 var archiveDirty=true,bulletinReady=false;
 function startArcade(){
@@ -2406,148 +2395,116 @@ function renderBulletin(){
   $("#gPodium").innerHTML=L.filter(function(level){return !level.top0}).slice(0,3).map(function(l){var i=L.indexOf(l);return'<button type="button" data-open="'+i+'"><b>#'+l.pos+'</b><span>'+esc(l.n)+(l.ver?' · verified by '+esc(l.ver):'')+'</span></button>'}).join("")||'<p class="empty">No levels yet.</p>';
 }
 function openLevel(i,preserveHash){if(!L[i])return;sel=i;resetArchiveFilters();pageOffset=Math.floor(i/shown)*shown;if(preserveHash){showTab("list")}else{$('[data-t="list"]').click()}renderRows();renderDetail();root.classList.toggle("detail-open",window.innerWidth<=880);var r=$('.row[aria-current="true"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:"start",behavior:scrollBehavior()})}}
-var archiveReady=loadEmbedded().then(function(){renderRows();renderDetail();if(!$("#bulletin").hidden)ensureBulletin();return L}).catch(function(){renderRows();renderDetail();setStatus("The demon archive could not be loaded. Reload to try again.");return L});
+var archiveReady=loadEmbedded().then(function(){renderMarquee();renderRows();renderDetail();if(!$("#bulletin").hidden)ensureBulletin();return L}).catch(function(){renderRows();renderDetail();setStatus("The demon archive could not be loaded. Reload to try again.");return L});
 function cardThumb(key,name){var l=byKey[key],style=art(l?l.n:name),inner=l?img(l):'<span class="thumb-fallback"><b>'+esc(name||"Unknown level")+'</b><small>No video preview</small></span>';return l&&l.vid?'<a class="thumb" href="https://www.youtube.com/watch?v='+encodeURIComponent(l.vid)+'" target="_blank" rel="noopener noreferrer" aria-label="Watch the video for '+esc(l.n)+'" style="'+style+'">'+inner+'</a>':'<span class="thumb" aria-hidden="true" style="'+style+'">'+inner+'</span>'}
 window.GLLArchive={ready:archiveReady,getLevels:function(){return L},getRawArchive:function(){return rawArchive},setAccountData:function(data){accountData=data||{cards:[],clearedKeys:[],totalPoints:0,totalPulls:0};indexAccount();renderRows();renderDetail()},setOdds:function(data){oddsByKey={};(data||[]).forEach(function(item){oddsByKey[item.key]=item});renderRows();renderDetail()},openLevel:openLevel,cardInfo:function(key){return byKey[key]||null},cardThumb:cardThumb};
 (function(){var t=$(".top");function setTop(){root.style.setProperty("--topH",t.offsetHeight+"px")}setTop();if(window.ResizeObserver)new ResizeObserver(setTop).observe(t);else window.addEventListener("resize",setTop)})();
 window.addEventListener("hashchange",followBulletinLink);followBulletinLink();
 
-/* ===== galaxy background: painted once; glimmers and click bursts animate separately. ===== */
-var galaxyThemes={
-  default:{stars:[278,310,336,45],arms:[280,322,45],clouds:["rgba(118,64,181,.27)","rgba(225,77,167,.24)","rgba(56,150,218,.22)","rgba(255,193,114,.22)"],center:["rgba(255,236,253,.82)","rgba(239,151,255,.48)","rgba(119,184,255,.25)","rgba(45,26,78,0)"],disc:[42,54,31,275,310,340,45],dust:[285,42],bursts:[[280,315,42],[195,270,320],[335,40,190],[265,300,40],[180,215,315],[28,280,320],[145,185,280],[230,285,45],[310,350,190],[48,190,280]]},
-  spaceship:{stars:[188,202,216,42],arms:[188,162,42],clouds:["rgba(52,146,159,.24)","rgba(57,171,158,.22)","rgba(86,129,164,.2)","rgba(255,198,145,.23)"],center:["rgba(255,238,206,.7)","rgba(255,202,165,.38)","rgba(110,195,176,.18)","rgba(35,92,112,0)"],disc:[40,48,32,176,196,211,222],dust:[34,43],bursts:[[166,188,212],[178,202,224],[186,204,42],[28,48,188],[156,184,202],[42,66,192],[176,202,38],[154,185,42],[38,180,210],[150,188,218]]},
-  nebula:{stars:[270,292,315,334],arms:[270,295,325],clouds:["rgba(128,83,190,.24)","rgba(91,99,198,.22)","rgba(180,91,169,.18)","rgba(255,204,233,.2)"],center:["rgba(255,226,250,.72)","rgba(213,163,255,.38)","rgba(170,118,222,.19)","rgba(65,35,111,0)"],disc:[48,56,32,270,292,315,332],dust:[285,310],bursts:[[275,300,322],[292,315,340],[255,280,318],[315,332,45],[268,308,330],[285,320,350]]},
-  ion:{stars:[185,194,207,180],arms:[188,205,174],clouds:["rgba(43,161,195,.25)","rgba(56,120,205,.22)","rgba(68,202,203,.19)","rgba(213,251,255,.22)"],center:["rgba(228,253,255,.75)","rgba(121,225,245,.4)","rgba(89,172,228,.2)","rgba(28,83,132,0)"],disc:[42,50,31,184,196,208,222],dust:[184,198],bursts:[[180,198,220],[188,205,229],[170,210,220],[42,184,215],[194,220,236],[202,184,227]]},
-  lazers:{stars:[92,120,335,42],arms:[95,133,342],clouds:["rgba(144,204,48,.24)","rgba(87,160,71,.21)","rgba(191,60,106,.2)","rgba(244,255,183,.22)"],center:["rgba(249,255,222,.74)","rgba(197,255,89,.4)","rgba(164,222,57,.19)","rgba(42,76,27,0)"],disc:[42,54,28,95,112,328,345],dust:[87,42],bursts:[[95,130,340],[72,112,330],[42,115,305],[125,350,50],[100,145,352],[82,126,332]]}
-};
-var c=$("#gStars"),x=c.getContext("2d"),fc=$("#gFx"),fz=fc.getContext("2d"),W=0,H=0,parts=[],running=false,seed=1,rt=0,reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,hs=galaxyThemes.default.bursts;
-function rnd(){seed=(seed+0x6D2B79F5)|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
-function gauss(){return(rnd()+rnd()+rnd()+rnd()-2)/2}
-function paint(){
-  var d=Math.min(window.devicePixelRatio||1,window.innerWidth<=880?1.25:2),i,k,t,a,r,hh,palette=galaxyThemes[root.dataset.theme]||galaxyThemes.default;hs=palette.bursts;
-  W=window.innerWidth;H=window.innerHeight;if(!W||!H)return;
-  c.width=fc.width=Math.round(W*d);c.height=fc.height=Math.round(H*d);
-  x.setTransform(d,0,0,d,0,0);fz.setTransform(d,0,0,d,0,0);seed=20261129;
-  for(i=0,k=Math.min(700,Math.round(W*H/2600));i<k;i++){x.fillStyle="hsla("+palette.stars[i%4]+",80%,88%,"+(.16+rnd()*.6)+")";x.beginPath();x.arc(rnd()*W,rnd()*H,rnd()*1.05+.2,0,6.283);x.fill()}
-  var R=Math.max(W,H)*1,g,armIndex,armHue,armStep,armAngle,armRadius,clouds=[[-.38,-.12,.43,palette.clouds[0]],[.32,.18,.48,palette.clouds[1]],[.08,-.16,.38,palette.clouds[2]],[0,0,.45,palette.clouds[3]]];
-  x.save();x.globalCompositeOperation="lighter";x.translate(W*.59,H*.46);x.rotate(-.5);x.scale(1,.61);
-  for(i=0;i<clouds.length;i++){var cloud=clouds[i],cx=cloud[0]*R,cy=cloud[1]*R,cr=cloud[2]*R;g=x.createRadialGradient(cx,cy,0,cx,cy,cr);g.addColorStop(0,cloud[3]);g.addColorStop(1,"rgba(20,20,55,0)");x.fillStyle=g;x.beginPath();x.arc(cx,cy,cr,0,6.283);x.fill()}
-  g=x.createRadialGradient(0,0,0,0,0,R*.37);g.addColorStop(0,palette.center[0]);g.addColorStop(.08,palette.center[1]);g.addColorStop(.35,palette.center[2]);g.addColorStop(1,palette.center[3]);
-  x.fillStyle=g;x.beginPath();x.arc(0,0,R*.37,0,6.283);x.fill();
-  x.lineCap="round";
-  for(armIndex=0;armIndex<3;armIndex++){
-    armHue=palette.arms[armIndex];x.beginPath();
-    for(k=0;k<=120;k++){
-      armStep=k/120;armAngle=armIndex*6.283/3+armStep*6.2+Math.sin(armStep*15+armIndex)*.04;armRadius=R*armStep;
-      if(k===0)x.moveTo(Math.cos(armAngle)*armRadius,Math.sin(armAngle)*armRadius);else x.lineTo(Math.cos(armAngle)*armRadius,Math.sin(armAngle)*armRadius)
-    }
-    x.strokeStyle="hsla("+armHue+",90%,65%,.075)";x.lineWidth=R*.115;x.stroke();
-    x.strokeStyle="hsla("+armHue+",100%,72%,.11)";x.lineWidth=R*.06;x.stroke();
-    x.strokeStyle="hsla("+armHue+",100%,82%,.14)";x.lineWidth=R*.022;x.stroke()
-  }
-  for(i=0;i<26000;i++){
-    t=Math.pow(rnd(),.76);a=(i%3)*6.283/3+t*6.2+gauss()*(.43-t*.22);r=R*t;
-    var temp=rnd();hh=t<.22?(temp<.7?palette.disc[0]:palette.disc[1]):temp<.18?palette.disc[2]:temp<.4?palette.disc[3]:temp<.65?palette.disc[4]:temp<.88?palette.disc[5]:palette.disc[6];
-    if(rnd()<.035)hh=24+rnd()*42;
-    x.fillStyle="hsla("+hh+",82%,"+(66+rnd()*24)+"%,"+(.2+rnd()*.65)*(1-t*.28)+")";
-    x.beginPath();x.arc(Math.cos(a)*r+gauss()*R*.035,Math.sin(a)*r+gauss()*R*.035,rnd()*1.5+.2,0,6.283);x.fill()}
-  x.globalCompositeOperation="source-atop";x.lineCap="round";
-  for(armIndex=0;armIndex<3;armIndex++){
-    x.strokeStyle="rgba(5,13,19,.22)";x.lineWidth=R*.016;x.beginPath();
-    for(k=12;k<=108;k++){
-      armStep=k/120;armAngle=armIndex*6.283/3+armStep*6.2+.09+Math.sin(armStep*13+armIndex)*.045;armRadius=R*armStep*.86;
-      if(k===12)x.moveTo(Math.cos(armAngle)*armRadius,Math.sin(armAngle)*armRadius);else x.lineTo(Math.cos(armAngle)*armRadius,Math.sin(armAngle)*armRadius)
-    }
-    x.stroke()
-  }
-  x.globalCompositeOperation="lighter";
-  for(i=0;i<2600;i++){x.fillStyle="hsla("+palette.dust[i%2]+",90%,"+(72+rnd()*20)+"%,"+(.12+rnd()*.48)+")";x.beginPath();x.arc(gauss()*R*.13,gauss()*R*.13,rnd()*1.5+.2,0,6.283);x.fill()}
-  x.restore();
-  for(i=0;i<18;i++){var sx=rnd()*W,sy=rnd()*H,sz=2+rnd()*3;x.strokeStyle="rgba(210,239,229,"+(.2+rnd()*.35)+")";x.lineWidth=.7;x.beginPath();x.moveTo(sx-sz,sy);x.lineTo(sx+sz,sy);x.moveTo(sx,sy-sz);x.lineTo(sx,sy+sz);x.stroke()}
-}
-function explode(px,py,sc){
-  sc=sc||1;var i,a,sp,lots=parts.length>1200,palette=hs[Math.floor(Math.random()*hs.length)];
-  parts.push({k:"flash",x:px,y:py,l:0,m:18,r:90*sc,h:palette[0],h2:palette[1],h3:palette[2]});
-  parts.push({k:"ring",x:px,y:py,l:0,m:38,r:175*sc,rot:Math.random()*6.283,h:palette[0],h2:palette[1],h3:palette[2]});
-  if(!lots)for(i=0;i<36;i++){a=Math.random()*6.283;sp=(Math.random()*5+3)*sc;parts.push({k:"spark",x:px,y:py,ox:px,oy:py,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:0,m:24+Math.random()*22,w:Math.random()*1.4+.7,h:palette[i%3]})}
-  if(!lots)for(i=0;i<12;i++){a=Math.random()*6.283;sp=(Math.random()*4+2)*sc;parts.push({k:"shard",x:px,y:py,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:0,m:30+Math.random()*20,s:(Math.random()*3+2)*sc,rot:a,vr:(Math.random()-.5)*.12,h:palette[(i+1)%3]})}
-  if(!running){running=true;requestAnimationFrame(burst)}
-}
-function burst(){
-  fz.clearRect(0,0,W,H);
-  parts=parts.filter(function(p){
-    p.l++;if(p.l>p.m)return false;
-    if(p.k=="spark"||p.k=="shard"){p.ox=p.x;p.oy=p.y;p.x+=p.vx;p.y+=p.vy;p.vx*=.94;p.vy*=.94;if(p.k=="shard")p.rot+=p.vr}
-    return true});
-  var i,j,p,t,k,g,r,e,a;
-  fz.globalCompositeOperation="lighter";
-  for(i=0;i<parts.length;i++){p=parts[i];t=p.l/p.m;k=1-t;
-    if(p.k=="flash"){r=p.r*(.5+t*.5);g=fz.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,"rgba(255,250,245,"+k*k*.88+")");g.addColorStop(.2,"hsla("+p.h+",100%,72%,"+k*k*.62+")");g.addColorStop(.55,"hsla("+p.h2+",100%,66%,"+k*k*.3+")");g.addColorStop(.8,"hsla("+p.h3+",100%,60%,"+k*k*.14+")");g.addColorStop(1,"hsla("+p.h+",100%,55%,0)");fz.fillStyle=g;fz.beginPath();fz.arc(p.x,p.y,r,0,6.283);fz.fill()}
-    else if(p.k=="ring"){e=1-Math.pow(1-t,3);r=p.r*e;fz.lineCap="butt";fz.strokeStyle="hsla("+p.h+",100%,72%,"+k*.72+")";fz.lineWidth=1+k*2;fz.beginPath();fz.arc(p.x,p.y,r*.72,0,6.283);fz.stroke();
-      fz.lineWidth=1+k*2;for(j=0;j<6;j++){a=p.rot+j*6.283/6+t*.35;fz.strokeStyle="hsla("+(j%2?p.h2:p.h3)+",100%,75%,"+k*.82+")";fz.beginPath();fz.arc(p.x,p.y,r,a,a+.55);fz.stroke()}}
-    else if(p.k=="spark"){fz.strokeStyle="hsla("+p.h+",100%,"+(78+t*10)+"%,"+k+")";fz.lineWidth=p.w*(.4+k);fz.lineCap="round";fz.beginPath();fz.moveTo(p.ox-(p.x-p.ox)*2,p.oy-(p.y-p.oy)*2);fz.lineTo(p.x,p.y);fz.stroke()}
-    else if(p.k=="shard"){fz.save();fz.translate(p.x,p.y);fz.rotate(p.rot);fz.fillStyle="hsla("+p.h+",100%,80%,"+k*.85+")";fz.beginPath();fz.moveTo(p.s*2,0);fz.lineTo(0,p.s*.55);fz.lineTo(-p.s,0);fz.lineTo(0,-p.s*.55);fz.closePath();fz.fill();fz.restore()}}
-  fz.globalCompositeOperation="source-over";
-  if(parts.length)requestAnimationFrame(burst);else{running=false;fz.clearRect(0,0,W,H)}
-}
-root.addEventListener("click",function(e){if(reduce||root.dataset.fleetOff==="true"||e.target.closest("input,textarea,select,dialog,form"))return;explode(e.clientX,e.clientY,1)});
-try{var savedTheme=localStorage.getItem("gll-theme");if(galaxyThemes[savedTheme]){root.dataset.theme=savedTheme;$("#gThemePicker").value=savedTheme}}catch{}
-$("#gThemePicker").addEventListener("change",function(){if(!galaxyThemes[this.value])return;root.dataset.theme=this.value;try{localStorage.setItem("gll-theme",this.value)}catch{}paint()});
-window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(paint,150)});
-paint();
 })();
 </script>
-
 <script id="gFleetScript">
-(function(){
-const root=document.getElementById("gll"),canvas=document.getElementById("gFleetSky"),toggle=document.getElementById("gFleetMode");
-if(!root||!canvas||!toggle)return;
-const ctx=canvas.getContext("2d");if(!ctx){toggle.hidden=true;return;}
-const motion=matchMedia("(prefers-reduced-motion: reduce)");
-const mobileFX=matchMedia("(max-width: 880px)");
-let enabled=!motion.matches&&!mobileFX.matches;try{const saved=localStorage.getItem("gFleetFX");if(saved==="off")enabled=false;else if(saved==="on"&&!motion.matches)enabled=true;}catch{}
-let W=0,H=0,ships=[],bolts=[],last=0,nextShot=0,raf=0;
-const palettes={default:["#a6ddff","#ff85cf","#c3a1ff"],spaceship:["#8ef4de","#ffcf83","#8cb9ff"],nebula:["#bc9aff","#fe9fdf","#97c9ff"],ion:["#78edff","#b3d9ff","#a9ffd2"],lazers:["#d2ff68","#ff739a","#c0ffa0"]};
-const colors=()=>palettes[root.dataset.theme]||palettes.default;
-function resize(){
- const d=Math.min(devicePixelRatio||1,mobileFX.matches?1:1.5);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);
- const count=mobileFX.matches?6:18;
- ships=Array.from({length:count},(_,i)=>{const group=Math.floor(i/(count/3)),direction=group===1?-1:1;return {i,group,direction,x:(i*.173%1)*W,y:H*(.12+(.137*i% .76)),size:group===2?18+(i%3)*3:12+(i%3)*3,speed:(group===2?24:40)+(i%5)*9,phase:i*1.7};});
- bolts=[];if(!enabled)ctx.clearRect(0,0,W,H);
-}
-function line(x1,y1,x2,y2,color,width,alpha){ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
-function craft(p,t){
- const y=p.y+Math.sin(t*.0013+p.phase)*19, color=colors()[p.group];
- ctx.save();ctx.translate(p.x,y);ctx.scale(p.direction*p.size/20,p.size/20);
- const flame=14+Math.sin(t*.015+p.phase)*4;
- ctx.globalAlpha=.36;const jet=ctx.createLinearGradient(-flame-13,0,-10,0);jet.addColorStop(0,"transparent");jet.addColorStop(1,color);ctx.fillStyle=jet;ctx.beginPath();ctx.moveTo(-12,-3);ctx.lineTo(-flame-15,0);ctx.lineTo(-12,3);ctx.fill();
- ctx.globalAlpha=.88;ctx.fillStyle="#9fb4d2";ctx.strokeStyle=color;ctx.lineWidth=.8;ctx.beginPath();
- if(p.group===2){ctx.moveTo(23,0);ctx.lineTo(7,-5);ctx.lineTo(-5,-12);ctx.lineTo(-17,-10);ctx.lineTo(-10,0);ctx.lineTo(-17,10);ctx.lineTo(-5,12);ctx.lineTo(7,5);}
- else {ctx.moveTo(20,0);ctx.lineTo(2,-4);ctx.lineTo(-10,-13);ctx.lineTo(-7,-4);ctx.lineTo(-16,-2);ctx.lineTo(-16,2);ctx.lineTo(-7,4);ctx.lineTo(-10,13);ctx.lineTo(2,4);}
- ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#27334f";ctx.beginPath();ctx.ellipse(5,0,5,2.6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.fillRect(-15,-2,5,4);ctx.restore();ctx.globalAlpha=1;return y;
-}
-function fire(p,t){
- const y=p.y+Math.sin(t*.0013+p.phase)*19;
- const v=p.direction*(370+p.group*65);bolts.push({x:p.x+p.direction*p.size,y:y-3,v,vy:(p.i%3-1)*18,age:0,color:colors()[p.group]});
- if(bolts.length<68)bolts.push({x:p.x+p.direction*p.size,y:y+3,v,vy:(p.i%3-1)*18,age:0,color:colors()[p.group]});
-}
-function frame(t){
- raf=0;if(!enabled||document.hidden)return;raf=requestAnimationFrame(frame);
- if(t-last<30)return;const dt=Math.min(.06,(t-last)/1000||.033);last=t;
- ctx.clearRect(0,0,W,H);ctx.lineCap="round";
- for(const p of ships){p.x+=p.direction*p.speed*dt;if(p.x>W+90)p.x=-90;if(p.x<-90)p.x=W+90;}
- if(t>=nextShot&&ships.length){const p=ships[Math.floor(Math.random()*ships.length)];fire(p,t);nextShot=t+(root.dataset.theme==="lazers"?180:350)+Math.random()*200;}
- for(const b of bolts){b.x+=b.v*dt;b.y+=b.vy*dt;b.age+=dt;const a=Math.max(0,1-b.age/1.7),tail=Math.sign(b.v)*(48+Math.abs(b.v)*.08);line(b.x-tail,b.y-b.vy*.12,b.x,b.y,b.color,7,a*.10);line(b.x-tail,b.y-b.vy*.12,b.x,b.y,b.color,2.5,a*.65);line(b.x-tail*.65,b.y,b.x,b.y,"#f5faff",.9,a*.85);}
- bolts=bolts.filter(b=>b.age<1.7&&b.x>-160&&b.x<W+160).slice(-70);
- for(const p of ships)craft(p,t);
-}
-function apply(){
- root.dataset.fleetOff=String(!enabled);toggle.setAttribute("aria-pressed",String(enabled));toggle.textContent=enabled?"Fleet FX: on":"Fleet FX: off";
- if(raf){cancelAnimationFrame(raf);raf=0;}ctx.clearRect(0,0,W,H);last=0;if(enabled&&!document.hidden)raf=requestAnimationFrame(frame);
-}
-toggle.addEventListener("click",()=>{enabled=!enabled;try{localStorage.setItem("gFleetFX",enabled?"on":"off");}catch{}apply();});
-motion.addEventListener?.("change",e=>{if(e.matches){enabled=false;apply();}});
-document.addEventListener("visibilitychange",apply);let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resize();apply();},150);});resize();apply();
+(() => {
+  const root=document.getElementById('gll'), picker=document.getElementById('gThemePicker');
+  const toggle=document.getElementById('gFleetMode'), sky=document.getElementById('gFleetSky');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)'), small=matchMedia('(max-width: 880px)');
+  function read(key){try{return localStorage.getItem(key)}catch{return null}}
+  function save(key,value){try{localStorage.setItem(key,value)}catch{}}
+  const theme=read('gll-theme');
+  if(Array.from(picker.options).some(option=>option.value===theme))picker.value=theme;
+  root.dataset.theme=picker.value;
+  picker.addEventListener('change',()=>{
+    root.dataset.theme=picker.value;
+    save('gll-theme',picker.value);
+  });
+
+  // One low-resolution surface for distant squadrons. The skyline and stars stay static.
+  const boss=document.querySelector('.battle .boss');
+  let hit;
+  boss.addEventListener('click',()=>{
+    if(!enabled||!boss.animate)return;
+    hit?.cancel();
+    hit=boss.animate([
+      {transform:'scale(1)'},
+      {transform:'scale(.86) rotate(7deg)',filter:'brightness(1.5)'},
+      {transform:'scale(1.06) rotate(-3deg)'},
+      {transform:'scale(1)'}
+    ],{duration:435,easing:'steps(9)'});
+  });
+  const ctx=sky.getContext('2d'), ship=document.querySelector('.pilot img');
+  const colors={default:['#88f0ff','#ff8e67','#cbb5ff'],spaceship:['#72ffd9','#ffdc96','#b7e7ff'],
+    ion:['#7ff7ff','#9dbbff','#f4ffff'],nebula:['#dc98ff','#ff9aca','#aec0ff'],lazers:['#daff66','#ff498a','#a7ffce']};
+  let frame=0,previous=0,w=0,h=0,time=0,resizeTimer;
+  let preference=read('gFleetFX'), enabled=false;
+  function resize(){
+    w=sky.width=Math.ceil(innerWidth/2);
+    h=sky.height=Math.ceil(innerHeight/2);
+    if(ctx)ctx.imageSmoothingEnabled=false;
+  }
+  function animate(now){
+    frame=requestAnimationFrame(animate);
+    if(now-previous<48)return;
+    time+=Math.min(80,now-previous)*.001;
+    previous=now;
+    ctx.clearRect(0,0,w,h);
+    if(!ship.complete||!ship.naturalWidth)return;
+    const palette=colors[root.dataset.theme], squad=small.matches?2:6;
+    for(let group=0;group<3;group++){
+      ctx.save();
+      if(group===1){ctx.translate(w,0);ctx.scale(-1,1)}
+      for(let i=0;i<squad;i++){
+        const speed=14+group*5+(i%3)*2, scale=group===2?2:1;
+        const x=Math.floor((time*speed+(w+144)*(i/squad+group*.223))%(w+144))-72;
+        const y=Math.floor(h*(.12+((i*31+group*23+9)%80)/100)+5*Math.sin(time+i*7+group));
+        ctx.globalAlpha=.65;
+        ctx.fillStyle=palette[group];
+        ctx.fillRect(x-7*scale,y,7*scale,scale);
+        ctx.drawImage(ship,x-scale,y-3*scale,12*scale,6*scale);
+        const bolt=(time*96+i*29+group*47)%160;
+        if(bolt<75){ctx.fillRect(x+11*scale+Math.floor(bolt),y,5+scale,1)}
+      }
+      ctx.restore();
+    }
+  }
+  function apply(){
+    cancelAnimationFrame(frame);
+    enabled=!motion.matches&&(preference==='on'||(preference!=='off'&&!small.matches));
+    root.dataset.fleetOff=String(!enabled);
+    toggle.setAttribute('aria-pressed',String(enabled));
+    toggle.textContent=enabled?'FX on':'FX off';
+    toggle.disabled=motion.matches;
+    boss.disabled=!enabled;
+    if(!enabled)hit?.cancel();
+    toggle.title=motion.matches?'Reduced motion is on in your system settings':'Toggle animated ships and laser effects';
+    if(!ctx)return;
+    if(!enabled||document.hidden){sky.width=sky.height=1;return}
+    resize();
+    frame=requestAnimationFrame(animate);
+  }
+  toggle.addEventListener('click',()=>{preference=enabled?'off':'on';save('gFleetFX',preference);apply()});
+  motion.addEventListener('change',apply);
+  small.addEventListener('change',apply);
+  document.addEventListener('visibilitychange',apply);
+  window.addEventListener('resize',()=>{
+    clearTimeout(resizeTimer);
+    if(enabled)resizeTimer=setTimeout(()=>{if(enabled&&!document.hidden)resize()},150);
+  });
+  apply();
+
+  // Small pixel sparks at the interaction point.
+  root.addEventListener('click',e=>{
+    if(!enabled||!e.detail||!Element.prototype.animate||e.target.closest('input,select,dialog,form,textarea'))return;
+    for(let i=0;i<8;i++){
+      const star=document.createElement('i'), angle=i*Math.PI/4;
+      star.className='hit-spark';
+      star.setAttribute('aria-hidden','true');
+      star.style.cssText='left:'+e.clientX+'px;top:'+e.clientY+'px;background:'+colors[root.dataset.theme][i%3];
+      root.appendChild(star);
+      const x=Math.round(28*Math.cos(angle)),y=Math.round(28*Math.sin(angle));
+      const animation=star.animate([{transform:'translate(0,0)'},{transform:'translate('+x+'px,'+y+'px)',opacity:0}],{duration:325,easing:'steps(8)'});
+      animation.onfinish=animation.oncancel=()=>star.remove();
+    }
+  });
 })();
 </script>
 <script id="gOperationsScript">

@@ -1,44 +1,15 @@
-/* Archive layout and navigation */
-#gll[data-theme=default] {
-  --surface-card:rgba(21,18,45,.97);--surface-raised:#201c40;--surface-soft:#100f26;
-  --surface-header:#0d0c20f7;--ink:#f8f7ff;--mute:#bcbad8;--line:#a59de138;
-  --acc:#bb9bff;--g2:#6ceaff;--gold:#ffcf74;
-}
-#gll{--pad:clamp(16px,3vw,42px);--orbit-type:Oxanium,system-ui,sans-serif}
-#gll .top{padding:10px max(var(--pad),calc((100% - 1440px)/2 + var(--pad)));gap:10px;align-items:center}
-#gll .top .ttl{width:auto;font:italic 800 24px/1 var(--orbit-type);letter-spacing:-1px;gap:6px;color:var(--ink);margin:0 12px 0 0;background:none}
-#gll .top .ttl::before,#gll .top .theme-control span{display:none}
-#gll .mobile-tab-strip{display:flex;gap:3px;align-items:center;margin-right:auto}
-#gll .mobile-tab-strip button{border-color:transparent;background:transparent;color:var(--mute);font-size:13px;letter-spacing:0;padding:10px;border-radius:8px}
-#gll .mobile-tab-strip button[aria-pressed=true]{box-shadow:inset 0 -2px var(--acc);background:var(--hover);color:var(--ink)}
-#gll .top .theme-control,#gll .top #gFleetMode,#gll .top #gAuthOpen,#gll .top #gBackToTop{border-radius:8px;letter-spacing:0;padding:0 10px;min-height:36px;font-size:12px;margin:0}
-#gll .top .theme-control{background:var(--surface-soft);padding:0 2px}
-#gll .top .theme-control select{min-width:90px;font-size:12px;letter-spacing:0}
-#gll .top #gAuthOpen{background:var(--acc);color:#110f22;max-width:140px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-#gll .flight{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(200px,17vw,260px);margin:0 auto;width:100%;max-width:1440px;padding:28px var(--pad);border-bottom:1px solid var(--line)}
-#gll .flight::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(92deg,var(--surface-soft) 0%,transparent 95%),radial-gradient(#cfcfff 1px,transparent 1.5px) 10px 0/83px 79px}
-#gll .flight::after{content:"";position:absolute;inset:0;z-index:-1;background:url(/orbit.svg?v=1) right center / auto 101% no-repeat;pointer-events:none}
-#gll .flight-copy{position:relative}
-#gll .orbit-kicker,#gll #gDetail .detail-label{color:var(--g2);font:700 12px/1.4 var(--orbit-type);letter-spacing:2px;text-transform:uppercase;margin:0}
-#gll .orbit-kicker span:first-child{padding:0 6px;color:var(--acc)}
-#gll .flight h1{color:var(--ink);margin:12px 0 22px;letter-spacing:-.05em;font:800 clamp(38px,4.6vw,67px)/1.08 var(--orbit-type);transform:skewX(-8deg);width:fit-content}
-#gll .flight h1 em{font-style:normal;background:linear-gradient(105deg,#f0aeff 5%,var(--acc) 44%,var(--g2));background-clip:text;-webkit-background-clip:text;color:transparent}
 #gll .flight-buttons,#gll .orbit-title,#gll .orbit-info,#gll .orbit-tools,#gll .orbit-divisions{display:flex;align-items:center;gap:9px}
 #gll .flight-buttons button,#gll #orbitCompareDetail,#gll #orbitFilters,#gll #gDetail .g-progress-button{
  display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--surface-card);min-height:42px;
- padding:9px 15px;font:700 13px var(--orbit-type);letter-spacing:0;border-radius:9px;white-space:nowrap
+ padding:9px 15px;font:700 13px var(--orbit-type);letter-spacing:0;border-radius:5px;white-space:nowrap
 }
-#gll #orbitRandom{background:linear-gradient(105deg,var(--acc),var(--g2));color:#100b24;box-shadow:0 4px 20px #8e64ff32}
-#gll .flight-buttons button:hover:not(:disabled){border-color:var(--ink)}
 #gll #orbitCount{font-variant-numeric:tabular-nums;color:var(--acc)}
 #gll #orbitSaved[aria-pressed=true],#gll #orbitFilters[aria-expanded=true]{border-color:var(--acc);background:var(--surface-raised);color:var(--acc);box-shadow:none}
-#gll .flight-buttons button:disabled{opacity:.55;cursor:default}
 #gll.is-gacha .flight,#gll:not(.is-gacha) .ticker{display:none}
-#gll #gGrid:not(.one){max-width:1440px;padding-top:24px}
 #gll [data-v=list]{min-width:0}
 #gll .orbit-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px}
 #gll .orbit-search,#gll #orbitSort,#gll #orbitPanel select,#gll #orbitPanel input,#gll #orbitDialog input[type=search]{
- display:flex;align-items:center;gap:8px;background:var(--surface-soft);border-radius:9px;border:1px solid var(--line);
+ display:flex;align-items:center;gap:8px;background:var(--surface-soft);border-radius:5px;border:1px solid var(--line);
  padding:0 11px;min-height:44px;color:var(--ink);font:600 13px var(--orbit-type);min-width:0;width:100%;color-scheme:dark
 }
 #gll .orbit-search:focus-within{border-color:var(--acc)}
@@ -48,21 +19,8 @@
 #gll .orbit-search kbd{padding:3px 7px;color:var(--mute);border:1px solid var(--line);border-radius:4px}
 #gll #orbitPanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.72fr) minmax(0,.72fr);gap:8px}
 #gll #orbitPanel label{min-width:0}
-#gll .orbit-divisions{margin:14px 0 0;gap:6px;flex-wrap:wrap}
-#gll .orbit-divisions button{min-height:36px;flex:1 1 auto;white-space:nowrap;letter-spacing:0;font:600 12px var(--orbit-type);background:var(--surface-card);border-radius:8px;padding:7px 8px}
-#gll .orbit-divisions button span{color:var(--mute);font-size:11px;margin-left:3px}
-#gll .orbit-divisions button[aria-pressed=true]{background:var(--acc);color:#100b24;box-shadow:none}
-#gll .orbit-divisions button[aria-pressed=true] span{color:inherit}
-#gll .orbit-info{justify-content:space-between;padding:6px 0;color:var(--mute);font:600 12px var(--orbit-type)}
-#gll #gResetFilters{border:0;letter-spacing:0;padding:7px 0 7px 10px;color:var(--acc);white-space:nowrap;font-weight:700}
-#gll #gRows .level-entry{position:relative;display:flex;align-items:center;gap:0;margin:0 0 9px;border:1px solid var(--line);border-radius:13px;background:var(--surface-card)}
-#gll #gRows .level-entry:has([aria-current=true]){border-color:var(--acc);background:linear-gradient(105deg,color-mix(in srgb,var(--acc) 18%,var(--surface-raised)),var(--surface-soft));box-shadow:inset 3px 0 var(--acc)}
-#gll #gRows .level-entry:hover{border-color:var(--acc)}
 #gll #gRows .row{grid-template-columns:58px 116px minmax(0,1fr) auto;gap:14px;flex:1 1 0;min-width:0;border:0;box-shadow:none;background:none;padding:11px 12px 11px 6px;transform:none;text-align:left}
 #gll #gRows .rank{font:800 17px var(--orbit-type);letter-spacing:-.6px;text-shadow:none}
-#gll #gRows [data-rank="1"]{color:var(--gold)}
-#gll #gRows [data-rank="2"]{color:#e3e7ff}
-#gll #gRows [data-rank="3"]{color:#ffa384}
 #gll #gRows .thumb,#gll #gDetail .thumb,#gll #orbitDialog .thumb{height:auto;aspect-ratio:16/9;border-radius:8px;width:100%;margin:0}
 #gll #gRows .thumb img,#gll #gDetail .thumb img,#gll #orbitDialog .thumb img{position:absolute;inset:0}
 #gll #gRows .thumb-fallback small{display:none}
@@ -107,53 +65,24 @@
 #gll #orbitScore strong{padding:10px 0;font-size:20px;color:var(--g2)}
 #gll #orbitScore div:first-child strong{color:var(--acc)}
 @media(max-width:1220px){
- #gll .top .mobile-tab-strip{order:9;flex:0 0 100%;overflow-x:auto;scrollbar-width:thin;padding:0}
- #gll .top .mobile-tab-strip button{flex:1 0 auto}
- #gll .top .ttl{margin-right:auto}
- #gll .flight::after{background-size:61% auto}
  #gll #gRows .row{grid-template-columns:46px 90px minmax(0,1fr) auto;gap:8px}
  #gll #gRows h3{font-size:16px}
  #gll #gRows .orbit-text small,#gll #gRows .orbit-value small{font-size:12px}
- #gll .orbit-divisions button span{display:none}
 }
 @media(min-width:881px) and (max-width:1060px){
- #gll #gGrid:not(.one){grid-template-columns:minmax(0,1fr) 292px;gap:16px}
  #gll #gRows .row{grid-template-columns:42px 78px minmax(0,1fr) auto}
  #gll #orbitPanel{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:880px){
- #gll .top{gap:5px;padding:7px 12px}
- #gll .top .ttl{flex:1;gap:3px;font-size:20px}
- #gll .top .ttl svg{width:27px;height:27px}
- #gll .top .theme-control{flex:0 1 auto}
- #gll .top .theme-control select{min-width:0;width:87px;font-size:12px}
- #gll .top #gFleetMode,#gll .top #gBackToTop,#gll .top #gAuthOpen{padding:0 7px;font-size:11px}
- #gll .top #gAuthOpen{max-width:96px}
- #gll .top .mobile-tab-strip button{min-height:40px;font-size:12px}
- #gll .flight{min-height:176px;padding:20px 14px}
- #gll .flight h1{font-size:5.1vw}
- #gll .orbit-kicker{font-size:10px;letter-spacing:1px}
- #gll .flight-buttons button{font-size:12px;padding:8px;gap:5px}
  #gll #gDetail .archive-detail-head{position:sticky;top:-14px;z-index:3;background:var(--surface-raised);padding:4px 0}
  #gll #orbitPanel{grid-template-columns:repeat(3,minmax(0,1fr))}
  #gll .orbit-search #gQ,#gll #orbitDialog input[type=search]{font-size:16px}
 }
 @media(max-width:670px){
- #gll .flight-copy{width:100%}
- #gll .flight::after{background-size:auto 155px;background-position:right -64px top -8px;mask-image:linear-gradient(90deg,transparent 19%,#000 67%)}
- #gll .flight h1{font-size:clamp(28px,7vw,39px);margin:8px 0 14px;line-height:1;max-width:53%;text-shadow:0 2px 7px #09092077}
- #gll .flight h1 em{display:block;white-space:nowrap}
- #gll .flight-buttons{gap:5px}
- #gll .flight-buttons button{flex:1;padding:6px 4px;gap:4px;font-size:11px}
- #gll .flight-buttons svg{width:15px}
- #gll .orbit-kicker{font-size:9px;letter-spacing:.6px}
  #gll .orbit-bar{grid-template-columns:minmax(0,1fr) auto;gap:6px}
  #gll .orbit-search{grid-column:1/-1}
  #gll .orbit-search kbd{display:none}
  #gll #orbitSort,#gll #orbitFilters{min-height:40px;font-size:13px}
- #gll .orbit-divisions{gap:3px;margin-top:8px}
- #gll .orbit-divisions button{font-size:11px;padding:7px 3px}
- #gll .orbit-info{padding:0;font-size:11px}
  #gll #orbitPanel{grid-template-columns:repeat(2,minmax(0,1fr))}
  #gll #gRows .row{grid-template-columns:38px 68px minmax(0,1fr);gap:2px 7px;padding:9px 3px}
  #gll #gRows .orbit-value{grid-area:2 / 3;font-size:12px;max-width:none;text-align:left}
@@ -168,20 +97,13 @@
  #gll .orbit-pair,#gll .orbit-cells,#gll #orbitScore{gap:9px}
 }
 @media(max-width:490px){
- #gll .flight::after{background-size:auto 122px;background-position:right -76px top 4px}
- #gll .top #gBackToTop{position:fixed;bottom:12px;right:12px;background:var(--surface-soft);z-index:4}
- #gll .top .theme-control select{width:78px;font-size:11px}
- #gll .top #gAuthOpen{max-width:66px}
  #gll .orbit-tools:has(.orbit-jump){display:grid;grid-template-columns:34px 34px}
  #gll .orbit-tools .orbit-jump{grid-column:1/-1;width:100%;min-height:34px}
 }
 @media(max-width:375px){
- #gll .top .ttl svg,#gll .flight-buttons svg{display:none}
- #gll .orbit-divisions button{font-size:10px}
  #gll #gRows .row{grid-template-columns:34px 48px minmax(0,1fr);gap:2px 4px}
  #gll .orbit-tools button{width:30px}
  #gll .orbit-tools{padding:0}
- #gll .flight::after{background-position:right -99px top 0}
 }
 #gll #orbitScore{margin-bottom:14px}
 #gll #orbitScore strong{display:block;padding:0}
@@ -190,25 +112,320 @@
 #gll #gRows .row .thumb-fallback{overflow-wrap:anywhere}
 @media(max-width:880px){
  #gll .orbit-search #gQ{font-size:16px}
- #gll .top .theme-control{order:1}
- #gll .top #gAuthOpen{order:5}
- #gll .top #gFleetMode{order:2}
 }
 
 /* Keep the archive inside the document width, including with classic scrollbars. */
 body > #gll{width:100%;max-width:100%;margin-left:0}
-#gll .top button{text-transform:none}
-#gll .orbit-info{margin:7px 0;padding:0 0 0 10px;background:var(--surface-soft);border-radius:7px}
-#gll #gResetFilters{padding:8px 12px;border-radius:7px}
-#gll #gResetFilters:hover{background:var(--hover);color:var(--ink)}
 #gll #gDetail .video-link{border:1px solid var(--line);border-radius:6px;font-family:var(--orbit-type),"DejaVu Sans",sans-serif}
 #gll #gDetail .video-link:hover{border-color:var(--acc)}
 #gll .orbit-jump{font-family:system-ui,"DejaVu Sans",sans-serif}
 #gll #orbitPanel{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-card)}
 #gll #gRows .empty{padding:20px;background:var(--surface-soft);border-radius:10px;color:var(--ink)}
-@media(max-width:880px){
- #gll .orbit-info{margin:4px 0 8px}
- #gll .orbit-info #gResetFilters{min-height:36px}
- #gll .top .mobile-tab-strip{scrollbar-width:none}
+
+/* Full bleed sky. Each theme changes the scenery along with the interface. */
+#gll{
+ --frame:min(1200px,90vw);--edge:calc((100% - var(--frame)) / 2);
+ --orbit-type:Oxanium,"Trebuchet MS",system-ui,sans-serif;
+ --sky-shift:none;--control:5px;
+}
+#gll[data-theme=default]{
+ --surface-card:#111731fa;--surface-soft:#0a0f25;--surface-raised:#181e3e;--surface-bar:#111733;
+ --surface-header:#090c1e;--panel:#10162cf7;--page-background:#070b1e;
+ --acc:#ffcc65;--gold:#ffcb59;--g1:#ffac59;--g2:#7bdeff;--ink:#fcfcff;
+ --mute:#bbc4e1;--line:#394268;--hover:#ffce671a;
+}
+#gll[data-theme=ion]{--sky-shift:hue-rotate(-35deg)}
+#gll[data-theme=nebula]{--sky-shift:hue-rotate(36deg)}
+#gll[data-theme=spaceship]{--sky-shift:hue-rotate(-71deg)}
+#gll[data-theme=lazers]{--sky-shift:hue-rotate(-115deg)}
+#gll::before{
+ background:#070921 url(/arcade/night.png) center bottom/cover no-repeat;
+ filter:var(--sky-shift);image-rendering:pixelated
+}
+#gll #gFleetSky{image-rendering:pixelated;opacity:.75}
+#gll .hit-spark{position:fixed;width:4px;height:4px;pointer-events:none;z-index:20}
+#gll .top{
+ padding:0 var(--edge);gap:9px;min-height:64px;background:var(--surface-header);overflow:visible;
+ box-shadow:none;border-bottom:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none
+}
+#gll .top .theme-control span{display:none}
+#gll .top button,#gll .top .theme-control{border-radius:var(--control);text-transform:none;letter-spacing:0;white-space:nowrap;font:700 14px/1.25 var(--orbit-type)}
+#gll .top button:hover{box-shadow:none;transform:none}
+#gll .top #gBackToTop{
+ display:inline-flex;flex:none;gap:7px;margin:0 14px 0 0;padding:0;color:var(--ink);
+ background:none;width:auto;border:0;font:italic 900 24px/1 var(--orbit-type);letter-spacing:-1px
+}
+#gll .top #gBackToTop:hover{color:var(--acc)}
+#gll .top .ttl img{image-rendering:pixelated}
+#gll .top .mobile-tab-strip{display:flex;align-items:stretch;align-self:stretch;gap:clamp(12px,1.5vw,22px);margin-right:auto}
+#gll .top .mobile-tab-strip button{
+ flex:none;padding:0 1px;border:0;background:none;color:var(--mute);border-radius:0;box-shadow:none
+}
+#gll .top .mobile-tab-strip button:hover{color:var(--ink)}
+#gll .top .mobile-tab-strip button[aria-pressed=true]{box-shadow:inset 0 -3px var(--acc);color:var(--acc)}
+#gll .top .theme-control,#gll .top #gFleetMode,#gll .top #gAuthOpen{
+ margin:0;min-height:36px;padding:0 12px;background:var(--surface-card);border:1px solid var(--line);
+ color:var(--ink);font-size:13px;box-shadow:none
+}
+#gll .top .theme-control{padding:0}
+#gll .top .theme-control select{min-width:0;width:104px;letter-spacing:0;font:inherit;padding-left:12px;color:var(--ink)}
+#gll .top #gFleetMode{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-width:79px}
+#gll .top #gFleetMode::before{content:"";width:12px;height:14px;background:currentColor;clip-path:polygon(52% 0,100% 0,64% 42%,100% 42%,20% 100%,36% 58%,0 58%)}
+#gll .top #gFleetMode[aria-pressed=true]::before{background:var(--g2)}
+#gll .top #gFleetMode:disabled{opacity:.72;cursor:default}
+#gll .top #gAuthOpen{background:var(--acc);color:#121128;font-weight:800;max-width:116px;text-overflow:ellipsis;overflow:hidden;border-color:transparent}
+#gll .top :is(#gFleetMode,#gAuthOpen,.theme-control):hover{border-color:var(--acc);filter:brightness(1.12)}
+/* Sprite scene. Keep foreground lettering independent of decorative movement. */
+#gll .flight{
+ isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;min-height:clamp(255px,21.5vw,315px);
+ padding:20px var(--edge) 23px;border-bottom:2px solid #443c74;background:#0b0e24
+}
+#gll .battle{position:absolute;inset:0;pointer-events:none;z-index:-1;image-rendering:pixelated}
+#gll .battle::before{
+ content:"";position:absolute;inset:0;background:url(/arcade/dusk.png) center bottom / auto 100% no-repeat;
+ filter:var(--sky-shift)
+}
+#gll .battle .boss{position:absolute;left:calc(50% + min(8vw,108px));top:11%;width:auto;height:74%}
+#gll .battle .pilot{position:absolute;left:calc(50% - min(5vw,104px));top:53%;width:min(11vw,158px);transform:rotate(-5deg)}
+#gll .pilot img{width:100%;height:auto;display:block;position:relative;z-index:1}
+#gll .pilot::before{
+ content:"";position:absolute;top:51%;right:86%;height:15%;width:86%;
+ background:linear-gradient(90deg,transparent,#39ccff 62%,#fff6cc);clip-path:polygon(0 48%,73% 22%,73% 0,100% 0,100% 100%,70% 100%,70% 84%)
+}
+#gll .pilot::after{content:"";position:absolute;top:76%;right:102%;width:26%;height:4%;background:#7ccefc;box-shadow:-19px -13px #64bffd,28px -20px #948bea}
+#gll .battle .scout{top:27%;left:calc(50% - 8px);width:min(5.6vw,82px);transform:rotate(5deg)}
+#gll .pilot i{position:absolute;left:98%;top:55%;width:20%;height:3px;background:#fffae2;box-shadow:0 -2px #ff9142,0 2px #f96653}
+#gll .scout i{height:2px}
+#gll .flare{position:absolute;left:42%;top:32%;width:12px;height:16px;background:#fff9e5;clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%)}
+#gll .flare:nth-last-child(2){left:80%;top:68%}
+#gll .flare:last-child{left:64%;top:8%}
+@media(prefers-reduced-motion:no-preference){
+ #gll[data-fleet-off=false] .boss{animation:gdlBob 4s steps(10) infinite alternate}
+ #gll[data-fleet-off=false] .pilot{animation:gdlPilot 2.4s steps(10) infinite alternate}
+ #gll[data-fleet-off=false] .scout{animation-delay:-1.5s;animation-duration:2s}
+ #gll[data-fleet-off=false] .pilot i{animation:gdlFire 1.9s steps(18) infinite}
+ #gll[data-fleet-off=false] .scout i{animation-delay:-1s}
+ #gll[data-fleet-off=false] .flare{animation:gdlTwinkle 2.1s steps(5) infinite alternate}
+ #gll[data-fleet-off=false] .flare:last-child{animation-delay:-1.8s}
+}
+@keyframes gdlBob{from{translate:0 -3%}to{translate:0 3%}}
+@keyframes gdlPilot{from{translate:0 4%}to{translate:4% -9%}}
+@keyframes gdlFire{0%{translate:0 0;opacity:0}4%,28%{opacity:1}39%,100%{translate:390% 0;opacity:0}}
+@keyframes gdlTwinkle{from{scale:.4;opacity:.2}to{scale:1;opacity:1}}
+@media(min-width:1840px){
+ #gll .battle::before{background-repeat:repeat-x}
+}
+#gll .flight-copy{position:relative}
+#gll .orbit-kicker,#gll #gDetail .detail-label{color:var(--g2);font:700 13px/1.4 var(--orbit-type);letter-spacing:2px;text-transform:uppercase;margin:0}
+#gll .orbit-kicker{color:#e5eaff;text-shadow:0 1px 2px #040515,0 0 8px #040515;width:fit-content}
+#gll .orbit-kicker > span:first-child{padding:0 6px;color:var(--acc)}
+#gll .flight h1{margin:7px 0 15px -2%;width:min(37vw,510px);line-height:1}
+#gll .flight h1 img{display:block;width:100%;height:auto;image-rendering:pixelated}
+#gll .flight-buttons button,#gll #orbitFilters,#gll #orbitCompareDetail,#gll #gDetail .g-progress-button{
+ font-size:14px;border-radius:var(--control);padding:9px 16px;box-shadow:inset 0 -3px #08091a5e;border-color:var(--line)
+}
+#gll .flight-buttons button{background:var(--surface-raised);border-color:#757da9;box-shadow:inset 0 -3px #05081861,0 3px #060716}
+#gll #orbitRandom{background:var(--acc);color:#140f25;border-color:color-mix(in srgb,var(--acc) 50%,white);box-shadow:inset 0 -3px #59233540,0 3px #060716}
+#gll .flight-buttons button:hover:not(:disabled){border-color:#fff;filter:brightness(1.1)}
+#gll .flight-buttons button:active:not(:disabled){translate:0 2px}
+#gll.is-gacha .flight,#gll:not(.is-gacha) .ticker{display:none}
+/* Rankings */
+#gll #gGrid:not(.one){max-width:var(--frame);padding:24px 0 32px;gap:24px}
+#gll .orbit-search,#gll #orbitSort,#gll #orbitFilters{background:var(--surface-card);border-radius:var(--control);font-size:14px}
+#gll #orbitSort,#gll #orbitPanel select{
+ appearance:none;padding-right:32px;
+ background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);
+ background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat
+}
+#gll .orbit-search #gQ{font-family:system-ui,sans-serif}
+#gll .orbit-divisions{margin:10px 0 0;gap:0;background:var(--surface-card);border:1px solid var(--line);border-radius:var(--control)}
+#gll .orbit-divisions button{
+ flex:1 1 auto;min-height:40px;white-space:nowrap;letter-spacing:0;font:700 14px var(--orbit-type);color:var(--mute);
+ background:none;border-radius:0;border:0;box-shadow:none;padding:6px
+}
+#gll .orbit-divisions button:hover,#gll .orbit-divisions button:focus-visible{color:var(--ink);background:var(--surface-raised)}
+#gll .orbit-divisions button span{color:inherit;font:500 12px var(--orbit-type);margin-left:3px}
+#gll .orbit-divisions button[aria-pressed=true]{background:var(--hover);color:var(--acc);box-shadow:inset 0 -3px var(--acc)}
+#gll .orbit-info{justify-content:space-between;padding:0 2px;color:var(--mute);font:600 13px var(--orbit-type);text-shadow:0 1px 3px #000}
+#gll #gDataStatus{margin:12px 0;color:#d4dbf4}
+#gll #gResetFilters{padding:9px 0 9px 10px;color:var(--acc);white-space:nowrap;letter-spacing:0;border:0;font:700 13px var(--orbit-type);text-shadow:inherit}
+#gll #gResetFilters:hover{text-decoration:underline}
+#gll #gRows .level-entry{
+ display:flex;align-items:center;gap:0;margin:0 0 8px;position:relative;
+ border:1px solid color-mix(in srgb,var(--line) 85%,transparent);background:var(--surface-card);border-radius:6px
+}
+#gll #gRows .level-entry:has([aria-current=true]){
+ border-color:var(--acc);background:color-mix(in srgb,var(--surface-card) 93%,var(--acc));box-shadow:inset 3px 0 var(--acc)
+}
+#gll #gRows .level-entry:hover{border-color:var(--g2)}
+#gll #gRows .row::after{display:none}
+#gll #gRows .rank{color:var(--mute);font-variant-numeric:tabular-nums}
+#gll #gRows [data-rank="1"]{color:#ffd561}
+#gll #gRows [data-rank="2"]{color:#e2e9ff}
+#gll #gRows [data-rank="3"]{color:#ffa478}
+#gll #gRows :is([data-rank="1"],[data-rank="2"],[data-rank="3"])::before{
+ display:block;content:"";background:currentColor;width:18px;height:12px;margin:0 auto 4px;
+ clip-path:polygon(0 8%,33% 40%,50% 0,67% 40%,100% 8%,88% 80%,12% 80%,12% 90%,88% 90%,88% 100%,12% 100%)
+}
+#gll #gRows .thumb,#gll #gDetail .thumb,#gll #orbitDialog .thumb{border-radius:4px}
+#gll .thumb[style*="--scene"] .thumb-fallback{
+ background:#17142f url(/arcade/worlds.png) center var(--scene) / 100% 600% no-repeat;
+ image-rendering:pixelated;text-shadow:-1px -1px 1px #130c21,1px 1px 1px #130c21,0 2px 4px #050416;
+ font:800 13px/1 var(--orbit-type);text-transform:uppercase
+}
+#gll #gRows .thumb-fallback b{display:none}
+#gll #gDetail .thumb-fallback b{font-size:clamp(20px,2vw,30px);font-weight:800;letter-spacing:-1px}
+#gll #gDetail .thumb-fallback small{margin-top:10px;text-transform:none;font:600 12px var(--orbit-type)}
+#gll #gDetail{border-radius:7px;background:var(--surface-card);border:1px solid var(--line);backdrop-filter:none;scrollbar-color:var(--line) transparent}
+#gll #gDetail .detail-label{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:14px;letter-spacing:1px}
+#gll #gDetail .detail-label:before{content:"";background:url(/arcade/fighter.png) center / contain no-repeat;width:35px;height:20px;image-rendering:pixelated}
+#gll #gDetail .archive-detail-actions>*{font:600 14px var(--orbit-type);border-radius:var(--control)}
+#gll #gDetail .archive-detail-actions>*:hover,#gll #orbitCompareDetail:hover,#gll #orbitFilters:hover{border-color:var(--acc)}
+#gll #gDetail dl{font-family:system-ui,sans-serif;font-size:14px;row-gap:10px}
+#gll #gDetail dt{color:var(--mute)}
+#gll #gDetail .archive-credits{border-radius:var(--control)}
+#gll #gDetail .orbit-title h2{margin:5px 0;font:800 23px var(--orbit-type)}
+#gll .flight-buttons button:disabled{cursor:default;opacity:.6}
+#gll #galacticRankings .gr-row[aria-pressed=true]{background:var(--acc)}
+#gll .top button:focus-visible,#gll .orbit-divisions button:focus-visible{outline-offset:-3px}
+@media(max-width:1280px){
+ #gll{--frame:93vw}
+ #gll .top .mobile-tab-strip{gap:13px}
+ #gll .top #gBackToTop{margin-right:4px}
+ #gll .orbit-divisions button span{display:none}
+ #gll #gGrid:not(.one){grid-template-columns:minmax(0,1fr) minmax(298px,29vw);gap:16px}
+}
+@media(max-width:1160px){
+ #gll .top{padding:6px var(--edge) 0;gap:3px 10px}
+ #gll .top #gBackToTop{margin-right:auto}
+ #gll .top .mobile-tab-strip{order:9;flex:0 0 100%;overflow-x:auto;gap:18px;scrollbar-width:none}
  #gll .top .mobile-tab-strip::-webkit-scrollbar{display:none}
+ #gll .top .mobile-tab-strip button{min-height:40px;flex:1 0 auto}
+ #gll .flight h1{width:390px}
+ #gll .battle .pilot{left:46.5%;top:47%}
+ #gll .battle .scout{left:50%;top:21%}
+ #gll .flight-buttons button{padding:9px 12px;font-size:13px}
+}
+@media(max-width:880px){
+ #gll{--frame:calc(100% - 28px)}
+ #gll::before{background-size:auto 100%;background-position:32% bottom}
+ #gll .top .theme-control{flex:0 1 auto;order:1}
+ #gll .top #gFleetMode{order:2}
+ #gll .top #gAuthOpen{order:3}
+ #gll .top #gAuthOpen{max-width:110px}
+ #gll .top .mobile-tab-strip button{font-size:14px}
+ #gll .flight{min-height:216px;padding-block:16px 20px}
+ #gll .flight h1{width:42vw}
+ #gll .orbit-kicker{font-size:12px;letter-spacing:1px}
+ #gll .flight-buttons button{padding:8px;font-size:13px;gap:6px}
+ #gll .battle .boss{left:62%;height:66%;top:14%}
+ #gll .battle .pilot{left:46%}
+ #gll .battle::before{background-position:58% bottom}
+ #gll #gGrid:not(.one){max-width:100%;grid-template-columns:minmax(0,1fr)}
+ #gll #gDetail{border-radius:12px 12px 0 0;background:var(--surface-raised)}
+ #gll #gRows .orbit-text small{font-size:12px}
+}
+@media(max-width:670px){
+ #gll .top{gap:4px 7px}
+ #gll .top .ttl img{width:32px;height:auto}
+ #gll .top #gBackToTop{font-size:19px;gap:5px}
+ #gll .top .theme-control select{width:86px;padding-left:7px}
+ #gll .top #gFleetMode,#gll .top #gAuthOpen,#gll .top .theme-control{font-size:12px;min-height:38px}
+ #gll .top #gFleetMode,#gll .top #gAuthOpen{min-width:0;padding:0 8px;gap:4px}
+ #gll .top #gAuthOpen{max-width:74px}
+ #gll .top .mobile-tab-strip{gap:19px}
+ #gll .flight{min-height:0;padding-block:14px 16px}
+ #gll .flight-copy{width:100%}
+ #gll .flight h1{margin:7px 0 18px -1.5%;width:56vw;max-width:306px}
+ #gll .flight-buttons{gap:6px;max-width:425px}
+ #gll .flight-buttons button{flex:auto;gap:5px;min-height:40px;padding:5px 4px;font-size:13px}
+ #gll .flight-buttons button svg{width:16px}
+ #gll .orbit-kicker{font-size:11px;letter-spacing:.5px}
+ #gll .orbit-kicker > span:first-child{padding:0 2px}
+ #gll .battle::before{background-size:auto 100%;background-position:63% bottom}
+ #gll .battle .boss{width:27.5vw;max-width:147px;height:auto;left:69%;top:9%}
+ #gll .battle .pilot{left:58%;width:11vw;top:43%}
+ #gll .pilot::before{width:38%}
+ #gll .pilot::after,#gll .battle .scout{display:none}
+ #gll .flare{display:none}
+ #gll #orbitSort,#gll #orbitFilters{font-size:14px;min-height:42px}
+ #gll .orbit-divisions{margin-top:7px}
+ #gll .orbit-divisions button{padding:5px 3px;font-size:12px}
+ #gll .orbit-info,#gll #gResetFilters{font-size:12px}
+ #gll #gRows .level-entry{margin-bottom:6px}
+ #gll #gRows :is([data-rank="1"],[data-rank="2"],[data-rank="3"])::before{width:15px;height:10px}
+ #gll #gRows .orbit-text small{font-size:12px}
+ #gll #gRows .orbit-value small{font-size:12px}
+ #gll #gRows .thumb-fallback{padding:2px}
+}
+@media(max-width:400px){
+ #gll .orbit-divisions button{font-size:11px;padding-inline:1px}
+ #gll .flight-buttons button{font-size:12px}
+ #gll .top #gAuthOpen{max-width:62px}
+}
+@media(max-width:365px){
+ #gll .top{gap:3px 5px}
+ #gll .top #gBackToTop{font-size:0;gap:0}
+ #gll .flight-buttons button svg{display:none}
+ #gll .orbit-kicker{font-size:10px;letter-spacing:0}
+ #gll .orbit-divisions button{font-family:system-ui,sans-serif;font-size:10px}
+}
+/* The image stays behind the data even when the palette changes. */
+#gll .orbit-kicker::before{
+ content:"";position:absolute;z-index:-1;inset:-18px -8px auto -20px;height:60px;
+ background:radial-gradient(ellipse at 42% 47%,#0a0d26 0%,#0a0d26ba 43%,transparent 74%)
+}
+#gll .orbit-info{background:linear-gradient(90deg,#090f24eb,transparent 72%,#090f24de);padding-inline:10px;gap:4px}
+#gll .orbit-info #gDataStatus{margin:10px 0}
+#gll .flight-copy{isolation:isolate}
+#gll .orbit-kicker{position:relative}
+#gll .grid.one{width:var(--frame);padding:24px 0;max-width:1200px}
+#gll .list-heading{background:var(--surface-card);padding:17px 20px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:5px}
+#gll .list-heading h2{font-size:clamp(22px,3vw,32px)}
+#gll .list-heading .eyebrow,#gll .list-heading p{font-size:12px;letter-spacing:1.5px}
+#gll #galacticRankings .gr-tools :is(button,input,select){
+ background:var(--surface-soft);border:1px solid var(--line);font:600 14px var(--orbit-type);color:var(--ink);letter-spacing:0;min-height:42px
+}
+#gll #galacticRankings .gr-tools button[aria-pressed=true]{background:var(--acc);color:#10172d;box-shadow:none}
+#gll #galacticRankings>.note{margin:10px 0;background:#0a0f24ed;border-radius:4px;padding:7px 10px;color:#d3daf1;font:400 14px/1.45 system-ui,sans-serif}
+#gll .gr-row{background:var(--surface-card)}
+#gll .gr-row.gr-label{background:none}
+#gll .gr-row.gr-podium .gr-position{color:var(--ink)}
+#gll .gr-row.gr-podium[aria-pressed=true] .gr-position{color:inherit}
+#gll .track span{font-size:13px;letter-spacing:.4px;margin:0 18px}
+#gll .track span::before{margin-right:18px}
+#gll .track span b{color:var(--g2);margin-right:6px}
+#gll .track{animation-duration:110s}
+#gll .ticker:has(.track:empty){display:none}
+#gll .note{font-weight:500}
+#gll .battle .boss{pointer-events:auto}
+#gll[data-fleet-off=false] .battle .boss{cursor:pointer}
+#gll .flight-copy{pointer-events:none}
+#gll .flight-copy button{pointer-events:auto}
+#gll .battle .boss:disabled{pointer-events:none}
+#gll .flight .boss{border:0;padding:0;background:none;box-shadow:none;aspect-ratio:101/89}
+#gll .battle .boss img{width:100%;height:auto;display:block}
+@media(min-width:881px) and (max-width:965px){
+ #gll .flight h1{width:40vw}
+ #gll .battle .boss{height:66%;top:14%}
+ #gll .flight-buttons button{padding-inline:10px}
+}
+@media(max-width:880px){
+ #gll .grid.one{width:100%}
+ #gll .list-heading{padding:14px}
+ #gll .battle .scout{left:51%}
+ #gll .orbit-info{padding-inline:5px}
+ #gll .orbit-info #gDataStatus{margin:8px 0}
+}
+@media(max-width:670px){
+ #gll .battle::before{background-position:54% bottom}
+ #gll .orbit-kicker{font-size:clamp(10px,2.65vw,12px);letter-spacing:.5px}
+ #gll .orbit-kicker .ranked-word{display:none}
+ #gll .flight-buttons{max-width:450px}
+ #gll .orbit-bar{gap:7px}
+ #gll .orbit-search #gQ::placeholder{text-overflow:ellipsis}
+ #gll .orbit-search #gQ{width:100%;text-overflow:ellipsis}
+}
+@media(max-width:365px){
+ #gll .orbit-kicker{letter-spacing:0}
 }
