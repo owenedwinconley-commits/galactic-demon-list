@@ -126,7 +126,7 @@ body > #gll{width:100%;max-width:100%;margin-left:0}
 #gll{
  --frame:min(1200px,90vw);--edge:calc((100% - var(--frame)) / 2);
  --orbit-type:Oxanium,"Trebuchet MS",system-ui,sans-serif;
- --sky-shift:none;--control:5px;
+ --sky-shift:none;--control:5px;--pixel:2px;
 }
 #gll[data-theme=default]{
  --surface-card:#111731fa;--surface-soft:#0a0f25;--surface-raised:#181e3e;--surface-bar:#111733;
@@ -139,7 +139,13 @@ body > #gll{width:100%;max-width:100%;margin-left:0}
 #gll[data-theme=spaceship]{--sky-shift:hue-rotate(-71deg)}
 #gll[data-theme=lazers]{--sky-shift:hue-rotate(-115deg)}
 #gll::before{
- background:#070921 url(/arcade/night.png) center bottom/cover no-repeat;
+ /* All tile dimensions are exactly twice their source dimensions. */
+ background:
+   url(/arcade/city.png) left bottom/1280px 188px repeat-x,
+   url(/arcade/sun.png) left 0 top 58%/190px 424px no-repeat,
+   url(/arcade/moon.png) right 0 top 72%/180px 232px no-repeat,
+   #070921 url(/arcade/stars.png) left top/1280px 560px repeat;
+ background-position:0 round(up,100%,2px),0 round(nearest,58%,2px),round(up,100%,2px) round(nearest,72%,2px),0 0;
  filter:var(--sky-shift);image-rendering:pixelated
 }
 #gll #gFleetSky{image-rendering:pixelated;opacity:.75}
@@ -175,52 +181,103 @@ body > #gll{width:100%;max-width:100%;margin-left:0}
 #gll .top #gFleetMode:disabled{opacity:.72;cursor:default}
 #gll .top #gAuthOpen{background:var(--acc);color:#121128;font-weight:800;max-width:116px;text-overflow:ellipsis;overflow:hidden;border-color:transparent}
 #gll .top :is(#gFleetMode,#gAuthOpen,.theme-control):hover{border-color:var(--acc);filter:brightness(1.12)}
-/* Sprite scene. Keep foreground lettering independent of decorative movement. */
+/* Source widths and heights on the pictures are 2x the sprite grid.
+   Narrow views swap in native smaller drawings. No fractional scaling or rotations. */
 #gll .flight{
- isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;min-height:clamp(255px,21.5vw,315px);
- padding:20px var(--edge) 23px;border-bottom:2px solid #443c74;background:#0b0e24
+ isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;
+ padding:14px var(--edge);border-bottom:2px solid #443c74;background:#0b0e24;min-height:282px
 }
-#gll .battle{position:absolute;inset:0;pointer-events:none;z-index:-1;image-rendering:pixelated}
+#gll .battle{
+ position:absolute;inset:0;pointer-events:none;z-index:-1;image-rendering:pixelated;
+ --center:50%
+}
+@supports(left:round(down,50%,2px)){
+ #gll .battle{--center:round(down,50%,var(--pixel))}
+ #gll .flight{padding-inline:round(down,var(--edge),var(--pixel))}
+}
 #gll .battle::before{
- content:"";position:absolute;inset:0;background:url(/arcade/dusk.png) center bottom / auto 100% no-repeat;
+ content:"";position:absolute;inset:0;background:url(/arcade/dusk.png) var(--center) bottom / 2080px 280px repeat-x;
  filter:var(--sky-shift)
 }
-#gll .battle .boss{position:absolute;left:calc(50% + min(8vw,108px));top:11%;width:auto;height:74%}
-#gll .battle .pilot{position:absolute;left:calc(50% - min(5vw,104px));top:53%;width:min(11vw,158px);transform:rotate(-5deg)}
-#gll .pilot img{width:100%;height:auto;display:block;position:relative;z-index:1}
+#gll .flight picture,#gll .flight picture img{display:block;image-rendering:pixelated;max-width:none}
+#gll .flight .boss,#gll .battle .pilot{position:absolute;border:0;padding:0;background:none;box-shadow:none;line-height:0;width:max-content}
+#gll .battle .boss{left:calc(var(--center) + 96px);top:40px;pointer-events:auto;z-index:1}
+#gll .battle .boss:disabled{pointer-events:none}
+#gll[data-fleet-off=false] .battle .boss{cursor:pointer}
+#gll .battle .pilot{left:calc(var(--center) - 70px);top:144px;--jet:38px;--tail:16px;--length:90px;--shot:22px}
+#gll .battle .scout{top:74px;left:calc(var(--center) - 16px);--jet:20px;--tail:6px;--length:60px;--shot:14px}
+#gll .pilot::before,#gll .pilot::after,#gll .pilot i{content:"";position:absolute;top:var(--jet);height:var(--pixel);pointer-events:none}
 #gll .pilot::before{
- content:"";position:absolute;top:51%;right:86%;height:15%;width:86%;
- background:linear-gradient(90deg,transparent,#39ccff 62%,#fff6cc);clip-path:polygon(0 48%,73% 22%,73% 0,100% 0,100% 100%,70% 100%,70% 84%)
+ right:calc(100% - var(--tail));width:var(--length);
+ background:linear-gradient(to left,#fff8ce 20%,#5adfff 20% 60%,#3a85d6 60% 80%,#4563b8 80%);
+ box-shadow:0 -2px #39abffa1,0 2px #66d5ff91
 }
-#gll .pilot::after{content:"";position:absolute;top:76%;right:102%;width:26%;height:4%;background:#7ccefc;box-shadow:-19px -13px #64bffd,28px -20px #948bea}
-#gll .battle .scout{top:27%;left:calc(50% - 8px);width:min(5.6vw,82px);transform:rotate(5deg)}
-#gll .pilot i{position:absolute;left:98%;top:55%;width:20%;height:3px;background:#fffae2;box-shadow:0 -2px #ff9142,0 2px #f96653}
-#gll .scout i{height:2px}
-#gll .flare{position:absolute;left:42%;top:32%;width:12px;height:16px;background:#fff9e5;clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%)}
-#gll .flare:nth-last-child(2){left:80%;top:68%}
-#gll .flare:last-child{left:64%;top:8%}
+#gll .pilot::after{right:calc(100% + 12px);top:calc(var(--jet) + 8px);width:26px;background:#7ccefc;box-shadow:-18px -18px #64bffd,28px -16px #948bea}
+#gll .pilot i{left:100%;width:var(--shot);background:#fffae2;box-shadow:0 -2px #ff9142,0 2px #f96653}
+#gll .flare{position:absolute;left:calc(var(--center) - 94px);top:74px;width:2px;height:14px;background:#fff9e5}
+#gll .flare::before{content:"";position:absolute;top:6px;left:-4px;width:10px;height:2px;background:inherit}
+#gll .flare:nth-last-child(2){left:calc(var(--center) + 370px);top:194px}
+#gll .flare:last-child{left:calc(var(--center) + 224px);top:14px}
 @media(prefers-reduced-motion:no-preference){
- #gll[data-fleet-off=false] .boss{animation:gdlBob 4s steps(10) infinite alternate}
- #gll[data-fleet-off=false] .pilot{animation:gdlPilot 2.4s steps(10) infinite alternate}
+ #gll[data-fleet-off=false] .boss{animation:gdlBob 3.5s steps(var(--bob-steps,8)) infinite alternate}
+ #gll[data-fleet-off=false] .pilot{animation:gdlPilot 2.4s steps(6) infinite alternate}
  #gll[data-fleet-off=false] .scout{animation-delay:-1.5s;animation-duration:2s}
- #gll[data-fleet-off=false] .pilot i{animation:gdlFire 1.9s steps(18) infinite}
+ #gll[data-fleet-off=false] .pilot i{animation:gdlFire 1.9s steps(14) infinite}
  #gll[data-fleet-off=false] .scout i{animation-delay:-1s}
  #gll[data-fleet-off=false] .flare{animation:gdlTwinkle 2.1s steps(5) infinite alternate}
  #gll[data-fleet-off=false] .flare:last-child{animation-delay:-1.8s}
 }
-@keyframes gdlBob{from{translate:0 -3%}to{translate:0 3%}}
-@keyframes gdlPilot{from{translate:0 4%}to{translate:4% -9%}}
-@keyframes gdlFire{0%{translate:0 0;opacity:0}4%,28%{opacity:1}39%,100%{translate:390% 0;opacity:0}}
-@keyframes gdlTwinkle{from{scale:.4;opacity:.2}to{scale:1;opacity:1}}
-@media(min-width:1840px){
- #gll .battle::before{background-repeat:repeat-x}
-}
+@keyframes gdlBob{from{translate:0 calc(-1 * var(--bob,8px))}to{translate:0 var(--bob,8px)}}
+@keyframes gdlPilot{from{translate:0 6px}to{translate:0 -6px}}
+@keyframes gdlFire{0%{translate:0 0;opacity:1}36%,100%{translate:56px 0;opacity:0}}
+@keyframes gdlTwinkle{from{opacity:.15}to{opacity:1}}
 #gll .flight-copy{position:relative}
+#gll .flight h1{margin:8px 0 14px -8px;width:fit-content;line-height:1}
+@media(min-width:960px) and (max-width:1179px){
+ #gll .battle .pilot{left:calc(var(--center) - 44px);--length:40px}
+ #gll .battle .scout{left:var(--center);--length:40px}
+ #gll .battle .boss{left:calc(var(--center) + 90px)}
+}
+@media(max-width:959px){
+ #gll .flight{min-height:222px;padding-block:12px}
+ #gll .battle::before{background-image:url(/arcade/dusk110.png);background-size:1080px 220px;background-position:var(--center) bottom}
+ #gll .battle .boss{left:calc(var(--center) + 64px);top:32px}
+ #gll .battle .pilot{left:calc(var(--center) - 28px);top:110px;--jet:20px;--length:40px;--tail:6px;--shot:14px}
+ #gll .battle .scout{left:var(--center);top:52px;--jet:10px;--length:30px;--tail:2px;--shot:8px}
+ #gll .scout::after,#gll .flare{display:none}
+ #gll .pilot::after{right:100%;width:14px}
+ #gll .flight h1{margin-left:-4px}
+}
+@media(max-width:767px){
+ #gll .battle .boss{top:36px;left:calc(var(--center) + 76px)}
+ #gll .battle .pilot{left:calc(var(--center) - 8px);--length:30px}
+ #gll .battle .scout{left:calc(var(--center) + 20px)}
+}
+@media(max-width:670px){
+ #gll .battle::before{background-image:url(/arcade/dusk92.png);background-size:760px 184px;background-position:var(--center) bottom}
+ #gll .flight{min-height:186px;padding-block:8px}
+ #gll .battle .boss{left:auto;right:10px;top:8px;--bob:4px;--bob-steps:4}
+ #gll .battle .pilot{left:auto;right:158px;top:78px;--length:10px}
+ #gll .pilot::after,#gll .battle .scout{display:none}
+ #gll .flight h1{margin:4px 0 8px -6px}
+}
+@media(max-width:549px){
+ #gll .battle .pilot{--jet:10px;--tail:2px;--shot:8px}
+ #gll .pilot i{box-shadow:none}
+}
+@media(max-width:514px){
+ #gll .battle .boss{right:8px;top:18px}
+ #gll .battle .pilot{right:120px;top:84px}
+ #gll .flight h1{margin-block:6px 14px}
+}
+@media(max-width:364px){
+ #gll .battle .pilot{top:104px;right:112px}
+ #gll .flight h1{margin-bottom:26px}
+}
+
 #gll .orbit-kicker,#gll #gDetail .detail-label{color:var(--g2);font:700 13px/1.4 var(--orbit-type);letter-spacing:2px;text-transform:uppercase;margin:0}
 #gll .orbit-kicker{color:#e5eaff;text-shadow:0 1px 2px #040515,0 0 8px #040515;width:fit-content}
 #gll .orbit-kicker > span:first-child{padding:0 6px;color:var(--acc)}
-#gll .flight h1{margin:7px 0 15px -2%;width:min(37vw,510px);line-height:1}
-#gll .flight h1 img{display:block;width:100%;height:auto;image-rendering:pixelated}
 #gll .flight-buttons button,#gll #orbitFilters,#gll #orbitCompareDetail,#gll #gDetail .g-progress-button{
  font-size:14px;border-radius:var(--control);padding:9px 16px;box-shadow:inset 0 -3px #08091a5e;border-color:var(--line)
 }
@@ -265,20 +322,24 @@ body > #gll{width:100%;max-width:100%;margin-left:0}
 #gll #gRows [data-rank="3"]{color:#ffa478}
 #gll #gRows :is([data-rank="1"],[data-rank="2"],[data-rank="3"])::before{
  display:block;content:"";background:currentColor;width:18px;height:12px;margin:0 auto 4px;
- clip-path:polygon(0 8%,33% 40%,50% 0,67% 40%,100% 8%,88% 80%,12% 80%,12% 90%,88% 90%,88% 100%,12% 100%)
+ clip-path:polygon(0 2px,2px 2px,2px 4px,6px 4px,6px 2px,8px 2px,8px 0,10px 0,10px 2px,12px 2px,12px 4px,16px 4px,16px 2px,18px 2px,18px 6px,16px 6px,16px 8px,2px 8px,2px 10px,16px 10px,16px 12px,2px 12px,2px 6px,0 6px)
 }
 #gll #gRows .thumb,#gll #gDetail .thumb,#gll #orbitDialog .thumb{border-radius:4px}
 #gll .thumb[style*="--scene"] .thumb-fallback{
- background:#17142f url(/arcade/worlds.png) center var(--scene) / 100% 600% no-repeat;
+ background:#17142f url(/arcade/landscapes.png) center calc(50% + (2.5 - var(--scene)) * 512px) / 896px 3072px no-repeat;
  image-rendering:pixelated;text-shadow:-1px -1px 1px #130c21,1px 1px 1px #130c21,0 2px 4px #050416;
  font:800 13px/1 var(--orbit-type);text-transform:uppercase
+}
+#gll #gRows .thumb[style*="--scene"] .thumb-fallback{
+ background-image:url(/arcade/worlds.png);background-size:192px 648px;
+ background-position:center calc(50% + (2.5 - var(--scene)) * 108px)
 }
 #gll #gRows .thumb-fallback b{display:none}
 #gll #gDetail .thumb-fallback b{font-size:clamp(20px,2vw,30px);font-weight:800;letter-spacing:-1px}
 #gll #gDetail .thumb-fallback small{margin-top:10px;text-transform:none;font:600 12px var(--orbit-type)}
 #gll #gDetail{border-radius:7px;background:var(--surface-card);border:1px solid var(--line);backdrop-filter:none;scrollbar-color:var(--line) transparent}
 #gll #gDetail .detail-label{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:14px;letter-spacing:1px}
-#gll #gDetail .detail-label:before{content:"";background:url(/arcade/fighter.png) center / contain no-repeat;width:35px;height:20px;image-rendering:pixelated}
+#gll #gDetail .detail-label:before{content:"";background:url(/arcade/jet.png) center / 36px 20px no-repeat;width:36px;height:20px;image-rendering:pixelated}
 #gll #gDetail .archive-detail-actions>*{font:600 14px var(--orbit-type);border-radius:var(--control)}
 #gll #gDetail .archive-detail-actions>*:hover,#gll #orbitCompareDetail:hover,#gll #orbitFilters:hover{border-color:var(--acc)}
 #gll #gDetail dl{font-family:system-ui,sans-serif;font-size:14px;row-gap:10px}
@@ -301,59 +362,40 @@ body > #gll{width:100%;max-width:100%;margin-left:0}
  #gll .top .mobile-tab-strip{order:9;flex:0 0 100%;overflow-x:auto;gap:18px;scrollbar-width:none}
  #gll .top .mobile-tab-strip::-webkit-scrollbar{display:none}
  #gll .top .mobile-tab-strip button{min-height:40px;flex:1 0 auto}
- #gll .flight h1{width:390px}
- #gll .battle .pilot{left:46.5%;top:47%}
- #gll .battle .scout{left:50%;top:21%}
  #gll .flight-buttons button{padding:9px 12px;font-size:13px}
 }
 @media(max-width:880px){
  #gll{--frame:calc(100% - 28px)}
- #gll::before{background-size:auto 100%;background-position:32% bottom}
  #gll .top .theme-control{flex:0 1 auto;order:1}
  #gll .top #gFleetMode{order:2}
  #gll .top #gAuthOpen{order:3}
  #gll .top #gAuthOpen{max-width:110px}
  #gll .top .mobile-tab-strip button{font-size:14px}
- #gll .flight{min-height:216px;padding-block:16px 20px}
- #gll .flight h1{width:42vw}
  #gll .orbit-kicker{font-size:12px;letter-spacing:1px}
  #gll .flight-buttons button{padding:8px;font-size:13px;gap:6px}
- #gll .battle .boss{left:62%;height:66%;top:14%}
- #gll .battle .pilot{left:46%}
- #gll .battle::before{background-position:58% bottom}
  #gll #gGrid:not(.one){max-width:100%;grid-template-columns:minmax(0,1fr)}
  #gll #gDetail{border-radius:12px 12px 0 0;background:var(--surface-raised)}
  #gll #gRows .orbit-text small{font-size:12px}
 }
 @media(max-width:670px){
  #gll .top{gap:4px 7px}
- #gll .top .ttl img{width:32px;height:auto}
  #gll .top #gBackToTop{font-size:19px;gap:5px}
  #gll .top .theme-control select{width:86px;padding-left:7px}
  #gll .top #gFleetMode,#gll .top #gAuthOpen,#gll .top .theme-control{font-size:12px;min-height:38px}
  #gll .top #gFleetMode,#gll .top #gAuthOpen{min-width:0;padding:0 8px;gap:4px}
  #gll .top #gAuthOpen{max-width:74px}
  #gll .top .mobile-tab-strip{gap:19px}
- #gll .flight{min-height:0;padding-block:14px 16px}
  #gll .flight-copy{width:100%}
- #gll .flight h1{margin:7px 0 18px -1.5%;width:56vw;max-width:306px}
  #gll .flight-buttons{gap:6px;max-width:425px}
  #gll .flight-buttons button{flex:auto;gap:5px;min-height:40px;padding:5px 4px;font-size:13px}
  #gll .flight-buttons button svg{width:16px}
  #gll .orbit-kicker{font-size:11px;letter-spacing:.5px}
  #gll .orbit-kicker > span:first-child{padding:0 2px}
- #gll .battle::before{background-size:auto 100%;background-position:63% bottom}
- #gll .battle .boss{width:27.5vw;max-width:147px;height:auto;left:69%;top:9%}
- #gll .battle .pilot{left:58%;width:11vw;top:43%}
- #gll .pilot::before{width:38%}
- #gll .pilot::after,#gll .battle .scout{display:none}
- #gll .flare{display:none}
  #gll #orbitSort,#gll #orbitFilters{font-size:14px;min-height:42px}
  #gll .orbit-divisions{margin-top:7px}
  #gll .orbit-divisions button{padding:5px 3px;font-size:12px}
  #gll .orbit-info,#gll #gResetFilters{font-size:12px}
  #gll #gRows .level-entry{margin-bottom:6px}
- #gll #gRows :is([data-rank="1"],[data-rank="2"],[data-rank="3"])::before{width:15px;height:10px}
  #gll #gRows .orbit-text small{font-size:12px}
  #gll #gRows .orbit-value small{font-size:12px}
  #gll #gRows .thumb-fallback{padding:2px}
@@ -398,27 +440,18 @@ body > #gll{width:100%;max-width:100%;margin-left:0}
 #gll .track{animation-duration:110s}
 #gll .ticker:has(.track:empty){display:none}
 #gll .note{font-weight:500}
-#gll .battle .boss{pointer-events:auto}
-#gll[data-fleet-off=false] .battle .boss{cursor:pointer}
 #gll .flight-copy{pointer-events:none}
 #gll .flight-copy button{pointer-events:auto}
-#gll .battle .boss:disabled{pointer-events:none}
-#gll .flight .boss{border:0;padding:0;background:none;box-shadow:none;aspect-ratio:101/89}
-#gll .battle .boss img{width:100%;height:auto;display:block}
 @media(min-width:881px) and (max-width:965px){
- #gll .flight h1{width:40vw}
- #gll .battle .boss{height:66%;top:14%}
  #gll .flight-buttons button{padding-inline:10px}
 }
 @media(max-width:880px){
  #gll .grid.one{width:100%}
  #gll .list-heading{padding:14px}
- #gll .battle .scout{left:51%}
  #gll .orbit-info{padding-inline:5px}
  #gll .orbit-info #gDataStatus{margin:8px 0}
 }
 @media(max-width:670px){
- #gll .battle::before{background-position:54% bottom}
  #gll .orbit-kicker{font-size:clamp(10px,2.65vw,12px);letter-spacing:.5px}
  #gll .orbit-kicker .ranked-word{display:none}
  #gll .flight-buttons{max-width:450px}

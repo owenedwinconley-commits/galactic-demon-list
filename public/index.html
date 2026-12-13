@@ -6,8 +6,8 @@
 <title>The Galactic Demon List</title>
 <meta name="description" content="Explore ranked Geometry Dash demons, collect cards, trade and play Galactigillion daily.">
 <meta name="theme-color" content="#0a0d20">
-<link rel="icon" href="/arcade/imp.png" type="image/png">
-<link rel="preload" as="image" href="/arcade/dusk.png">
+<link rel="icon" href="/arcade/crest.png" type="image/png">
+<link rel="preload" media="(min-width: 960px)" as="image" href="/arcade/dusk.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&amp;family=Rajdhani:wght@400;500;600;700&amp;display=swap">
@@ -1116,7 +1116,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
 #gll .gr-method{margin-top:16px;color:var(--mute)}#gll .gr-method summary{cursor:pointer;color:var(--ink)}
 @media(max-width:880px){#gll .gr-layout{grid-template-columns:1fr}#gll #grProfile{position:static}#gll .gr-row{grid-template-columns:43px minmax(0,1fr) 78px;gap:6px;padding:10px 5px}#gll .gr-name b,#gll .gr-points{font-size:12px}}
 </style>
-<link rel="stylesheet" href="/orbit.css?v=arcade1">
+<link rel="stylesheet" href="/orbit.css?v=pixel2">
 </head>
 <body>
 
@@ -1124,7 +1124,7 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
   <canvas id="gFleetSky" aria-hidden="true"></canvas>
   <div class="in">
     <div class="top">
-      <button type="button" id="gBackToTop" class="ttl" aria-label="Galactic Demon List, back to top" title="Back to top"><img src="/arcade/imp.png" alt="" width="42" height="37">GDL</button>
+      <button type="button" id="gBackToTop" class="ttl" aria-label="Galactic Demon List, back to top" title="Back to top"><img src="/arcade/crest.png" alt="" width="42" height="34">GDL</button>
       <nav class="mobile-tab-strip" aria-label="Main navigation">
       <button data-t="list" aria-pressed="true">Levels</button>
       <button data-t="leaderboard" aria-pressed="false">Leaderboard</button>
@@ -1140,14 +1140,14 @@ html:has(body > #gll),body:has(> #gll){background:#08040d}
     </div>
     <section class="flight" aria-labelledby="mission-title">
       <div class="battle">
-        <button type="button" class="boss" aria-label="Bounce the demon" disabled><img src="/arcade/imp.png" width="101" height="89" alt=""></button>
-        <div class="pilot"><img src="/arcade/fighter.png" width="63" height="33" alt=""><i></i></div>
-        <div class="pilot scout"><img src="/arcade/fighter.png" width="63" height="33" alt=""><i></i></div>
+        <button type="button" class="boss" aria-label="Bounce the demon" disabled><picture><source media="(max-width: 514px)" srcset="/arcade/imp49.png" width="98" height="86"><source media="(max-width: 767px)" srcset="/arcade/imp71.png" width="142" height="126"><source media="(max-width: 959px)" srcset="/arcade/imp83.png" width="166" height="146"><img src="/arcade/imp.png" width="202" height="178" alt=""></picture></button>
+        <div class="pilot"><picture><source media="(max-width: 549px)" srcset="/arcade/jet.png" width="36" height="20"><source media="(max-width: 959px)" srcset="/arcade/scout.png" width="70" height="36"><img src="/arcade/fighter.png" width="126" height="66" alt=""></picture><i></i></div>
+        <div class="pilot scout"><picture><source media="(max-width: 959px)" srcset="/arcade/jet.png" width="36" height="20"><img src="/arcade/scout.png" width="70" height="36" alt=""></picture><i></i></div>
         <span class="flare"></span><span class="flare"></span><span class="flare"></span>
       </div>
       <div class="flight-copy">
         <div class="orbit-kicker">Geometry Dash <span>✦</span> <span id="orbitTotal">Ranked levels</span></div>
-        <h1 id="mission-title"><img src="/arcade/title.png" width="203" height="64" alt="Galactic Demon List"></h1>
+        <h1 id="mission-title"><picture><source media="(max-width: 419px)" srcset="/arcade/title92.png" width="184" height="64"><source media="(max-width: 514px)" srcset="/arcade/title120.png" width="240" height="76"><source media="(max-width: 959px)" srcset="/arcade/title153.png" width="306" height="96"><source media="(max-width: 1179px)" srcset="/arcade/title.png" width="406" height="128"><img src="/arcade/title240.png" width="480" height="152" alt="Galactic Demon List"></picture></h1>
         <div class="flight-buttons">
           <button type="button" id="orbitRandom"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c6 0 8 12 13 12h3l-3-3m3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 3-2h3l-3-3m3 3-3 3"/></svg> Random level</button>
           <button type="button" id="orbitCompare"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17l-4-4m5 14H4l4 4M20 7l-4 4M4 17l4-4"/></svg> Compare</button>
@@ -1861,7 +1861,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function hue(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function art(n){
   const world=({ "Artemis 13":0, "GRIEF":1, "Society":2, "Amethyst":3, "Thinking Space II":4 })[n];
-  return "--scene:"+(Number.isInteger(world)?world:hue(n)%6)*20+"%";
+  return "--scene:"+(Number.isInteger(world)?world:hue(n)%6);
 }
 function img(l){var name=esc(l.n),fallback='<span class="thumb-fallback" aria-hidden="true"><b>'+name+'</b><small>'+(l.pos?'#'+l.pos:'TOP 0')+' · no preview</small></span>',vid=String(l.vid||"");return fallback+(/^[A-Za-z0-9_-]{11}$/.test(vid)?'<img src="https://i.ytimg.com/vi/'+esc(vid)+'/hqdefault.jpg" alt="Video preview for '+name+'" loading="lazy" decoding="async" onload="if(this.naturalWidth&lt;=120)this.onerror()" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.replace(\'hqdefault.jpg\',\'mqdefault.jpg\')}else this.remove()">':'')}
 function zoneOf(r){return r===0?"top0":r<=75?"main":r<=150?"extended":r<=300?"advanced":"unbounded"}
@@ -2424,21 +2424,28 @@ window.addEventListener("hashchange",followBulletinLink);followBulletinLink();
   boss.addEventListener('click',()=>{
     if(!enabled||!boss.animate)return;
     hit?.cancel();
-    hit=boss.animate([
-      {transform:'scale(1)'},
-      {transform:'scale(.86) rotate(7deg)',filter:'brightness(1.5)'},
-      {transform:'scale(1.06) rotate(-3deg)'},
-      {transform:'scale(1)'}
-    ],{duration:435,easing:'steps(9)'});
+    // Kicks follow the artwork grid even during the hit reaction.
+    hit=boss.animate([0,2,4,6,5,4,2,0,-2,-3,-2,-1,0].map((y,i)=>({
+      transform:'translateY('+y*unit+'px)',
+      filter:i===2||i===3?'brightness(1.4)':'none'
+    })),{duration:418,easing:'steps(12)'});
   });
-  const ctx=sky.getContext('2d'), ship=document.querySelector('.pilot img');
+  const ctx=sky.getContext('2d');
+  const unit=parseInt(getComputedStyle(root).getPropertyValue('--pixel'),10)||2;
+  const fleet=['dart','jet'].map(sprite=>{
+    const img=new Image();
+    img.src='/arcade/'+sprite+'.png';
+    return img;
+  });
   const colors={default:['#88f0ff','#ff8e67','#cbb5ff'],spaceship:['#72ffd9','#ffdc96','#b7e7ff'],
     ion:['#7ff7ff','#9dbbff','#f4ffff'],nebula:['#dc98ff','#ff9aca','#aec0ff'],lazers:['#daff66','#ff498a','#a7ffce']};
   let frame=0,previous=0,w=0,h=0,time=0,resizeTimer;
   let preference=read('gFleetFX'), enabled=false;
   function resize(){
-    w=sky.width=Math.ceil(innerWidth/2);
-    h=sky.height=Math.ceil(innerHeight/2);
+    w=sky.width=Math.ceil(innerWidth/unit);
+    h=sky.height=Math.ceil(innerHeight/unit);
+    sky.style.width=w*unit+'px';
+    sky.style.height=h*unit+'px';
     if(ctx)ctx.imageSmoothingEnabled=false;
   }
   function animate(now){
@@ -2447,9 +2454,10 @@ window.addEventListener("hashchange",followBulletinLink);followBulletinLink();
     time+=Math.min(80,now-previous)*.001;
     previous=now;
     ctx.clearRect(0,0,w,h);
-    if(!ship.complete||!ship.naturalWidth)return;
     const palette=colors[root.dataset.theme], squad=small.matches?2:6;
     for(let group=0;group<3;group++){
+      const ship=fleet[group===2?1:0];
+      if(!ship.complete||!ship.naturalWidth)continue;
       ctx.save();
       if(group===1){ctx.translate(w,0);ctx.scale(-1,1)}
       for(let i=0;i<squad;i++){
@@ -2459,9 +2467,9 @@ window.addEventListener("hashchange",followBulletinLink);followBulletinLink();
         ctx.globalAlpha=.65;
         ctx.fillStyle=palette[group];
         ctx.fillRect(x-7*scale,y,7*scale,scale);
-        ctx.drawImage(ship,x-scale,y-3*scale,12*scale,6*scale);
+        ctx.drawImage(ship,x-scale,y-Math.floor(ship.naturalHeight/2));
         const bolt=(time*96+i*29+group*47)%160;
-        if(bolt<75){ctx.fillRect(x+11*scale+Math.floor(bolt),y,5+scale,1)}
+        if(bolt<75){ctx.fillRect(x+ship.naturalWidth+Math.floor(bolt),y,5+scale,1)}
       }
       ctx.restore();
     }
@@ -2498,10 +2506,13 @@ window.addEventListener("hashchange",followBulletinLink);followBulletinLink();
       const star=document.createElement('i'), angle=i*Math.PI/4;
       star.className='hit-spark';
       star.setAttribute('aria-hidden','true');
-      star.style.cssText='left:'+e.clientX+'px;top:'+e.clientY+'px;background:'+colors[root.dataset.theme][i%3];
+      star.style.cssText='left:'+Math.round(e.clientX/unit)*unit+'px;top:'+Math.round(e.clientY/unit)*unit+'px;background:'+colors[root.dataset.theme][i%3];
       root.appendChild(star);
-      const x=Math.round(28*Math.cos(angle)),y=Math.round(28*Math.sin(angle));
-      const animation=star.animate([{transform:'translate(0,0)'},{transform:'translate('+x+'px,'+y+'px)',opacity:0}],{duration:325,easing:'steps(8)'});
+      const frames=Array.from({length:9},(_,j)=>{
+        const x=unit*Math.round(j*1.75*Math.cos(angle)),y=unit*Math.round(j*1.75*Math.sin(angle));
+        return {transform:'translate('+x+'px,'+y+'px)',opacity:1-j/8};
+      });
+      const animation=star.animate(frames,{duration:325,easing:'steps(8)'});
       animation.onfinish=animation.oncancel=()=>star.remove();
     }
   });
