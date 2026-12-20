@@ -2,7 +2,7 @@ name: Compare Global levels
 on:
   push:
     branches: [compare-global-dec19]
-
+    paths: ['.github/workflows/compare-global.yml']
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - run: |
           node --input-type=module <<'JS'
           import {readFile, mkdir, writeFile} from 'node:fs/promises';
-          import {completionPoints,recordPoints,SCORING_MODEL,roundPoints} from '../public/galactic-scoring.js';
+          import {completionPoints,recordPoints,SCORING_MODEL,roundPoints} from './public/galactic-scoring.js';
           import assert from 'node:assert/strict';
           const expected={1:350,2:325,3:300,4:275,5:250,6:226,7:204,8:184,9:166,10:150};
           for(const [r,p] of Object.entries(expected))assert.equal(completionPoints(+r),p);
