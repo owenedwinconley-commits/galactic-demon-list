@@ -12,42 +12,39 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           node --input-type=module <<'JS'
-          import {readFile, mkdir, writeFile} from 'node:fs/promises';
-          import {completionPoints,recordPoints,SCORING_MODEL,roundPoints} from './public/galactic-scoring.js';
+          import {readFile,writeFile} from 'node:fs/promises';
           import assert from 'node:assert/strict';
-          const expected={1:350,2:325,3:300,4:275,5:250,6:226,7:204,8:184,9:166,10:150};
-          for(const [r,p] of Object.entries(expected))assert.equal(completionPoints(+r),p);
-          assert.equal(recordPoints(1,54),87.5);assert.equal(recordPoints(1,76),175);assert.equal(recordPoints(5,75),125);assert.equal(recordPoints(29,36,'138704906'),0);assert.ok(recordPoints(29,39,'138704906')>0);assert.equal(recordPoints(29,39,'another'),0);
-          for(let i=2;i<=3000;i++)assert.ok(completionPoints(i)<=completionPoints(i-1));
-          const archive=JSON.parse(await readFile('public/data/demon-levels.json','utf8'));
-          const ranks=new Map(archive.ranked.filter(x=>+x[0]>0&&x[4]).map(x=>[String(x[4]),{rank:+x[0],name:x[1]}]));
-          const pause=ms=>new Promise(r=>setTimeout(r,ms));
-          const base='https://api.demonlist.org';
-          async function get(path,params,field){
-            const url=new URL(path,base);
-            for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);
-            for(let attempt=0;attempt<5;attempt++){
-              try{
-                const response=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});
-                if(!response.ok){if(response.status===429)await pause(Math.min(60000,1000*(Number(response.headers.get('retry-after'))||5)));throw Error('HTTP '+response.status+' '+url.pathname);}
-                const body=await response.json(), data=body?.data?.[field];
-                if(!Array.isArray(data))throw Error('Unexpected response: '+field);
-                return data;
-              }catch(e){if(attempt===4)throw e;await pause(1000*2**attempt);}
-            }
+          const file='public/data/demon-levels.json', htmlFile='public/index.html';
+          const archive=JSON.parse(await readFile(file,'utf8'));
+          const before=archive.ranked.map(r=>[r[0],r[1],r[4],r[5]]);
+          const miss=v=>v==null||!String(v).trim()||/^(unknown|n\/a|tbd|\?|-)$/i.test(String(v).trim());
+          const counts=()=>[2,3,6].map(i=>archive.ranked.filter(r=>miss(r[i])).length);
+          const prior=counts();
+          const base='https://api.aredl.net/v2/api/aredl';
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          async function get(path){
+           for(let attempt=0;attempt<4;attempt++){
+            try{
+             const r=await fetch(base+path,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(25000)});
+             if(r.status===429){await sleep(Math.max(5000,Math.min(60000,(Number(r.headers.get('retry-after'))||5)*1000)));throw Error('429');}
+             if(!r.ok)throw Error('HTTP '+r.status);
+             const j=await r.json();return j.data??j;
+            }catch(e){if(attempt===3)throw e;await sleep(1000*2**attempt);}
+           }
           }
-          async function pages(path,params,field){
-            const out=[];let prior='';
-            for(let offset=0;offset<200000;offset+=50){
-              const a=await get(path,{...params,limit:50,offset},field);
-              if(a.length){const key=JSON.stringify(a.map(x=>x.id));if(key===prior)throw Error('Repeated upstream page');prior=key;}
-              out.push(...a);if(a.length<50)return out;
-              await pause(100);
-            }
-            throw Error('Pagination limit exceeded');
+          const list=await get('/levels');const arr=Array.isArray(list)?list:list.levels;
+          assert.ok(Array.isArray(arr)&&arr.length>500,'Unexpected AREDL list');
+          const byId=new Map(arr.map(l=>[String(l.level_id),l]));
+          const norm=s=>String(s??'').trim().toLowerCase();
+          const user=x=>x?.global_name||x?.username||'';
+          
+          let data=JSON.parse(await readFile('comparison.json'));
+          for(let l of data.missing){
+          let a=byId.get(String(l.ingame_id));if(!a)continue;
+          l.aredl=a;
+          l.creators=await get('/levels/'+a.id+'/creators').then(c=>c.map(user)).catch(()=>[]);
           }
-          const levels=(await Promise.all(['main','extended','advanced','unbounded'].map(list_type=>pages('/level/classic/list',{list_type},'levels')))).flat();
-          await writeFile('comparison.json',JSON.stringify({sample:levels[0],order:levels.map(l=>l.ingame_id),missing:levels.filter(l=>!ranks.has(String(l.ingame_id)))}));
+          await writeFile('comparison.json',JSON.stringify(data));
           JS
           git config user.name github-actions
           git config user.email github-actions[bot]@users.noreply.github.com
