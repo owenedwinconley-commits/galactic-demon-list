@@ -19,7 +19,7 @@ assert.equal(new Set(markupIds).size,markupIds.length,"Duplicate element ID");
 for(const m of html.matchAll(/<script(?: id="[^"]+")?>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 
 const inline=html.match(/<script id="ggInlineGame">([\s\S]*?)<\/script>/)[1];
-assert.match(inline,/import\("\/galactigillion\.js\?v=shared-core2"\)/);
+assert.match(inline,/import\("\/galactigillion\.js\?v=shared-core3"\)/);
 const client=await import("../public/galactigillion.js");
 const server=await import("../src/galactigillion.js");
 assert.equal(client.dailyBoard,server.dailyBoard,"Client and Worker must use identical scoring code");
