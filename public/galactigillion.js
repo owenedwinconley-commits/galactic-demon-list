@@ -87,7 +87,9 @@ const questionWinners=new WeakMap();
 function assignUniqueWinner(q,used){
  const candidates=q.answers.slice().sort((a,b)=>a.recognition-b.recognition||b.rank-a.rank||a.name.localeCompare(b.name));
  const eligiblePool=candidates.filter(a=>a.recognition<.50&&!RECOGNIZABLE_NAMES.has(normalizeAnswer(a.name))&&!used.has(normalizeAnswer(a.name)));
- const eligible=eligiblePool.find(a=>a.aredlRecords!==null&&a.recognition<.30)||eligiblePool[0];
+ const eligible=eligiblePool.find(a=>a.aredlRecords!==null&&a.recognition<.30)||eligiblePool[0]
+   // Narrow verifier pools may contain only well-known levels.
+   ||candidates.find(a=>!used.has(normalizeAnswer(a.name)));
  if(!eligible)throw new Error("No distinct rare answer for "+q.prompt);
  const key=normalizeAnswer(eligible.name);used.add(key);questionWinners.set(q.answers,key);return q;
 }
