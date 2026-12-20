@@ -17,37 +17,28 @@ jobs:
           const file='public/data/demon-levels.json', htmlFile='public/index.html';
           const archive=JSON.parse(await readFile(file,'utf8'));
           const before=archive.ranked.map(r=>[r[0],r[1],r[4],r[5]]);
-          const miss=v=>v==null||!String(v).trim()||/^(unknown|n\/a|tbd|\?|-)$/i.test(String(v).trim());
-          const counts=()=>[2,3,6].map(i=>archive.ranked.filter(r=>miss(r[i])).length);
-          const prior=counts();
-          const base='https://api.aredl.net/v2/api/aredl';
-          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-          async function get(path){
-           for(let attempt=0;attempt<4;attempt++){
-            try{
-             const r=await fetch(base+path,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(25000)});
-             if(r.status===429){await sleep(Math.max(5000,Math.min(60000,(Number(r.headers.get('retry-after'))||5)*1000)));throw Error('429');}
-             if(!r.ok)throw Error('HTTP '+r.status);
-             const j=await r.json();return j.data??j;
-            }catch(e){if(attempt===3)throw e;await sleep(1000*2**attempt);}
-           }
-          }
-          const list=await get('/levels');const arr=Array.isArray(list)?list:list.levels;
-          assert.ok(Array.isArray(arr)&&arr.length>500,'Unexpected AREDL list');
-          const byId=new Map(arr.map(l=>[String(l.level_id),l]));
-          const norm=s=>String(s??'').trim().toLowerCase();
-          const user=x=>x?.global_name||x?.username||'';
           
-          let data=JSON.parse(await readFile('comparison.json'));
-          for(let l of data.missing){
-          let a=byId.get(String(l.ingame_id));if(!a)continue;
-          l.aredl=a;
-          l.creators=await get('/levels/'+a.id+'/creators').then(c=>c.map(user)).catch(()=>[]);
+          const {missing,order}=JSON.parse(await readFile('comparison.json'));
+          const placements=[77,142,216,251,269,697,872,863,924,1052,1131,1149,1536,1621,1757];
+          for(let [i,l] of missing.entries()){
+          const id=String(l.ingame_id), video=l.verification_url.match(/(?:v=|youtu\.be\/)([\w-]{11})/)[1];
+          let creators=l.creators?.filter(Boolean)||[];
+          archive.metadata[id]={publisher:l.holder,...(creators.length?{fullCreators:creators}:{creditNote:'Publisher credited by Global Demonlist.'})};
+          archive.ranked.splice(placements[i]-1,0,[0,l.name,creators.join(', ')||l.holder,l.verifier.username,id,l.length>5000?'':String(l.length),video]);
           }
-          await writeFile('comparison.json',JSON.stringify(data));
+          archive.ranked.forEach((r,i)=>r[0]=i+1);
+          let ids=new Set(archive.ranked.map(r=>String(r[4])));
+          assert.equal(ids.size,1881);assert(order.every(id=>ids.has(String(id))));
+          const changed=true;
+          const data=JSON.stringify(archive), html=await readFile(htmlFile,'utf8');
+          const pattern=/(<script type="application\/json" id="gEmbeddedArchive">)[\s\S]*?(<\/script>)/;
+          assert.ok(pattern.test(html));
+          if(changed){await writeFile(file,data);await writeFile(htmlFile,html.replace(pattern,(_,p,s)=>p+data.replace(/</g,'\\u003c')+s));}
+          
+          await import('./scripts/rescore-galactic-rankings.mjs');
           JS
           git config user.name github-actions
           git config user.email github-actions[bot]@users.noreply.github.com
-          git add comparison.json
+          git add public/index.html public/data
           git commit -m "Compare public Global rankings by level ID"
           git push
