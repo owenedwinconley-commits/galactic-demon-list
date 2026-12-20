@@ -2,7 +2,7 @@ name: Compare Global levels
 on:
   push:
     branches: [compare-global-dec19]
-    paths: ['.github/workflows/compare-global.yml']
+
 permissions:
   contents: write
 jobs:
